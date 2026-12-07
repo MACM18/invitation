@@ -5,5 +5,5 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const wedding = await getWeddingData();
-  return <WeddingInvitation wedding={wedding} isDemo={wedding.isDemo} />;
+  return <WeddingInvitation wedding={wedding} />;
 }

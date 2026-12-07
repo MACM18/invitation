@@ -99,7 +99,7 @@ export async function getWeddingData(): Promise<WeddingPageData> {
     };
   } catch (error) {
     if (process.env.NODE_ENV === "development") {
-      console.warn("PostgreSQL is not available; showing the editable sample invitation.");
+      console.warn("PostgreSQL is not available; showing the initial invitation details.");
       return defaultWedding;
     }
     throw error;

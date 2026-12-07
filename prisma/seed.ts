@@ -56,7 +56,7 @@ async function seed() {
       },
     },
   });
-  console.log("Sample invitation seeded. Replace the demo couple and event details in /admin.");
+  console.log("Initial invitation details seeded. Update the couple and event details in /admin.");
 }
 
 seed()

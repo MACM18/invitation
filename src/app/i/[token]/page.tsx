@@ -23,5 +23,5 @@ export default async function GuestInvitationPage({ params }: { params: Promise<
       </main>
     );
   }
-  return <WeddingInvitation wedding={wedding} guest={guest} inviteToken={token} isDemo={false} />;
+  return <WeddingInvitation wedding={wedding} guest={guest} inviteToken={token} />;
 }

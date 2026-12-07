@@ -346,7 +346,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
 
         {!databaseReady && (
           <div className="admin-notice">
-            PostgreSQL is not connected yet. The sample invitation is visible; add DATABASE_URL and apply the database migration before saving or managing guests.
+            PostgreSQL is not connected yet. Add DATABASE_URL and apply the database migration before saving invitation details or managing guests.
           </div>
         )}
         {legacyMediaNeedsUpload && (

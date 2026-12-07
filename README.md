@@ -2,7 +2,7 @@
 
 A single wedding invitation microsite built with Next.js App Router, PostgreSQL, and Prisma ORM. Guests can view the invitation in English or Sinhala. Each invitee or family gets a private RSVP link, and the admin can share that link in a prefilled WhatsApp message.
 
-The seeded couple names, date, venues, and story are demonstration content. Replace them in the admin editor before sharing the invitation.
+The initial couple names, date, venues, and story are editable starting content. Replace them in the admin editor before sharing the invitation.
 
 ## Requirements
 
@@ -16,7 +16,7 @@ The seeded couple names, date, venues, and story are demonstration content. Repl
 2. Install dependencies with npm install.
 3. Generate the Prisma client with npm run db:generate.
 4. Apply the initial migration with npm run db:deploy.
-5. Add demo invitation data with npm run db:seed.
+5. Add the initial invitation data with npm run db:seed.
 6. Start the site with npm run dev.
 
 For later schema changes, use npm run db:migrate -- --name a-short-description and commit the generated migration.
@@ -27,7 +27,7 @@ The admin is at /admin. It uses the single ADMIN_EMAIL and ADMIN_PASSWORD config
 
 ### Docker and Dokploy
 
-The Docker image uses Next.js standalone output, runs as a non-root user, and listens on port 3000. On startup it applies committed Prisma migrations, seeds the demo wedding only if the wedding record is missing, then starts Next.js. Existing wedding content is preserved on later restarts.
+The Docker image uses Next.js standalone output, runs as a non-root user, and listens on port 3000. On startup it applies committed Prisma migrations, seeds the initial wedding only if the wedding record is missing, then starts Next.js. Existing wedding content is preserved on later restarts.
 
 Build locally with `docker build -t catholic-wedding-invitation .`. Configure a Dokploy Application to use the GHCR image `ghcr.io/<owner>/<repository>:latest` and container port `3000`. If the GHCR package is private, configure registry credentials in Dokploy. Add the variables from `.env.example` to the Dokploy Application environment, using a PostgreSQL URL reachable from the container and the public canonical `SITE_URL`.
 
