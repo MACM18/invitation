@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Locale {
+  EN
+  SI
+}
+
+enum RsvpStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model Wedding {
+  id            String                 @id @default("main")
+  timezone      String                 @default("Asia/Colombo")
+  accentColor   String                 @default("#bd5c65")
+  heroImageUrl  String?
+  musicUrl      String?
+  rsvpDeadline  DateTime?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  translations  WeddingTranslation[]
+  schedule      WeddingScheduleItem[]
+  gallery       GalleryImage[]
+}
+
+model WeddingTranslation {
+  id                    String   @id @default(cuid())
+  weddingId             String
+  locale                Locale
+  brideName             String
+  groomName             String
+  familyLine            String
+  invitationLine        String
+  storyTitle            String
+  storyBody             String
+  faithTitle            String
+  scriptureReference    String?
+  scriptureText         String?
+  scheduleTitle         String
+  galleryTitle          String
+  venueTitle            String
+  rsvpTitle             String
+  rsvpIntro             String
+  rsvpDeadlineLabel     String
+  dressCode             String?
+  closingLine           String
+  wedding               Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@unique([weddingId, locale])
+}
+
+model WeddingScheduleItem {
+  id            String                     @id @default(cuid())
+  weddingId     String
+  startsAt      DateTime
+  venueName     String
+  address       String
+  mapsUrl       String?
+  sortOrder     Int                        @default(0)
+  wedding       Wedding                    @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  translations  ScheduleItemTranslation[]
+}
+
+model ScheduleItemTranslation {
+  id            String             @id @default(cuid())
+  scheduleId    String
+  locale        Locale
+  title         String
+  description   String
+  scheduleItem  WeddingScheduleItem @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+
+  @@unique([scheduleId, locale])
+}
+
+model GalleryImage {
+  id          String   @id @default(cuid())
+  weddingId   String
+  imageUrl    String
+  altEn       String
+  altSi       String
+  captionEn   String?
+  captionSi   String?
+  sortOrder   Int      @default(0)
+  wedding     Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@index([weddingId, sortOrder])
+}
+
+model GuestInvitation {
+  id               String      @id @default(cuid())
+  guestName        String
+  phone            String?
+  maxGuests        Int          @default(1)
+  tokenHash        String      @unique
+  active           Boolean     @default(true)
+  status           RsvpStatus  @default(PENDING)
+  attendingCount   Int?
+  message          String?
+  rsvpUpdatedAt    DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([guestName])
+  @@index([status])
+}

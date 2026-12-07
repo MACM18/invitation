@@ -1,0 +1,67 @@
+export type LocaleKey = "EN" | "SI";
+
+export type WeddingCopy = {
+  brideName: string;
+  groomName: string;
+  familyLine: string;
+  invitationLine: string;
+  storyTitle: string;
+  storyBody: string;
+  faithTitle: string;
+  scriptureReference: string;
+  scriptureText: string;
+  scheduleTitle: string;
+  galleryTitle: string;
+  venueTitle: string;
+  rsvpTitle: string;
+  rsvpIntro: string;
+  rsvpDeadlineLabel: string;
+  dressCode: string;
+  closingLine: string;
+};
+
+export type ScheduleCopy = {
+  title: string;
+  description: string;
+};
+
+export type WeddingSchedule = {
+  id: string;
+  startsAt: string;
+  venueName: string;
+  address: string;
+  mapsUrl: string;
+  sortOrder: number;
+  translations: Record<LocaleKey, ScheduleCopy>;
+};
+
+export type WeddingGalleryImage = {
+  id: string;
+  imageUrl: string;
+  altEn: string;
+  altSi: string;
+  captionEn: string;
+  captionSi: string;
+  sortOrder: number;
+};
+
+export type WeddingPageData = {
+  id: string;
+  timezone: string;
+  accentColor: string;
+  heroImageUrl: string;
+  musicUrl: string;
+  rsvpDeadline: string;
+  translations: Record<LocaleKey, WeddingCopy>;
+  schedule: WeddingSchedule[];
+  gallery: WeddingGalleryImage[];
+};
+
+export type GuestView = {
+  id: string;
+  guestName: string;
+  maxGuests: number;
+  status: "PENDING" | "ACCEPTED" | "DECLINED";
+  attendingCount: number | null;
+  message: string;
+};
