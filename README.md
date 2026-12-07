@@ -12,7 +12,7 @@ The seeded couple names, date, venues, and story are demonstration content. Repl
 
 ## Setup
 
-1. Copy .env.example to .env and set the PostgreSQL connection, admin credentials, session secret, site URL, and private S3-compatible storage values. The Node.js host must be able to reach S3_ENDPOINT over its internal network.
+1. Copy .env.example to .env and set the PostgreSQL connection, admin credentials, session secret, health-check token, site URL, and private S3-compatible storage values. Run `openssl rand -base64 32` twice to make independent values; paste the complete output into `SESSION_SECRET` and `HEALTH_CHECK_TOKEN`. Each is 32 cryptographically random bytes (256 bits) as base64 text; keep them private and do not decode them.
 2. Install dependencies with npm install.
 3. Generate the Prisma client with npm run db:generate.
 4. Apply the initial migration with npm run db:deploy.
@@ -25,7 +25,15 @@ The admin is at /admin. It uses the single ADMIN_EMAIL and ADMIN_PASSWORD config
 
 ## Production
 
-Set the environment values in the Node.js host, use npm run db:deploy to apply committed migrations, and run npm run build followed by npm run start. Guests load media through the invitation app, which streams objects from S3. Keep S3_ENDPOINT and bucket credentials server-side; no S3 public URL or CDN base URL is required.
+### Docker and Dokploy
+
+The Docker image uses Next.js standalone output, runs as a non-root user, and listens on port 3000. On startup it applies committed Prisma migrations, seeds the demo wedding only if the wedding record is missing, then starts Next.js. Existing wedding content is preserved on later restarts.
+
+Build locally with `docker build -t catholic-wedding-invitation .`. Configure a Dokploy Application to use the GHCR image `ghcr.io/<owner>/<repository>:latest` and container port `3000`. If the GHCR package is private, configure registry credentials in Dokploy. Add the variables from `.env.example` to the Dokploy Application environment, using a PostgreSQL URL reachable from the container and the public canonical `SITE_URL`.
+
+GitHub Actions builds and pushes `latest` and commit-tagged images to GHCR when `main` is updated, then triggers Dokploy. Add the Dokploy Application's HTTPS deployment webhook as the repository Actions secret `DOKPLOY_WEBHOOK_URL`. The token-protected, database-backed `/api/health` endpoint is used by the Docker health check.
+
+Guests load media through the invitation app, which streams objects from S3. Keep `S3_ENDPOINT` and bucket credentials server-side; the app container must be able to reach the internal endpoint. No S3 public URL or CDN base URL is required.
 
 ## Data and privacy
 

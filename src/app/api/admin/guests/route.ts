@@ -67,7 +67,7 @@ export async function POST(request: Request) {
       select: { brideName: true, groomName: true },
     });
     const invitation = shareUrl(
-      process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin,
+      process.env.SITE_URL || new URL(request.url).origin,
       token,
       guest.guestName,
       couple?.brideName ?? "the couple",

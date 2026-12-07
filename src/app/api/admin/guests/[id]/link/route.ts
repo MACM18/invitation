@@ -18,7 +18,7 @@ export async function POST(request: Request, context: RouteContext) {
       where: { weddingId_locale: { weddingId: "main", locale: "EN" } },
       select: { brideName: true, groomName: true },
     });
-    const link = new URL("/i/" + token, process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin).toString();
+    const link = new URL("/i/" + token, process.env.SITE_URL || new URL(request.url).origin).toString();
     const message = "Dear " + existing.guestName + ", " + (couple?.brideName ?? "the couple") + " and " + (couple?.groomName ?? "") + " warmly invite you to celebrate their wedding. Please reply here: " + link;
     const whatsapp = new URL("https://wa.me/" + (existing.phone ?? "").replace(/\D/g, ""));
     whatsapp.searchParams.set("text", message);
