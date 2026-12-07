@@ -79,6 +79,7 @@ export async function getWeddingData(): Promise<WeddingPageData> {
       id: wedding.id,
       timezone: wedding.timezone,
       accentColor: wedding.accentColor,
+      isDemo: wedding.isDemo,
       heroImageUrl: wedding.heroImageUrl ?? "",
       musicUrl: wedding.musicUrl ?? "",
       rsvpDeadline: wedding.rsvpDeadline?.toISOString() ?? "",

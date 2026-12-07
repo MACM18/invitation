@@ -49,6 +49,7 @@ export type WeddingPageData = {
   id: string;
   timezone: string;
   accentColor: string;
+  isDemo: boolean;
   heroImageUrl: string;
   musicUrl: string;
   rsvpDeadline: string;

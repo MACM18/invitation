@@ -22,6 +22,7 @@ model Wedding {
   id            String                 @id @default("main")
   timezone      String                 @default("Asia/Colombo")
   accentColor   String                 @default("#bd5c65")
+  isDemo        Boolean                @default(false)
   heroImageUrl  String?
   musicUrl      String?
   rsvpDeadline  DateTime?

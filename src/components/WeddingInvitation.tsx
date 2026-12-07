@@ -1,0 +1,513 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import type { GuestView, LocaleKey, WeddingPageData } from "@/lib/types";
+import { formatDate, formatTime } from "@/lib/time";
+
+type Props = {
+  wedding: WeddingPageData;
+  guest?: GuestView;
+  inviteToken?: string;
+  isDemo: boolean;
+};
+
+const ui = {
+  EN: {
+    open: "Open our invitation",
+    together: "A celebration of love & faith",
+    date: "The day we say yes",
+    countdown: "The day is drawing near",
+    days: "days",
+    hours: "hours",
+    minutes: "minutes",
+    seconds: "seconds",
+    story: "Our story",
+    faith: "A blessing for our marriage",
+    directions: "Open directions",
+    saveDate: "Save the date",
+    dress: "Dress with us in mind",
+    kindly: "Kindly reply",
+    attendance: "Will you be joining us?",
+    accept: "Joyfully accept",
+    decline: "Regretfully decline",
+    guests: "Guests attending",
+    note: "A note for the couple (optional)",
+    notePlaceholder: "Write a message...",
+    send: "Send my reply",
+    saving: "Sending...",
+    success: "Your reply has been received. Thank you.",
+    privateLink: "Your personal invitation link contains your RSVP. Please open the link sent to you to reply.",
+    notResponded: "Your reply has not been recorded yet.",
+    accepted: "You have joyfully accepted.",
+    declined: "You have let us know you cannot attend.",
+    music: "Play our song",
+    pause: "Pause our song",
+    sample: "Sample invitation",
+    home: "Home",
+    moments: "Moments",
+    details: "Details",
+    reply: "RSVP",
+    deadline: "Kindly reply by",
+    day: "A day to remember",
+  },
+  SI: {
+    open: "අපගේ ආරාධනය විවෘත කරන්න",
+    together: "ආදරයේ හා ඇදහිල්ලේ සැමරුමක්",
+    date: "අපි ඔව් කියන දිනය",
+    countdown: "අපගේ දිනය ළං වෙමින්",
+    days: "දින",
+    hours: "පැය",
+    minutes: "මිනිත්තු",
+    seconds: "තත්පර",
+    story: "අපගේ කතාව",
+    faith: "අපගේ විවාහයට ආශීර්වාදයක්",
+    directions: "මාර්ගය බලන්න",
+    saveDate: "දිනය සුරකින්න",
+    dress: "ඇඳුම් පිළිවෙත",
+    kindly: "කරුණාකර පිළිතුරු දෙන්න",
+    attendance: "ඔබ පැමිණෙනවාද?",
+    accept: "සතුටින් පිළිගනිමි",
+    decline: "පැමිණිය නොහැක",
+    guests: "පැමිණෙන අමුත්තන්",
+    note: "යුවළට පණිවිඩයක් (අත්‍යවශ්‍ය නැත)",
+    notePlaceholder: "පණිවිඩයක් ලියන්න...",
+    send: "මගේ පිළිතුර යවන්න",
+    saving: "යවමින්...",
+    success: "ඔබගේ පිළිතුර ලැබුණි. ස්තුතියි.",
+    privateLink: "ඔබගේ පුද්ගලික ආරාධනා සබැඳියෙන් පිළිතුරු දෙන්න.",
+    notResponded: "ඔබගේ පිළිතුර තවම සටහන් කර නැත.",
+    accepted: "ඔබ සතුටින් පැමිණෙන බව පිළිගෙන ඇත.",
+    declined: "ඔබට පැමිණිය නොහැකි බව අපට දන්වා ඇත.",
+    music: "අපගේ ගීතය අසන්න",
+    pause: "ගීතය නවත්වන්න",
+    sample: "ආදර්ශ ආරාධනය",
+    home: "මුල් පිටුව",
+    moments: "මතකයන්",
+    details: "විස්තර",
+    reply: "පිළිතුර",
+    deadline: "පිළිතුරු දිනය",
+    day: "මතකයේ රැඳෙන දිනයක්",
+  },
+} as const;
+
+function Countdown({ target, locale }: { target: string; locale: LocaleKey }) {
+  const [remaining, setRemaining] = useState([0, 0, 0, 0]);
+  useEffect(() => {
+    const update = () => {
+      const difference = new Date(target).getTime() - Date.now();
+      if (difference <= 0) {
+        setRemaining([0, 0, 0, 0]);
+        return;
+      }
+      setRemaining([
+        Math.floor(difference / 86400000),
+        Math.floor((difference % 86400000) / 3600000),
+        Math.floor((difference % 3600000) / 60000),
+        Math.floor((difference % 60000) / 1000),
+      ]);
+    };
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, [target]);
+
+  const labels = locale === "SI"
+    ? [ui.SI.days, ui.SI.hours, ui.SI.minutes, ui.SI.seconds]
+    : [ui.EN.days, ui.EN.hours, ui.EN.minutes, ui.EN.seconds];
+  return (
+    <div className="countdown" aria-label={locale === "SI" ? ui.SI.countdown : ui.EN.countdown}>
+      {remaining.map((value, index) => (
+        <div className="countdown-unit" key={labels[index]}>
+          <span className="countdown-value">{String(value).padStart(2, "0")}</span>
+          <span className="countdown-label">{labels[index]}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ChapelIllustration() {
+  return (
+    <svg className="chapel-illustration" viewBox="0 0 460 540" role="img" aria-label="A fine-line illustration of a church arch">
+      <path className="arch-shadow" d="M63 490V214C63 118 137 42 230 42s167 76 167 172v276" />
+      <path className="arch-line" d="M83 490V215c0-84 66-153 147-153s147 69 147 153v275" />
+      <path className="window-line" d="M143 490V225c0-50 38-91 87-91s87 41 87 91v265" />
+      <path className="window-cross" d="M230 164v155M204 215h52" />
+      <path className="altar" d="M143 406h174M173 406v84m114-84v84M192 390v-35h76v35" />
+      <path className="floral-stem" d="M110 490c-8-64 17-106 56-134m-41 95c-25-13-38-34-37-59m51 24c18-5 30-17 37-35m126 109c8-64-17-106-56-134m41 95c25-13 38-34 37-59m-51 24c-18-5-30-17-37-35" />
+      <path className="petal" d="M89 392c-19-3-29-16-25-31 18 1 29 11 25 31Zm18 26c-19 6-33 0-37-15 16-9 30-4 37 15Zm-46-15c-16-11-19-26-9-38 16 8 20 22 9 38Zm288-11c19-3 29-16 25-31-18 1-29 11-25 31Zm-18 26c19 6 33 0 37-15-16-9-30-4-37 15Zm46-15c16-11 19-26 9-38-16 8-20 22-9 38Z" />
+      <path className="small-star" d="M230 92v14m-7-7h14M365 168v10m-5-5h10M92 171v10m-5-5h10" />
+      <circle className="window-dot" cx="230" cy="225" r="6" />
+    </svg>
+  );
+}
+
+function RSVPForm({
+  locale,
+  token,
+  guest,
+}: {
+  locale: LocaleKey;
+  token: string;
+  guest: GuestView;
+}) {
+  const labels = ui[locale];
+  const [status, setStatus] = useState<"ACCEPTED" | "DECLINED">(guest.status === "DECLINED" ? "DECLINED" : "ACCEPTED");
+  const [count, setCount] = useState(guest.attendingCount ?? 1);
+  const [message, setMessage] = useState(guest.message);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const [saved, setSaved] = useState(guest.status !== "PENDING");
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setFeedback("");
+    try {
+      const response = await fetch("/api/rsvp", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          token,
+          status,
+          attendingCount: status === "DECLINED" ? 0 : count,
+          message,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Your reply could not be saved.");
+      setSaved(true);
+      setFeedback(labels.success);
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : "Your reply could not be saved.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="rsvp-form" onSubmit={submit}>
+      <p className="guest-name">{guest.guestName}</p>
+      <fieldset className="attendance-choice">
+        <legend>{labels.attendance}</legend>
+        <label className={status === "ACCEPTED" ? "choice selected" : "choice"}>
+          <input type="radio" name="attendance" checked={status === "ACCEPTED"} onChange={() => setStatus("ACCEPTED")} />
+          <span className="choice-check" aria-hidden="true" />
+          {labels.accept}
+        </label>
+        <label className={status === "DECLINED" ? "choice selected" : "choice"}>
+          <input type="radio" name="attendance" checked={status === "DECLINED"} onChange={() => setStatus("DECLINED")} />
+          <span className="choice-check" aria-hidden="true" />
+          {labels.decline}
+        </label>
+      </fieldset>
+      {status === "ACCEPTED" && (
+        <label className="field-label">
+          {labels.guests}
+          <span className="stepper">
+            <button type="button" aria-label="Remove one guest" disabled={count <= 1} onClick={() => setCount((value) => Math.max(1, value - 1))}>−</button>
+            <input aria-label={labels.guests} type="number" min={1} max={guest.maxGuests} value={Math.min(count, guest.maxGuests)} onChange={(event) => setCount(Math.max(1, Math.min(guest.maxGuests, Number(event.target.value) || 1)))} />
+            <button type="button" aria-label="Add one guest" disabled={count >= guest.maxGuests} onClick={() => setCount((value) => Math.min(guest.maxGuests, value + 1))}>+</button>
+          </span>
+          <span className="field-help">{guest.maxGuests} {locale === "SI" ? "දක්වා" : "invited"}</span>
+        </label>
+      )}
+      <label className="field-label">
+        {labels.note}
+        <textarea maxLength={500} rows={3} value={message} placeholder={labels.notePlaceholder} onChange={(event) => setMessage(event.target.value)} />
+      </label>
+      <button className="button button-outline" type="submit" disabled={busy}>
+        {busy ? labels.saving : labels.send}
+        <span className="button-arrow" aria-hidden="true">↗</span>
+      </button>
+      <p className={feedback ? "form-feedback" : "form-feedback empty"} role="status">
+        {feedback || (saved ? (status === "ACCEPTED" ? labels.accepted : labels.declined) : labels.notResponded)}
+      </p>
+    </form>
+  );
+}
+
+export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props) {
+  const [locale, setLocale] = useState<LocaleKey>("EN");
+  const [opened, setOpened] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const musicRef = useRef<HTMLAudioElement | null>(null);
+  const copy = wedding.translations[locale];
+  const labels = ui[locale];
+  const firstEvent = wedding.schedule[0];
+  const weddingDate = firstEvent?.startsAt ?? new Date().toISOString();
+  const dateLabel = useMemo(() => formatDate(weddingDate, wedding.timezone, locale === "SI" ? "si" : "en"), [weddingDate, wedding.timezone, locale]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      }),
+      { threshold: 0.12 },
+    );
+    document.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale === "SI" ? "si" : "en";
+  }, [locale]);
+
+  useEffect(() => {
+    if (!wedding.musicUrl) return;
+    const audio = new Audio(wedding.musicUrl);
+    audio.loop = true;
+    audio.volume = 0.45;
+    musicRef.current = audio;
+    return () => {
+      audio.pause();
+      musicRef.current = null;
+    };
+  }, [wedding.musicUrl]);
+
+  function openInvitation() {
+    setOpened(true);
+  }
+
+  async function toggleMusic() {
+    if (!musicRef.current) return;
+    if (musicPlaying) {
+      musicRef.current.pause();
+      setMusicPlaying(false);
+      return;
+    }
+    try {
+      await musicRef.current.play();
+      setMusicPlaying(true);
+    } catch {
+      setMusicPlaying(false);
+    }
+  }
+
+  return (
+    <main className="wedding-site" style={{ "--rose": wedding.accentColor } as React.CSSProperties}>
+      {!opened && (
+        <div className="opening-screen">
+          <div className="opening-grain" aria-hidden="true" />
+          <div className="opening-card">
+            <div className="opening-flower" aria-hidden="true">✳</div>
+            <p className="eyebrow">{labels.together}</p>
+            <p className="opening-names">{copy.brideName} <span>&</span> {copy.groomName}</p>
+            <div className="opening-rule"><span /></div>
+            <p className="opening-date">{dateLabel}</p>
+            <button className="open-button" onClick={openInvitation}>
+              <span className="open-seal" aria-hidden="true">♡</span>
+              {labels.open}
+              <span aria-hidden="true">↗</span>
+            </button>
+            <p className="opening-note">{locale === "SI" ? "අප සමඟ සැමරීමට ආරාධනා කරමු" : "We are so glad you are here"}</p>
+          </div>
+          <div className="opening-bottom">
+            <button className="language-button" onClick={() => setLocale(locale === "EN" ? "SI" : "EN")} aria-label="Change language">
+              {locale === "EN" ? "සිංහල" : "English"}
+            </button>
+            {isDemo && <span className="sample-note">{labels.sample}</span>}
+          </div>
+        </div>
+      )}
+
+      <div className={opened ? "invitation-content invitation-content-open" : "invitation-content"} aria-hidden={!opened} inert={!opened}>
+        <header className="site-header">
+          <a href="#home" className="brand-lockup" aria-label="Back to the invitation cover">
+            <span className="brand-mark" aria-hidden="true">a</span>
+            <span>{copy.brideName} <i>&</i> {copy.groomName}</span>
+          </a>
+          <nav className="site-nav" aria-label="Invitation sections">
+            <a href="#home">{labels.home}</a>
+            <a href="#moments">{labels.moments}</a>
+            <a href="#details">{labels.details}</a>
+            <a href="#rsvp">{labels.reply}</a>
+          </nav>
+          <div className="header-actions">
+            {wedding.musicUrl && (
+              <button className={musicPlaying ? "music-toggle playing" : "music-toggle"} onClick={toggleMusic} aria-label={musicPlaying ? labels.pause : labels.music}>
+                <span className="music-bars" aria-hidden="true"><i /><i /><i /></span>
+                <span>{musicPlaying ? labels.pause : labels.music}</span>
+              </button>
+            )}
+            <button className="language-button" onClick={() => setLocale(locale === "EN" ? "SI" : "EN")} aria-label="Change language">
+              {locale === "EN" ? "සිං" : "EN"}
+            </button>
+          </div>
+        </header>
+
+        <section className="hero-section" id="home">
+          <div className="hero-copy" data-reveal>
+            <p className="eyebrow"><span className="eyebrow-dot" />{labels.together}</p>
+            {guest && <p className="personal-greeting">{locale === "SI" ? "ආදරණීය" : "Dear"} {guest.guestName}</p>}
+            <h1>{copy.brideName}<span className="name-ampersand">&</span>{copy.groomName}</h1>
+            <p className="hero-family">{copy.familyLine}</p>
+            <p className="hero-invitation">{copy.invitationLine}</p>
+            <div className="hero-date">
+              <span className="date-line" />
+              <span>{dateLabel}</span>
+              <span className="date-line" />
+            </div>
+            <a href="#details" className="hero-scroll">
+              <span className="scroll-dot" aria-hidden="true" />
+              {locale === "SI" ? "පහළට යන්න" : "Scroll to discover"}
+            </a>
+          </div>
+          <div className="hero-art" data-reveal>
+            {wedding.heroImageUrl ? (
+              <div className="hero-photo-frame">
+              <Image src={wedding.heroImageUrl} alt={locale === "SI" ? "යුවළගේ ඡායාරූපය" : "The couple"} width={1100} height={1400} unoptimized />
+                <span className="photo-corner photo-corner-top" />
+                <span className="photo-corner photo-corner-bottom" />
+              </div>
+            ) : (
+              <div className="hero-art-frame">
+                <div className="hero-art-caption">{labels.day}</div>
+                <ChapelIllustration />
+                <span className="art-stamp" aria-hidden="true">♡</span>
+              </div>
+            )}
+            <span className="hero-side-caption">{dateLabel}</span>
+          </div>
+          <span className="hero-index" aria-hidden="true">01 <i>—</i> 05</span>
+        </section>
+
+        <section className="welcome-section reveal-section" data-reveal>
+          <p className="eyebrow">{copy.faithTitle}</p>
+          <div className="faith-mark" aria-hidden="true">✳</div>
+          <p className="welcome-line">{copy.storyBody}</p>
+          {copy.scriptureText && (
+            <figure className="scripture">
+              <blockquote>“{copy.scriptureText}”</blockquote>
+              {copy.scriptureReference && <figcaption>{copy.scriptureReference}</figcaption>}
+            </figure>
+          )}
+        </section>
+
+        {copy.storyBody && (
+          <section className="story-section reveal-section" id="moments" data-reveal>
+            <div className="section-heading">
+              <p className="eyebrow"><span className="eyebrow-dot" />{labels.story}</p>
+              <h2>{copy.storyTitle}</h2>
+            </div>
+            <div className="story-body">
+              <span className="story-number">01</span>
+              <p>{copy.storyBody}</p>
+              <span className="story-flower" aria-hidden="true">✳</span>
+            </div>
+          </section>
+        )}
+
+        <section className="countdown-section reveal-section" data-reveal>
+          <p className="eyebrow">{labels.countdown}</p>
+          <div className="countdown-date">{dateLabel}</div>
+          <Countdown target={weddingDate} locale={locale} />
+          <a className="text-link" href="/api/calendar">{labels.saveDate} <span aria-hidden="true">↗</span></a>
+        </section>
+
+        <section className="schedule-section reveal-section" id="details" data-reveal>
+          <div className="section-heading centered">
+            <p className="eyebrow"><span className="eyebrow-dot" />{labels.details}</p>
+            <h2>{copy.scheduleTitle}</h2>
+            <span className="heading-flourish" aria-hidden="true">✳</span>
+          </div>
+          <div className="schedule-list">
+            {wedding.schedule.map((item, index) => {
+              const itemCopy = item.translations[locale];
+              return (
+                <article className="schedule-card" key={item.id}>
+                  <div className="schedule-card-top">
+                    <span className="schedule-index">0{index + 1}</span>
+                    <span className="schedule-date">{formatDate(item.startsAt, wedding.timezone, locale === "SI" ? "si" : "en")}</span>
+                  </div>
+                  <h3>{itemCopy.title}</h3>
+                  <p className="schedule-time">{formatTime(item.startsAt, wedding.timezone, locale === "SI" ? "si" : "en")}</p>
+                  <p className="schedule-venue">{item.venueName}</p>
+                  <p className="schedule-address">{item.address}</p>
+                  {itemCopy.description && <p className="schedule-description">{itemCopy.description}</p>}
+                  {item.mapsUrl && <a className="text-link" href={item.mapsUrl} target="_blank" rel="noreferrer">{labels.directions} <span aria-hidden="true">↗</span></a>}
+                </article>
+              );
+            })}
+          </div>
+          {copy.dressCode && <p className="dress-code"><span className="tiny-heart" aria-hidden="true">♡</span>{labels.dress}: {copy.dressCode}</p>}
+        </section>
+
+        {wedding.gallery.length > 0 && (
+          <section className="gallery-section reveal-section" id="gallery" data-reveal>
+            <div className="section-heading">
+              <p className="eyebrow"><span className="eyebrow-dot" />{labels.moments}</p>
+              <h2>{copy.galleryTitle}</h2>
+            </div>
+            <div className="gallery-grid">
+              {wedding.gallery.map((image, index) => (
+                <figure className={"gallery-image gallery-image-" + (index % 3)} key={image.id}>
+                <Image src={image.imageUrl} alt={locale === "SI" ? image.altSi : image.altEn} width={900} height={1100} unoptimized />
+                  {(locale === "SI" ? image.captionSi : image.captionEn) && (
+                    <figcaption>{locale === "SI" ? image.captionSi : image.captionEn}</figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="venue-section reveal-section" data-reveal>
+          <div className="venue-copy">
+            <p className="eyebrow"><span className="eyebrow-dot" />{copy.venueTitle}</p>
+            <h2>{locale === "SI" ? "අපගේ විශේෂ ස්ථාන" : "Together, in the places we love"}</h2>
+            <p>{locale === "SI" ? "අපගේ ආදරණීය මිනිසුන් සමඟ මෙම දිනය බෙදාගන්න." : "We look forward to sharing this day with the people we love most."}</p>
+            <div className="venue-list">
+              {wedding.schedule.map((item) => (
+                <a className="venue-row" key={item.id} href={item.mapsUrl || "#details"} target={item.mapsUrl ? "_blank" : undefined} rel={item.mapsUrl ? "noreferrer" : undefined}>
+                  <span className="venue-pin" aria-hidden="true">⌖</span>
+                  <span><strong>{item.venueName}</strong><small>{item.address}</small></span>
+                  <span className="venue-arrow" aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
+          <div className="venue-art" aria-hidden="true">
+            <div className="venue-circle venue-circle-one" />
+            <div className="venue-circle venue-circle-two" />
+            <div className="venue-cross">+</div>
+            <div className="venue-quote">“</div>
+            <span className="venue-coordinate">7°12′ N · 79°50′ E</span>
+          </div>
+        </section>
+
+        <section className="rsvp-section reveal-section" id="rsvp" data-reveal>
+          <div className="rsvp-heading">
+            <div className="rsvp-flower" aria-hidden="true">✳</div>
+            <p className="eyebrow">{labels.kindly}</p>
+            <h2>{copy.rsvpTitle}</h2>
+            <p>{copy.rsvpIntro}</p>
+            {wedding.rsvpDeadline && <span className="rsvp-deadline">{labels.deadline} {formatDate(wedding.rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")}</span>}
+          </div>
+          <div className="rsvp-panel">
+            {guest && inviteToken ? (
+              <RSVPForm locale={locale} token={inviteToken} guest={guest} />
+            ) : (
+              <div className="private-rsvp">
+                <span className="private-lock" aria-hidden="true">♡</span>
+                <p>{labels.privateLink}</p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <footer className="site-footer">
+          <p className="eyebrow">{locale === "SI" ? "ආදරයෙන්" : "With love"}</p>
+          <p className="footer-names">{copy.brideName} <span>&</span> {copy.groomName}</p>
+          <p className="footer-closing">{copy.closingLine}</p>
+          <a className="footer-back" href="#home" aria-label="Back to top">↑</a>
+          {isDemo && <span className="sample-note footer-sample">{labels.sample} · {locale === "SI" ? "පරිපාලක විසින් වෙනස් කළ හැක" : "editable in admin"}</span>}
+        </footer>
+      </div>
+    </main>
+  );
+}

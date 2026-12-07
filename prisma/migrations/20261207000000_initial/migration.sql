@@ -12,6 +12,7 @@ CREATE TABLE "Wedding" (
     "id" TEXT NOT NULL DEFAULT 'main',
     "timezone" TEXT NOT NULL DEFAULT 'Asia/Colombo',
     "accentColor" TEXT NOT NULL DEFAULT '#bd5c65',
+    "isDemo" BOOLEAN NOT NULL DEFAULT false,
     "heroImageUrl" TEXT,
     "musicUrl" TEXT,
     "rsvpDeadline" TIMESTAMP(3),
