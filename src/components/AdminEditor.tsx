@@ -1,0 +1,503 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
+import type { GuestView, LocaleKey, WeddingCopy, WeddingPageData, WeddingSchedule } from "@/lib/types";
+import { dateTimeInput } from "@/lib/time";
+import { MediaUpload } from "@/components/MediaUpload";
+
+type AdminGuest = GuestView & {
+  phone: string | null;
+  active: boolean;
+  rsvpUpdatedAt: string | null;
+};
+
+type Props = {
+  wedding: WeddingPageData;
+  guests: AdminGuest[];
+  email: string;
+  databaseReady: boolean;
+};
+
+const copyFields: { key: keyof WeddingCopy; label: string; multiline?: boolean }[] = [
+  { key: "brideName", label: "Bride's name" },
+  { key: "groomName", label: "Groom's name" },
+  { key: "familyLine", label: "Family introduction" },
+  { key: "invitationLine", label: "Invitation sentence", multiline: true },
+  { key: "storyTitle", label: "Story section title" },
+  { key: "storyBody", label: "Story and welcome message", multiline: true },
+  { key: "faithTitle", label: "Faith section heading" },
+  { key: "scriptureReference", label: "Bible passage reference" },
+  { key: "scriptureText", label: "Scripture text", multiline: true },
+  { key: "scheduleTitle", label: "Wedding day heading" },
+  { key: "galleryTitle", label: "Gallery heading" },
+  { key: "venueTitle", label: "Venue section heading" },
+  { key: "rsvpTitle", label: "RSVP heading" },
+  { key: "rsvpIntro", label: "RSVP introduction", multiline: true },
+  { key: "rsvpDeadlineLabel", label: "RSVP deadline message" },
+  { key: "dressCode", label: "Dress code" },
+  { key: "closingLine", label: "Closing message" },
+];
+
+function fieldId(prefix: string, key: string) {
+  return prefix + "-" + key;
+}
+
+function EventEditor({
+  item,
+  index,
+  timezone,
+  locale,
+  canRemove,
+  onChange,
+  onRemove,
+}: {
+  item: WeddingSchedule;
+  index: number;
+  timezone: string;
+  locale: LocaleKey;
+  canRemove: boolean;
+  onChange: (next: WeddingSchedule) => void;
+  onRemove: () => void;
+}) {
+  const text = item.translations[locale];
+  return (
+    <article className="admin-event-card">
+      <div className="admin-card-heading">
+        <h3>Schedule item {String(index + 1).padStart(2, "0")}</h3>
+        <button className="admin-text-button danger-text" type="button" onClick={onRemove} disabled={!canRemove}>Remove</button>
+      </div>
+      <div className="admin-field-grid">
+        <label className="admin-field">
+          <span>Event title ({locale})</span>
+          <input value={text.title} onChange={(event) => onChange({ ...item, translations: { ...item.translations, [locale]: { ...text, title: event.target.value } } })} />
+        </label>
+        <label className="admin-field">
+          <span>Date and time ({timezone})</span>
+          <input type="datetime-local" value={item.startsAt} onChange={(event) => onChange({ ...item, startsAt: event.target.value })} />
+        </label>
+        <label className="admin-field">
+          <span>Venue</span>
+          <input value={item.venueName} onChange={(event) => onChange({ ...item, venueName: event.target.value })} />
+        </label>
+        <label className="admin-field">
+          <span>Address</span>
+          <input value={item.address} onChange={(event) => onChange({ ...item, address: event.target.value })} />
+        </label>
+        <label className="admin-field admin-field-wide">
+          <span>Google Maps link</span>
+          <input type="url" value={item.mapsUrl} onChange={(event) => onChange({ ...item, mapsUrl: event.target.value })} placeholder="https://maps.google.com/..." />
+        </label>
+        <label className="admin-field admin-field-wide">
+          <span>Description ({locale})</span>
+          <textarea rows={2} value={text.description} onChange={(event) => onChange({ ...item, translations: { ...item.translations, [locale]: { ...text, description: event.target.value } } })} />
+        </label>
+      </div>
+    </article>
+  );
+}
+
+function GuestRow({ guest, onChanged }: { guest: AdminGuest; onChanged: () => void }) {
+  const [guestName, setGuestName] = useState(guest.guestName);
+  const [phone, setPhone] = useState(guest.phone ?? "");
+  const [maxGuests, setMaxGuests] = useState(guest.maxGuests);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [issuedLink, setIssuedLink] = useState("");
+  const [whatsappUrl, setWhatsappUrl] = useState("");
+
+  async function updateGuest() {
+    setBusy(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/guests/" + guest.id, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ guestName, phone, maxGuests }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not save guest.");
+      setNotice("Saved");
+      onChanged();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not save guest.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function changeActive(active: boolean) {
+    setBusy(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/guests/" + guest.id, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ active }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not update invitation.");
+      onChanged();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not update invitation.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function issueLink() {
+    setBusy(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/guests/" + guest.id + "/link", { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not create a link.");
+      setIssuedLink(result.link);
+      setWhatsappUrl(result.whatsappUrl);
+      setNotice("New link created. The previous link has been disabled.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not create a link.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <article className={guest.active ? "guest-admin-card" : "guest-admin-card guest-admin-disabled"}>
+      <div className="guest-admin-top">
+        <div>
+          <h3>{guest.guestName}</h3>
+          <span className={"rsvp-status status-" + guest.status.toLowerCase()}>{guest.status === "PENDING" ? "Awaiting reply" : guest.status === "ACCEPTED" ? "Accepted" : "Declined"}</span>
+          {!guest.active && <span className="disabled-label">Link disabled</span>}
+        </div>
+        <span className="guest-heads">{guest.attendingCount ?? "—"} / {guest.maxGuests}</span>
+      </div>
+      <div className="guest-edit-grid">
+        <label className="admin-field">
+          <span>Name / family</span>
+          <input value={guestName} onChange={(event) => setGuestName(event.target.value)} />
+        </label>
+        <label className="admin-field">
+          <span>WhatsApp number</span>
+          <input type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+94 77 123 4567" />
+        </label>
+        <label className="admin-field">
+          <span>Guest limit</span>
+          <input type="number" min={1} max={20} value={maxGuests} onChange={(event) => setMaxGuests(Math.max(1, Math.min(20, Number(event.target.value) || 1)))} />
+        </label>
+      </div>
+      <p className="guest-message">{guest.message ? "“" + guest.message + "”" : "No message included"}</p>
+      <div className="guest-admin-actions">
+        <button className="admin-inline-button" type="button" onClick={updateGuest} disabled={busy}>Save guest</button>
+        <button className="admin-inline-button" type="button" onClick={issueLink} disabled={busy || !guest.active}>Issue new link</button>
+        <button className="admin-text-button" type="button" onClick={() => changeActive(!guest.active)} disabled={busy}>{guest.active ? "Disable link" : "Restore link"}</button>
+      </div>
+      {issuedLink && (
+        <div className="issued-link-panel">
+          <label className="admin-field">
+            <span>Copy this private link. It is shown only once.</span>
+            <input readOnly value={issuedLink} onFocus={(event) => event.currentTarget.select()} />
+          </label>
+          <a className="admin-primary-button compact-button" href={whatsappUrl} target="_blank" rel="noreferrer">Open WhatsApp <span aria-hidden="true">↗</span></a>
+        </div>
+      )}
+      {notice && <p className="admin-status-message" role="status">{notice}</p>}
+    </article>
+  );
+}
+
+export function AdminEditor({ wedding, guests: initialGuests, email, databaseReady }: Props) {
+  const router = useRouter();
+  const [section, setSection] = useState<"content" | "guests">("content");
+  const [locale, setLocale] = useState<LocaleKey>("EN");
+  const [status, setStatus] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [guests, setGuests] = useState(initialGuests);
+  const [createGuest, setCreateGuest] = useState({ guestName: "", phone: "", maxGuests: 1 });
+  const [createdLink, setCreatedLink] = useState("");
+  const [createdWhatsapp, setCreatedWhatsapp] = useState("");
+  const [guestError, setGuestError] = useState("");
+  const [guestBusy, setGuestBusy] = useState(false);
+  const [form, setForm] = useState<WeddingPageData>(() => ({
+    ...wedding,
+    rsvpDeadline: dateTimeInput(wedding.rsvpDeadline, wedding.timezone),
+    schedule: wedding.schedule.map((item) => ({ ...item, startsAt: dateTimeInput(item.startsAt, wedding.timezone) })),
+  }));
+
+  const accepted = guests.filter((guest) => guest.status === "ACCEPTED").length;
+  const pending = guests.filter((guest) => guest.status === "PENDING").length;
+  const attending = guests.reduce((total, guest) => total + (guest.status === "ACCEPTED" ? guest.attendingCount ?? 0 : 0), 0);
+
+  function updateCopy(key: keyof WeddingCopy, value: string) {
+    setForm((current) => ({
+      ...current,
+      translations: { ...current.translations, [locale]: { ...current.translations[locale], [key]: value } },
+    }));
+  }
+
+  function updateEvent(index: number, next: WeddingSchedule) {
+    setForm((current) => ({ ...current, schedule: current.schedule.map((item, itemIndex) => itemIndex === index ? { ...next, sortOrder: index } : item) }));
+  }
+
+  function addEvent() {
+    const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : "new-" + Date.now();
+    const next: WeddingSchedule = {
+      id,
+      startsAt: "2027-12-12T09:00",
+      venueName: "",
+      address: "",
+      mapsUrl: "",
+      sortOrder: form.schedule.length,
+      translations: { EN: { title: "", description: "" }, SI: { title: "", description: "" } },
+    };
+    setForm((current) => ({ ...current, schedule: [...current.schedule, next] }));
+  }
+
+  async function saveInvitation() {
+    setSaving(true);
+    setStatus("");
+    try {
+      const response = await fetch("/api/admin/content", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...form, schedule: form.schedule.map((item, index) => ({ ...item, sortOrder: index })) }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The invitation could not be saved.");
+      setStatus("Saved and live. Guests will see this version now.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "The invitation could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function reloadGuests() {
+    const response = await fetch("/api/admin/guests");
+    const result = await response.json();
+    if (response.ok) setGuests(result.guests);
+  }
+
+  async function addGuest(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setGuestBusy(true);
+    setGuestError("");
+    setCreatedLink("");
+    try {
+      const response = await fetch("/api/admin/guests", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(createGuest),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Guest could not be added.");
+      setCreatedLink(result.link);
+      setCreatedWhatsapp(result.whatsappUrl);
+      setCreateGuest({ guestName: "", phone: "", maxGuests: 1 });
+      await reloadGuests();
+    } catch (error) {
+      setGuestError(error instanceof Error ? error.message : "Guest could not be added.");
+    } finally {
+      setGuestBusy(false);
+    }
+  }
+
+  async function signOut() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.replace("/admin/login");
+    router.refresh();
+  }
+
+  return (
+    <main className="admin-app">
+      <header className="admin-header">
+        <Link className="admin-brand" href="/">
+          <span className="admin-brand-mark">a</span>
+          <span>Wedding <i>invitation</i></span>
+        </Link>
+        <div className="admin-header-right">
+          <a className="admin-view-link" href="/" target="_blank" rel="noreferrer">View invitation <span aria-hidden="true">↗</span></a>
+          <span className="admin-user">{email}</span>
+          <button className="admin-text-button" onClick={signOut}>Sign out</button>
+        </div>
+      </header>
+
+      <div className="admin-main">
+        <div className="admin-page-heading">
+          <div>
+            <p className="admin-kicker">One day, forever</p>
+            <h1>Your wedding</h1>
+            <p>Shape your invitation and keep track of the replies.</p>
+          </div>
+          <span className="admin-live"><i /> Invitation live</span>
+        </div>
+
+        {!databaseReady && (
+          <div className="admin-notice">
+            PostgreSQL is not connected yet. The sample invitation is visible; add DATABASE_URL and apply the database migration before saving or managing guests.
+          </div>
+        )}
+
+        <div className="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button role="tab" aria-selected={section === "content"} className={section === "content" ? "active" : ""} onClick={() => setSection("content")}>Invitation editor</button>
+          <button role="tab" aria-selected={section === "guests"} className={section === "guests" ? "active" : ""} onClick={() => setSection("guests")}>Guests & RSVP <span>{guests.length}</span></button>
+        </div>
+
+        {section === "content" ? (
+          <div className="admin-editor-layout">
+            <aside className="admin-editor-sidebar">
+              <p className="admin-kicker">Edit sections</p>
+              <button className="sidebar-current"><span>01</span> Invitation details</button>
+              <button onClick={() => document.getElementById("schedule-editor")?.scrollIntoView({ behavior: "smooth", block: "start" })}><span>02</span> Wedding schedule</button>
+              <button onClick={() => document.getElementById("gallery-editor")?.scrollIntoView({ behavior: "smooth", block: "start" })}><span>03</span> Photos & music</button>
+              <div className="admin-sidebar-tip"><span>♡</span><p>Changes go live when you save. Preview your invitation before sharing.</p></div>
+            </aside>
+
+            <section className="admin-editor-content">
+              <div className="admin-editor-titlebar">
+                <div>
+                  <h2>Invitation details</h2>
+                  <p>Keep the story, faith and celebration in your own words.</p>
+                </div>
+                <div className="admin-locale-switch">
+                  <button className={locale === "EN" ? "selected" : ""} onClick={() => setLocale("EN")}>English</button>
+                  <button className={locale === "SI" ? "selected" : ""} onClick={() => setLocale("SI")}>සිංහල</button>
+                </div>
+              </div>
+
+              <div className="admin-panel">
+                <div className="admin-panel-heading"><span>01</span><div><h3>Words for your day</h3><p>These details appear on the public invitation.</p></div></div>
+                <div className="admin-field-grid">
+                  {copyFields.map(({ key, label, multiline }) => (
+                    <label className={"admin-field " + (multiline ? "admin-field-wide" : "")} htmlFor={fieldId("copy", key)} key={key}>
+                      <span>{label} <small>{locale}</small></span>
+                      {multiline ? (
+                        <textarea id={fieldId("copy", key)} rows={key === "storyBody" || key === "rsvpIntro" ? 3 : 2} value={form.translations[locale][key]} onChange={(event) => updateCopy(key, event.target.value)} />
+                      ) : (
+                        <input id={fieldId("copy", key)} value={form.translations[locale][key]} onChange={(event) => updateCopy(key, event.target.value)} />
+                      )}
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="admin-panel" id="schedule-editor">
+                <div className="admin-panel-heading"><span>02</span><div><h3>Wedding schedule</h3><p>Add the Nuptial Mass, reception and any other moments guests need to know.</p></div></div>
+                <label className="admin-field admin-timezone-field">
+                  <span>Wedding timezone</span>
+                  <input value={form.timezone} onChange={(event) => setForm((current) => ({ ...current, timezone: event.target.value }))} placeholder="Asia/Colombo" />
+                  <small>Use an IANA name, such as Asia/Colombo.</small>
+                </label>
+                <div className="admin-events">
+                  {form.schedule.map((item, index) => (
+                    <EventEditor
+                      key={item.id}
+                      item={item}
+                      index={index}
+                      timezone={form.timezone}
+                      locale={locale}
+                      canRemove={form.schedule.length > 1}
+                      onChange={(next) => updateEvent(index, next)}
+                      onRemove={() => setForm((current) => ({ ...current, schedule: current.schedule.filter((_, itemIndex) => itemIndex !== index) }))}
+                    />
+                  ))}
+                </div>
+                <button className="admin-add-button" type="button" onClick={addEvent}><span>+</span> Add a schedule item</button>
+              </div>
+
+              <div className="admin-panel" id="gallery-editor">
+                <div className="admin-panel-heading"><span>03</span><div><h3>Photos & music</h3><p>Upload to your configured S3-compatible bucket or use a hosted media URL.</p></div></div>
+                <div className="admin-field-grid">
+                  <label className="admin-field accent-picker-field">
+                    <span>Small accent detail</span>
+                    <span className="accent-picker-wrap">
+                      <input type="color" value={form.accentColor} onChange={(event) => setForm((current) => ({ ...current, accentColor: event.target.value }))} />
+                      <small>{form.accentColor} · kept to fine details</small>
+                    </span>
+                  </label>
+                  <div className="admin-field admin-field-wide">
+                    <span>Cover photo</span>
+                    <div className="upload-row">
+                      <input value={form.heroImageUrl} onChange={(event) => setForm((current) => ({ ...current, heroImageUrl: event.target.value }))} placeholder="https://..." />
+                      <MediaUpload type="image" onUploaded={(url) => setForm((current) => ({ ...current, heroImageUrl: url }))} />
+                    </div>
+                  </div>
+                  <div className="admin-field admin-field-wide">
+                    <span>Background song</span>
+                    <div className="upload-row">
+                      <input value={form.musicUrl} onChange={(event) => setForm((current) => ({ ...current, musicUrl: event.target.value }))} placeholder="https://..." />
+                      <MediaUpload type="audio" onUploaded={(url) => setForm((current) => ({ ...current, musicUrl: url }))} />
+                    </div>
+                    <small>Guests start the music themselves; it never plays automatically.</small>
+                  </div>
+                  <label className="admin-field">
+                    <span>RSVP deadline ({form.timezone})</span>
+                    <input type="datetime-local" value={form.rsvpDeadline} onChange={(event) => setForm((current) => ({ ...current, rsvpDeadline: event.target.value }))} />
+                  </label>
+                </div>
+                <div className="admin-gallery-list">
+                  {form.gallery.map((image, index) => (
+                    <article className="admin-gallery-row" key={image.id}>
+                      <div className="gallery-thumb">{image.imageUrl && <Image src={image.imageUrl} alt="" width={100} height={100} unoptimized />}</div>
+                      <div className="admin-gallery-fields">
+                        <div className="admin-field-grid">
+                          <label className="admin-field admin-field-wide"><span>Image URL</span><input value={image.imageUrl} onChange={(event) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, imageUrl: event.target.value } : item) }))} /></label>
+                          <div className="admin-field"><span>Upload image</span><MediaUpload type="image" onUploaded={(url) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, imageUrl: url } : item) }))} /></div>
+                          <label className="admin-field"><span>Alt text (English)</span><input value={image.altEn} onChange={(event) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, altEn: event.target.value } : item) }))} /></label>
+                          <label className="admin-field"><span>Alt text (Sinhala)</span><input value={image.altSi} onChange={(event) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, altSi: event.target.value } : item) }))} /></label>
+                          <label className="admin-field"><span>Caption (English)</span><input value={image.captionEn} onChange={(event) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, captionEn: event.target.value } : item) }))} /></label>
+                          <label className="admin-field"><span>Caption (Sinhala)</span><input value={image.captionSi} onChange={(event) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, captionSi: event.target.value } : item) }))} /></label>
+                        </div>
+                      </div>
+                      <button className="admin-text-button danger-text" type="button" onClick={() => setForm((current) => ({ ...current, gallery: current.gallery.filter((_, itemIndex) => itemIndex !== index) }))}>Remove</button>
+                    </article>
+                  ))}
+                </div>
+                <button className="admin-add-button" type="button" onClick={() => setForm((current) => ({
+                  ...current,
+                  gallery: [...current.gallery, { id: "new-" + Date.now(), imageUrl: "", altEn: "", altSi: "", captionEn: "", captionSi: "", sortOrder: current.gallery.length }],
+                }))}><span>+</span> Add a gallery photo</button>
+              </div>
+
+              <div className="admin-savebar">
+                <span className={status.includes("Saved") ? "save-success" : "save-message"} role="status">{status || "Your invitation is ready to update."}</span>
+                <button className="admin-primary-button" type="button" onClick={saveInvitation} disabled={saving || !databaseReady}>{saving ? "Saving…" : "Save & publish"} <span aria-hidden="true">↗</span></button>
+              </div>
+            </section>
+          </div>
+        ) : (
+          <section className="guest-management">
+            <div className="guest-overview">
+              <article><span>Invitations</span><strong>{guests.length}</strong><small>guest or family links</small></article>
+              <article><span>Accepted</span><strong>{accepted}</strong><small>{attending} attending guests</small></article>
+              <article><span>Awaiting reply</span><strong>{pending}</strong><small>personal replies pending</small></article>
+              <a className="guest-export" href="/api/admin/export"><span>↓</span><strong>Download RSVPs</strong><small>CSV spreadsheet</small></a>
+            </div>
+            <div className="guest-management-heading">
+              <div><h2>Your guest list</h2><p>Each guest or family receives their own private RSVP link.</p></div>
+            </div>
+            <form className="add-guest-form" onSubmit={addGuest}>
+              <div className="admin-panel-heading"><span>+</span><div><h3>Add an invitation</h3><p>A new link is created once; copy it or share through WhatsApp.</p></div></div>
+              <div className="add-guest-fields">
+                <label className="admin-field"><span>Guest name / family</span><input required value={createGuest.guestName} onChange={(event) => setCreateGuest((current) => ({ ...current, guestName: event.target.value }))} placeholder="e.g. The Silva family" /></label>
+                <label className="admin-field"><span>WhatsApp number</span><input type="tel" value={createGuest.phone} onChange={(event) => setCreateGuest((current) => ({ ...current, phone: event.target.value }))} placeholder="+94 77 123 4567" /></label>
+                <label className="admin-field"><span>Guest limit</span><input type="number" min={1} max={20} required value={createGuest.maxGuests} onChange={(event) => setCreateGuest((current) => ({ ...current, maxGuests: Math.max(1, Math.min(20, Number(event.target.value) || 1)) }))} /></label>
+                <button className="admin-primary-button" disabled={guestBusy || !databaseReady}>{guestBusy ? "Adding…" : "Add guest"} <span aria-hidden="true">↗</span></button>
+              </div>
+              {guestError && <p className="admin-error" role="alert">{guestError}</p>}
+              {createdLink && <div className="issued-link-panel new-guest-link"><label className="admin-field"><span>Copy this private link. It is shown only once.</span><input readOnly value={createdLink} onFocus={(event) => event.currentTarget.select()} /></label><a className="admin-primary-button compact-button" href={createdWhatsapp} target="_blank" rel="noreferrer">Open WhatsApp <span aria-hidden="true">↗</span></a></div>}
+            </form>
+            <div className="guest-list-heading"><h3>Guest responses <span>{guests.length}</span></h3><p>Reply counts update when a guest submits their RSVP.</p></div>
+            <div className="guest-list">
+              {guests.length === 0 ? (
+                <div className="guest-empty"><span>♡</span><h3>Your guest list begins here</h3><p>Add a name above to create the first private invitation link.</p></div>
+              ) : guests.map((guest) => <GuestRow key={guest.id} guest={guest} onChanged={reloadGuests} />)}
+            </div>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}

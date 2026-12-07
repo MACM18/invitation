@@ -236,7 +236,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
   const copy = wedding.translations[locale];
   const labels = ui[locale];
   const firstEvent = wedding.schedule[0];
-  const weddingDate = firstEvent?.startsAt ?? new Date().toISOString();
+  const weddingDate = firstEvent?.startsAt ?? "2027-12-12T04:30:00.000Z";
   const dateLabel = useMemo(() => formatDate(weddingDate, wedding.timezone, locale === "SI" ? "si" : "en"), [weddingDate, wedding.timezone, locale]);
 
   useEffect(() => {
@@ -379,7 +379,6 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
         <section className="welcome-section reveal-section" data-reveal>
           <p className="eyebrow">{copy.faithTitle}</p>
           <div className="faith-mark" aria-hidden="true">✳</div>
-          <p className="welcome-line">{copy.storyBody}</p>
           {copy.scriptureText && (
             <figure className="scripture">
               <blockquote>“{copy.scriptureText}”</blockquote>

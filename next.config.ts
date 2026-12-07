@@ -1,10 +1,13 @@
 import type { NextConfig } from "next";
 
+const mediaBase = process.env.S3_PUBLIC_BASE_URL ? new URL(process.env.S3_PUBLIC_BASE_URL) : null;
+const mediaProtocol = mediaBase?.protocol === "http:" ? "http" : mediaBase?.protocol === "https:" ? "https" : null;
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
-    remotePatterns: process.env.S3_PUBLIC_BASE_URL
-      ? [{ protocol: "https", hostname: new URL(process.env.S3_PUBLIC_BASE_URL).hostname }]
+    remotePatterns: mediaBase && mediaProtocol
+      ? [{ protocol: mediaProtocol, hostname: mediaBase.hostname }]
       : [],
   },
 };
