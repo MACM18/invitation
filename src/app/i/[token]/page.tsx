@@ -19,7 +19,7 @@ export default async function GuestInvitationPage({ params }: { params: Promise<
         <p className="eyebrow">A personal invitation</p>
         <h1>This invitation link is unavailable</h1>
         <p>Please contact the couple if you need a fresh link.</p>
-        <Link className="text-link" href="/">View the wedding details <span aria-hidden="true">↗</span></Link>
+        <Link className="text-link" href="/">View the wedding details</Link>
       </main>
     );
   }

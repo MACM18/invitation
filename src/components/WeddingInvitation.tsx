@@ -5,6 +5,7 @@ import Image from "next/image";
 import type { GuestView, LocaleKey, WeddingPageData } from "@/lib/types";
 import { formatDate, formatTime } from "@/lib/time";
 import { mediaPath } from "@/lib/media";
+import { OliveFlourish, Petal, SacredEmblem } from "@/components/WeddingOrnaments";
 
 type Props = {
   wedding: WeddingPageData;
@@ -220,7 +221,6 @@ function RSVPForm({
       </label>
       <button className="button button-outline" type="submit" disabled={busy}>
         {busy ? labels.saving : labels.send}
-        <span className="button-arrow" aria-hidden="true">↗</span>
       </button>
       <p className={feedback ? "form-feedback" : "form-feedback empty"} role="status">
         {feedback || (saved ? (status === "ACCEPTED" ? labels.accepted : labels.declined) : labels.notResponded)}
@@ -232,8 +232,10 @@ function RSVPForm({
 export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props) {
   const [locale, setLocale] = useState<LocaleKey>("EN");
   const [opened, setOpened] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const musicRef = useRef<HTMLAudioElement | null>(null);
+  const openingTimer = useRef<number | null>(null);
   const copy = wedding.translations[locale];
   const labels = ui[locale];
   const heroImagePath = mediaPath(wedding.heroImageKey);
@@ -262,6 +264,18 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
   }, [locale]);
 
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    if (!opened) document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [opened]);
+
+  useEffect(() => () => {
+    if (openingTimer.current) window.clearTimeout(openingTimer.current);
+  }, []);
+
+  useEffect(() => {
     if (!musicPath) return;
     const audio = new Audio(musicPath);
     audio.loop = true;
@@ -274,7 +288,14 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
   }, [musicPath]);
 
   function openInvitation() {
-    setOpened(true);
+    if (opening || opened) return;
+    window.scrollTo(0, 0);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setOpened(true);
+      return;
+    }
+    setOpening(true);
+    openingTimer.current = window.setTimeout(() => setOpened(true), 1700);
   }
 
   async function toggleMusic() {
@@ -295,20 +316,36 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
   return (
     <main className="wedding-site" style={{ "--rose": wedding.accentColor } as React.CSSProperties}>
       {!opened && (
-        <div className="opening-screen">
+        <div className={opening ? "opening-screen opening-screen-revealing" : "opening-screen"}>
           <div className="opening-grain" aria-hidden="true" />
-          <div className="opening-card">
-            <div className="opening-flower" aria-hidden="true">✳</div>
-            <p className="eyebrow">{labels.together}</p>
-            <p className="opening-names">{copy.brideName} <span>&</span> {copy.groomName}</p>
-            <div className="opening-rule"><span /></div>
+          <Image className="opening-bloom opening-bloom-left" src="/art/floral-lilies.webp" width={1200} height={800} alt="" unoptimized priority />
+          <Image className="opening-bloom opening-bloom-right" src="/art/floral-jasmine.webp" width={1100} height={733} alt="" unoptimized priority />
+          <div className="opening-petals" aria-hidden="true">
+            {Array.from({ length: 9 }, (_, index) => <Petal className="opening-petal" key={index} />)}
+          </div>
+          <div className="opening-stage">
+            <p className="opening-overline">{locale === "SI" ? "විශ්වාසයෙන් හා ආදරයෙන්" : "In faith & in love"}</p>
+            <h1 className="opening-names">{copy.brideName} <span>&</span> {copy.groomName}</h1>
+            <OliveFlourish className="opening-flourish" />
             <p className="opening-date">{dateLabel}</p>
-            <button className="open-button" onClick={openInvitation}>
-              <span className="open-seal" aria-hidden="true">♡</span>
+            <div className="opening-envelope" aria-hidden="true">
+              <div className="opening-envelope-back" />
+              <div className="opening-letter">
+                <SacredEmblem className="opening-letter-emblem" />
+                <span className="opening-letter-line">{labels.together}</span>
+                <span className="opening-letter-names">{copy.brideName} <i>&</i> {copy.groomName}</span>
+                <span className="opening-letter-date">{dateLabel}</span>
+              </div>
+              <div className="opening-envelope-front" />
+              <div className="opening-envelope-flap" />
+              <div className="opening-wax-seal"><SacredEmblem /></div>
+            </div>
+            <button className="open-button" onClick={openInvitation} disabled={opening}>
+              <span className="open-button-line" aria-hidden="true" />
               {labels.open}
-              <span aria-hidden="true">↗</span>
+              <span className="open-button-line" aria-hidden="true" />
             </button>
-            <p className="opening-note">{locale === "SI" ? "අප සමඟ සැමරීමට ආරාධනා කරමු" : "We are so glad you are here"}</p>
+            <p className="opening-note">{guest ? (locale === "SI" ? `ආදරණීය ${guest.guestName}` : `Dear ${guest.guestName}`) : (locale === "SI" ? "අප සමඟ සැමරීමට ආරාධනා කරමු" : "We are so glad you are here")}</p>
           </div>
           <div className="opening-bottom">
             <button className="language-button" onClick={() => setLocale(locale === "EN" ? "SI" : "EN")} aria-label="Change language">
@@ -322,7 +359,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
       <div className={opened ? "invitation-content invitation-content-open" : "invitation-content"} aria-hidden={!opened} inert={!opened}>
         <header className="site-header">
           <a href="#home" className="brand-lockup" aria-label="Back to the invitation cover">
-            <span className="brand-mark" aria-hidden="true">a</span>
+            <SacredEmblem className="brand-mark" />
             <span>{copy.brideName} <i>&</i> {copy.groomName}</span>
           </a>
           <nav className="site-nav" aria-label="Invitation sections">
@@ -362,6 +399,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
             </a>
           </div>
           <div className="hero-art" data-reveal>
+            <Image className="hero-bloom" src="/art/floral-jasmine.webp" width={1100} height={733} alt="" unoptimized aria-hidden="true" />
             {heroImagePath ? (
               <div className="hero-photo-frame">
                 <Image src={heroImagePath} alt={locale === "SI" ? "යුවළගේ ඡායාරූපය" : "The couple"} width={1100} height={1400} unoptimized />
@@ -382,7 +420,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
 
         <section className="welcome-section reveal-section" data-reveal>
           <p className="eyebrow">{copy.faithTitle}</p>
-          <div className="faith-mark" aria-hidden="true">✳</div>
+          <SacredEmblem className="faith-mark" />
           {copy.scriptureText && (
             <figure className="scripture">
               <blockquote>“{copy.scriptureText}”</blockquote>
@@ -400,7 +438,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
             <div className="story-body">
               <span className="story-number">01</span>
               <p>{copy.storyBody}</p>
-              <span className="story-flower" aria-hidden="true">✳</span>
+              <OliveFlourish className="story-flower" />
             </div>
           </section>
         )}
@@ -409,14 +447,14 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
           <p className="eyebrow">{labels.countdown}</p>
           <div className="countdown-date">{dateLabel}</div>
           <Countdown target={weddingDate} locale={locale} />
-          <a className="text-link" href="/api/calendar">{labels.saveDate} <span aria-hidden="true">↗</span></a>
+          <a className="text-link" href="/api/calendar">{labels.saveDate}</a>
         </section>
 
         <section className="schedule-section reveal-section" id="details" data-reveal>
           <div className="section-heading centered">
             <p className="eyebrow"><span className="eyebrow-dot" />{labels.details}</p>
             <h2>{copy.scheduleTitle}</h2>
-            <span className="heading-flourish" aria-hidden="true">✳</span>
+            <OliveFlourish className="heading-flourish" />
           </div>
           <div className="schedule-list">
             {wedding.schedule.map((item, index) => {
@@ -432,7 +470,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
                   <p className="schedule-venue">{item.venueName}</p>
                   <p className="schedule-address">{item.address}</p>
                   {itemCopy.description && <p className="schedule-description">{itemCopy.description}</p>}
-                  {item.mapsUrl && <a className="text-link" href={item.mapsUrl} target="_blank" rel="noreferrer">{labels.directions} <span aria-hidden="true">↗</span></a>}
+                  {item.mapsUrl && <a className="text-link" href={item.mapsUrl} target="_blank" rel="noreferrer">{labels.directions}</a>}
                 </article>
               );
             })}
@@ -469,7 +507,6 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
                 <a className="venue-row" key={item.id} href={item.mapsUrl || "#details"} target={item.mapsUrl ? "_blank" : undefined} rel={item.mapsUrl ? "noreferrer" : undefined}>
                   <span className="venue-pin" aria-hidden="true">⌖</span>
                   <span><strong>{item.venueName}</strong><small>{item.address}</small></span>
-                  <span className="venue-arrow" aria-hidden="true">↗</span>
                 </a>
               ))}
             </div>
@@ -485,7 +522,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
 
         <section className="rsvp-section reveal-section" id="rsvp" data-reveal>
           <div className="rsvp-heading">
-            <div className="rsvp-flower" aria-hidden="true">✳</div>
+            <SacredEmblem className="rsvp-flower" />
             <p className="eyebrow">{labels.kindly}</p>
             <h2>{copy.rsvpTitle}</h2>
             <p>{copy.rsvpIntro}</p>

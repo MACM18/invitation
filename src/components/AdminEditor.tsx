@@ -201,7 +201,7 @@ function GuestRow({ guest, onChanged }: { guest: AdminGuest; onChanged: () => vo
             <span>Copy this private link. It is shown only once.</span>
             <input readOnly value={issuedLink} onFocus={(event) => event.currentTarget.select()} />
           </label>
-          <a className="admin-primary-button compact-button" href={whatsappUrl} target="_blank" rel="noreferrer">Open WhatsApp <span aria-hidden="true">↗</span></a>
+          <a className="admin-primary-button compact-button" href={whatsappUrl} target="_blank" rel="noreferrer">Open WhatsApp</a>
         </div>
       )}
       {notice && <p className="admin-status-message" role="status">{notice}</p>}
@@ -328,7 +328,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
           <span>Wedding <i>invitation</i></span>
         </Link>
         <div className="admin-header-right">
-          <a className="admin-view-link" href="/" target="_blank" rel="noreferrer">View invitation <span aria-hidden="true">↗</span></a>
+          <a className="admin-view-link" href="/" target="_blank" rel="noreferrer">View invitation</a>
           <span className="admin-user">{email}</span>
           <button className="admin-text-button" onClick={signOut}>Sign out</button>
         </div>
@@ -490,7 +490,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
 
               <div className="admin-savebar">
                 <span className={status.includes("Saved") ? "save-success" : "save-message"} role="status">{status || "Your invitation is ready to update."}</span>
-                <button className="admin-primary-button" type="button" onClick={saveInvitation} disabled={saving || !databaseReady}>{saving ? "Saving…" : "Save & publish"} <span aria-hidden="true">↗</span></button>
+                <button className="admin-primary-button" type="button" onClick={saveInvitation} disabled={saving || !databaseReady}>{saving ? "Saving…" : "Save & publish"}</button>
               </div>
             </section>
           </div>
@@ -511,10 +511,10 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                 <label className="admin-field"><span>Guest name / family</span><input required value={createGuest.guestName} onChange={(event) => setCreateGuest((current) => ({ ...current, guestName: event.target.value }))} placeholder="e.g. The Silva family" /></label>
                 <label className="admin-field"><span>WhatsApp number</span><input type="tel" value={createGuest.phone} onChange={(event) => setCreateGuest((current) => ({ ...current, phone: event.target.value }))} placeholder="+94 77 123 4567" /></label>
                 <label className="admin-field"><span>Guest limit</span><input type="number" min={1} max={20} required value={createGuest.maxGuests} onChange={(event) => setCreateGuest((current) => ({ ...current, maxGuests: Math.max(1, Math.min(20, Number(event.target.value) || 1)) }))} /></label>
-                <button className="admin-primary-button" disabled={guestBusy || !databaseReady}>{guestBusy ? "Adding…" : "Add guest"} <span aria-hidden="true">↗</span></button>
+                <button className="admin-primary-button" disabled={guestBusy || !databaseReady}>{guestBusy ? "Adding…" : "Add guest"}</button>
               </div>
               {guestError && <p className="admin-error" role="alert">{guestError}</p>}
-              {createdLink && <div className="issued-link-panel new-guest-link"><label className="admin-field"><span>Copy this private link. It is shown only once.</span><input readOnly value={createdLink} onFocus={(event) => event.currentTarget.select()} /></label><a className="admin-primary-button compact-button" href={createdWhatsapp} target="_blank" rel="noreferrer">Open WhatsApp <span aria-hidden="true">↗</span></a></div>}
+              {createdLink && <div className="issued-link-panel new-guest-link"><label className="admin-field"><span>Copy this private link. It is shown only once.</span><input readOnly value={createdLink} onFocus={(event) => event.currentTarget.select()} /></label><a className="admin-primary-button compact-button" href={createdWhatsapp} target="_blank" rel="noreferrer">Open WhatsApp</a></div>}
             </form>
             <div className="guest-list-heading"><h3>Guest responses <span>{guests.length}</span></h3><p>Reply counts update when a guest submits their RSVP.</p></div>
             <div className="guest-list">

@@ -41,7 +41,7 @@ export function AdminLoginForm() {
         <input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
       </label>
       {error && <p className="admin-error" role="alert">{error}</p>}
-      <button className="admin-primary-button" disabled={busy}>{busy ? "Signing in…" : "Sign in"} <span aria-hidden="true">↗</span></button>
+      <button className="admin-primary-button" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
     </form>
   );
 }
