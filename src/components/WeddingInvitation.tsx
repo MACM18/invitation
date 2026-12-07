@@ -244,25 +244,50 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
   useEffect(() => {
     if (!opened) return;
     const scene = document.querySelector<HTMLElement>(".story-scene");
-    if (!scene) return;
+    const vows = document.querySelector<HTMLElement>(".vow-interlude");
+    const journey = document.querySelector<HTMLElement>(".schedule-section");
+    const venue = document.querySelector<HTMLElement>(".venue-art");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      scene.style.setProperty("--scene-progress", "1");
-      scene.style.setProperty("--story-shift", "0px");
-      scene.style.setProperty("--arch-left", "0px");
-      scene.style.setProperty("--arch-right", "0px");
+      scene?.style.setProperty("--scene-progress", "1");
+      scene?.style.setProperty("--story-shift", "0px");
+      scene?.style.setProperty("--arch-left", "0px");
+      scene?.style.setProperty("--arch-right", "0px");
+      vows?.style.setProperty("--vow-progress", "1");
+      vows?.style.setProperty("--vow-reveal", "1");
+      journey?.style.setProperty("--journey-progress", "1");
+      venue?.style.setProperty("--venue-progress", "1");
       return;
     }
 
     let frame = 0;
     const update = () => {
       frame = 0;
-      const bounds = scene.getBoundingClientRect();
-      const distance = Math.max(bounds.height * 0.72, 1);
-      const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.82 - bounds.top) / distance));
-      scene.style.setProperty("--scene-progress", progress.toFixed(3));
-      scene.style.setProperty("--story-shift", `${Math.round((1 - progress) * 32)}px`);
-      scene.style.setProperty("--arch-left", `${Math.round((progress - 1) * 42)}px`);
-      scene.style.setProperty("--arch-right", `${Math.round((1 - progress) * 42)}px`);
+      if (scene) {
+        const bounds = scene.getBoundingClientRect();
+        const distance = Math.max(bounds.height * 0.72, 1);
+        const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.82 - bounds.top) / distance));
+        scene.style.setProperty("--scene-progress", progress.toFixed(3));
+        scene.style.setProperty("--story-shift", `${Math.round((1 - progress) * 32)}px`);
+        scene.style.setProperty("--arch-left", `${Math.round((progress - 1) * 42)}px`);
+        scene.style.setProperty("--arch-right", `${Math.round((1 - progress) * 42)}px`);
+      }
+      if (vows) {
+        const bounds = vows.getBoundingClientRect();
+        const progress = Math.min(1, Math.max(0, -bounds.top / Math.max(bounds.height - window.innerHeight, 1)));
+        vows.style.setProperty("--vow-progress", progress.toFixed(3));
+        vows.style.setProperty("--vow-reveal", Math.min(1, Math.max(0, (progress - 0.22) / 0.43)).toFixed(3));
+      }
+      if (journey) {
+        const bounds = journey.getBoundingClientRect();
+        const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.85 - bounds.top) / (bounds.height + window.innerHeight * 0.65)));
+        journey.style.setProperty("--journey-progress", progress.toFixed(3));
+      }
+      if (venue) {
+        const bounds = venue.getBoundingClientRect();
+        const distance = Math.max(Math.min(bounds.height * 0.8, window.innerHeight * 0.7), 1);
+        const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.85 - bounds.top) / distance));
+        venue.style.setProperty("--venue-progress", progress.toFixed(3));
+      }
     };
     const scheduleUpdate = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
@@ -486,6 +511,16 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <div className="story-scene">
               <div className="story-canvas" aria-hidden="true">
                 <span className="story-canvas-glow" />
+                <div className="story-book">
+                  <div className="story-book-inside">
+                    <span className="story-book-cross">✝</span>
+                    <span>{copy.brideName} <i>&</i> {copy.groomName}</span>
+                  </div>
+                  <div className="story-book-cover">
+                    <span>{locale === "SI" ? "අපගේ කතාව" : "Our story"}</span>
+                    <span className="story-book-seal">✦</span>
+                  </div>
+                </div>
                 <div className="story-arch-stage">
                   <Image className="story-rose-wing story-rose-wing-left" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 650px) 86vw, 500px" alt="" />
                   <Image className="story-rose-wing story-rose-wing-right" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 650px) 86vw, 500px" alt="" />
@@ -504,6 +539,22 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           </section>
         )}
 
+        <section className="vow-interlude" aria-label={locale === "SI" ? "ඇදහිල්ලෙන් එක්ව" : "United in faith"}>
+          <div className="vow-stage">
+            <div className="vow-light" aria-hidden="true" />
+            <div className="vow-content">
+              <SacredEmblem className="vow-emblem" />
+              <p className="eyebrow">{locale === "SI" ? "දෙවියන් වහන්සේ ඉදිරියේ" : "Before God and those we love"}</p>
+              <h2>{copy.brideName} <span>&</span> {copy.groomName}</h2>
+              <p className="vow-date">{dateLabel}</p>
+              <OliveFlourish className="vow-flourish" />
+            </div>
+            <div className="vow-curtain vow-curtain-left" aria-hidden="true"><span className="vow-curtain-rose" /></div>
+            <div className="vow-curtain vow-curtain-right" aria-hidden="true"><span className="vow-curtain-rose" /></div>
+            <span className="vow-parting-cross" aria-hidden="true">✝</span>
+          </div>
+        </section>
+
         <section className="countdown-section reveal-section" data-reveal>
           <p className="eyebrow">{labels.countdown}</p>
           <div className="countdown-date">{dateLabel}</div>
@@ -520,10 +571,11 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           <Image className="journey-rose-garland" src="/art/rose-garland.webp" width={2172} height={724} sizes="(max-width: 650px) 90vw, 760px" alt="" />
           <div className="schedule-thread" aria-hidden="true"><span /></div>
           <div className="schedule-list">
+            <div className="schedule-path" aria-hidden="true"><span className="schedule-path-ink" /><span className="schedule-path-emblem">✝</span></div>
             {wedding.schedule.map((item, index) => {
               const itemCopy = item.translations[locale];
               return (
-                <article className="schedule-card" key={item.id}>
+                <article className="schedule-card" data-reveal key={item.id}>
                   <div className="schedule-card-top">
                     <span className="schedule-index">0{index + 1}</span>
                     <span className="schedule-date">{formatDate(item.startsAt, wedding.timezone, locale === "SI" ? "si" : "en")}</span>
@@ -549,7 +601,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             </div>
             <div className="gallery-grid">
               {galleryImages.map((image, index) => (
-                <figure className={"gallery-image gallery-image-" + (index % 3)} key={image.id}>
+                <figure className={"gallery-image gallery-image-" + (index % 3)} data-reveal key={image.id}>
                   <Image src={mediaPath(image.objectKey)} alt={locale === "SI" ? image.altSi : image.altEn} width={900} height={1100} unoptimized />
                   {(locale === "SI" ? image.captionSi : image.captionEn) && (
                     <figcaption>{locale === "SI" ? image.captionSi : image.captionEn}</figcaption>
@@ -579,6 +631,9 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <div className="venue-circle venue-circle-two" />
             <Image className="venue-rose-arch" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 650px) 85vw, 420px" alt="" />
             <div className="venue-cross">+</div>
+            {firstEvent && <span className="venue-reveal-name">{firstEvent.venueName}</span>}
+            <span className="venue-door venue-door-left"><span>✝</span></span>
+            <span className="venue-door venue-door-right"><span>✝</span></span>
           </div>
         </section>
 

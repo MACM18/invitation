@@ -29,7 +29,7 @@ a { color: inherit; text-decoration: none; }
 button { color: inherit; }
 ::selection { background: #f2dfe0; color: var(--ink); }
 
-.wedding-site { min-height: 100vh; overflow: hidden; background: #fff; }
+.wedding-site { min-height: 100vh; overflow: clip; background: #fff; }
 .opening-screen {
   position: fixed;
   z-index: 20;
@@ -491,10 +491,17 @@ button { color: inherit; }
   line-height: 1.14;
 }
 .story-scene { --scene-progress: 0; --story-shift: 32px; --arch-left: -42px; --arch-right: 42px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); align-items: center; gap: clamp(20px, 5vw, 76px); }
-.story-canvas { position: relative; display: grid; min-height: 470px; place-items: center; overflow: hidden; border: 1px solid #e6cccc; background: radial-gradient(circle at 50% 39%, #fffdfb, #fff7f5 68%, #f7e8e5); }
+.story-canvas { position: relative; display: grid; min-height: 470px; place-items: center; overflow: hidden; border: 1px solid #e6cccc; background: radial-gradient(circle at 50% 39%, #fffdfb, #fff7f5 68%, #f7e8e5); perspective: 900px; }
 .story-canvas::before, .story-canvas::after { position: absolute; inset: 13px; border: 1px solid rgba(165, 68, 76, .2); content: ""; pointer-events: none; }
 .story-canvas::after { inset: 24px; border-color: rgba(165, 68, 76, .1); }
 .story-canvas-glow { position: absolute; width: 75%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(245, 213, 157, .38), transparent 70%); opacity: var(--scene-progress); }
+.story-book { position: absolute; z-index: 3; right: 12%; bottom: 24px; width: 54%; max-width: 238px; height: 113px; transform: translateY(calc((1 - var(--scene-progress)) * 28px)) rotate(-5deg); filter: drop-shadow(7px 10px 12px rgba(90, 32, 39, .17)); }
+.story-book-inside, .story-book-cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #c6968f; }
+.story-book-inside { background: linear-gradient(120deg, #eedfd2, #fffaf2 30%, #fff9ef); color: #7d5653; font-family: var(--serif); font-size: 14px; font-style: italic; text-align: center; }
+.story-book-inside i { color: var(--rose); }
+.story-book-cross { color: #af7e63; font-size: 19px; font-style: normal; line-height: 1.1; }
+.story-book-cover { background: linear-gradient(125deg, #782d38, #a4434c 56%, #6d2733); box-shadow: inset 0 0 0 7px rgba(255, 238, 213, .09), inset 0 0 0 8px rgba(246, 218, 177, .45); color: #f7dfc0; font-family: var(--serif); font-size: 18px; letter-spacing: .02em; backface-visibility: hidden; transform: rotateY(calc(var(--scene-progress) * -155deg)); transform-origin: left center; }
+.story-book-seal { margin-top: 8px; font-size: 13px; }
 .story-arch-stage { position: relative; z-index: 1; width: min(112%, 560px); aspect-ratio: 1448 / 1086; opacity: var(--scene-progress); transform: translateY(var(--story-shift)); filter: drop-shadow(0 14px 16px rgba(102, 24, 35, .08)); }
 .story-rose-wing { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 .story-rose-wing-left { clip-path: inset(0 50% 0 0); transform: translateX(var(--arch-left)); }
@@ -509,6 +516,28 @@ button { color: inherit; }
 .story-body p { max-width: 680px; margin: 0; color: #6e6868; font-family: var(--serif); font-size: 20px; line-height: 1.75; }
 .story-flower { position: absolute; right: 0; bottom: 8px; width: 80px; height: 28px; color: #c6a2a0; }
 
+.vow-interlude { --vow-progress: 1; --vow-reveal: 1; position: relative; height: 175vh; height: 175svh; }
+.vow-stage { position: sticky; top: 0; display: grid; height: 100vh; height: 100svh; min-height: 540px; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 42%, #fffefd, #fff5f1 72%, #f9e8e5); isolation: isolate; }
+.vow-stage::before { position: absolute; inset: 23px; z-index: 1; border: 1px solid rgba(152, 70, 72, .17); content: ""; pointer-events: none; }
+.vow-light { position: absolute; width: min(83vw, 740px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(250, 224, 167, .7), rgba(250, 224, 167, .12) 47%, transparent 70%); opacity: var(--vow-reveal); transform: scale(calc(.62 + var(--vow-reveal) * .48)); }
+.vow-content { position: relative; z-index: 1; width: min(90%, 850px); padding: 30px; text-align: center; opacity: var(--vow-reveal); transform: translateY(calc((1 - var(--vow-reveal)) * 46px)); }
+.vow-emblem { display: block; width: 118px; height: 118px; margin: 0 auto 14px; color: var(--rose); }
+.vow-content .eyebrow { color: #97616a; }
+.vow-content h2 { margin: 22px 0 10px; font-family: var(--serif); font-size: clamp(46px, 8vw, 112px); font-weight: 400; letter-spacing: -.075em; line-height: 1.04; overflow-wrap: anywhere; }
+.vow-content h2 span { color: var(--rose); font-style: italic; }
+.vow-date { margin: 0; color: #815f63; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+.vow-flourish { display: block; width: 175px; height: 44px; margin: 16px auto 0; color: #bb8a7d; }
+.vow-curtain { position: absolute; z-index: 3; top: 0; bottom: 0; width: 50%; overflow: hidden; border: 1px solid #a87168; background: linear-gradient(115deg, #4d1827, #822e3d 48%, #5f2031); box-shadow: inset 0 0 0 18px rgba(255, 244, 224, .05), inset 0 0 0 19px rgba(228, 180, 131, .47); }
+.vow-curtain::before { position: absolute; top: 10%; bottom: 10%; width: 58%; border: 1px solid rgba(247, 216, 176, .33); border-radius: 49% 49% 0 0; content: ""; }
+.vow-curtain-left { left: 0; border-right-color: #ddb790; transform: translateX(calc(var(--vow-progress) * -100%)); }
+.vow-curtain-left::before { right: 10%; }
+.vow-curtain-right { right: 0; border-left-color: #ddb790; transform: translateX(calc(var(--vow-progress) * 100%)); }
+.vow-curtain-right::before { left: 10%; }
+.vow-curtain-rose { position: absolute; bottom: -8%; display: block; width: min(80vw, 650px); height: 55%; background: url('/art/rose-garland.webp') center / contain no-repeat; opacity: .78; }
+.vow-curtain-left .vow-curtain-rose { right: -18%; transform: rotate(-32deg); }
+.vow-curtain-right .vow-curtain-rose { left: -18%; transform: scaleX(-1) rotate(-32deg); }
+.vow-parting-cross { position: absolute; z-index: 4; top: 50%; left: 50%; display: grid; width: 83px; height: 83px; place-items: center; border: 1px solid #e7c19b; border-radius: 50%; background: #722c39; box-shadow: 0 0 0 10px rgba(245, 223, 195, .08), 0 12px 36px rgba(34, 7, 18, .28); color: #f5dcc0; font-family: var(--serif); font-size: 34px; opacity: calc(1 - var(--vow-progress) * 2.4); transform: translate(-50%, -50%) scale(calc(1 - var(--vow-progress) * .25)); pointer-events: none; }
+
 .countdown-section { padding: 83px 20px 94px; background: linear-gradient(135deg, #fffafa, #fbf0f0 55%, #fffafa); text-align: center; }
 .countdown-section.is-visible .countdown-unit { animation: countdown-rise .75s ease-out both; }
 .countdown-section.is-visible .countdown-unit:nth-child(2) { animation-delay: .1s; }
@@ -522,7 +551,7 @@ button { color: inherit; }
 .text-link { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 2px; border-bottom: 1px solid #e6dcdc; color: #5d5656; font-size: 11px; transition: border-color .2s, color .2s; }
 .text-link:hover { border-color: var(--rose); color: var(--rose); }
 
-.schedule-section { max-width: 1120px; margin: 0 auto; padding: 100px 7vw 104px; }
+.schedule-section { --journey-progress: 0; max-width: 1120px; margin: 0 auto; padding: 100px 7vw 104px; }
 .centered { margin-right: auto; margin-left: auto; text-align: center; }
 .centered .eyebrow-dot { margin-left: 0; }
 .heading-flourish { display: block; width: 150px; height: 38px; margin: 11px auto 0; color: var(--rose); opacity: .75; }
@@ -533,14 +562,17 @@ button { color: inherit; }
 .schedule-thread span { position: absolute; top: 5px; left: calc(50% - 4px); width: 9px; height: 9px; border: 1px solid #b47071; border-radius: 50%; background: #fff9f6; opacity: 0; transform: scale(.3); }
 .schedule-section.is-visible .schedule-thread::before { animation: schedule-thread-draw 1.3s ease-out .35s forwards; }
 .schedule-section.is-visible .schedule-thread span { animation: schedule-thread-mark .6s ease-out 1.3s forwards; }
-.schedule-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-.schedule-card { position: relative; min-height: 300px; padding: 27px 29px 30px; border: 1px solid #ebd9d8; background: linear-gradient(135deg, #fff, #fffafa); opacity: 0; transform: translateY(30px); transition: border-color .25s, transform .85s cubic-bezier(.2,.7,.2,1), opacity .85s; }
+.schedule-list { position: relative; display: flex; flex-direction: column; gap: 28px; }
+.schedule-path { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: #efdede; pointer-events: none; }
+.schedule-path-ink { position: absolute; inset: 0; background: linear-gradient(#ac5260, #c5a371); transform: scaleY(var(--journey-progress)); transform-origin: top; }
+.schedule-path-emblem { position: absolute; top: calc(var(--journey-progress) * 100%); left: 50%; display: grid; width: 29px; height: 29px; place-items: center; border: 1px solid #e7ceca; border-radius: 50%; background: #fffaf8; box-shadow: 0 5px 15px rgba(92, 36, 44, .1); color: var(--rose); font-family: var(--serif); font-size: 15px; transform: translate(-50%, -50%); }
+.schedule-card { position: relative; width: calc(50% - 34px); min-height: 285px; padding: 27px 29px 30px; border: 1px solid #ebd9d8; background: linear-gradient(135deg, #fff, #fffafa); opacity: 0; transform: translate(-28px, 26px) rotate(-1.5deg); transition: border-color .25s, transform .85s cubic-bezier(.2,.7,.2,1), opacity .85s; }
+.schedule-card:nth-of-type(even) { margin-left: auto; transform: translate(28px, 26px) rotate(1.5deg); }
+.schedule-card.is-visible, .schedule-card:nth-of-type(even).is-visible { opacity: 1; transform: none; }
+.schedule-card::after { position: absolute; top: 48px; right: -43px; width: 9px; height: 9px; border: 1px solid var(--rose); border-radius: 50%; background: #fff; content: ""; }
+.schedule-card:nth-of-type(even)::after { right: auto; left: -43px; }
 .schedule-card::before { position: absolute; top: -1px; left: 29px; width: 63px; height: 2px; background: var(--rose); content: ""; }
-.schedule-section.is-visible .schedule-card { opacity: 1; transform: translateY(0); }
-.schedule-section.is-visible .schedule-card:nth-child(2) { transition-delay: .14s; }
-.schedule-section.is-visible .schedule-card:nth-child(3) { transition-delay: .28s; }
-.schedule-section.is-visible .schedule-card:nth-child(4) { transition-delay: .42s; }
-.schedule-section.is-visible .schedule-card:hover { border-color: #e5d4d4; transform: translateY(-4px); }
+.schedule-card.is-visible:hover { border-color: #dca9a9; transform: translateY(-4px); }
 .schedule-card-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid #f3efee; }
 .schedule-index { color: var(--rose); font-family: var(--serif); font-size: 17px; font-style: italic; }
 .schedule-date { color: #928c8b; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
@@ -554,12 +586,9 @@ button { color: inherit; }
 
 .gallery-section { border-top: 1px solid #f2eeee; }
 .gallery-grid { display: grid; grid-template-columns: 1.1fr .9fr 1fr; align-items: center; gap: 17px; }
-.gallery-image { position: relative; margin: 0; padding: 8px; border: 1px solid #eee9e8; background: #fff; opacity: 0; clip-path: inset(0 0 18% 0); transition: opacity .9s ease, clip-path 1.15s cubic-bezier(.2,.7,.2,1); }
-.gallery-section.is-visible .gallery-image { opacity: 1; clip-path: inset(0); }
-.gallery-section.is-visible .gallery-image:nth-child(2) { transition-delay: .16s; }
-.gallery-section.is-visible .gallery-image:nth-child(3) { transition-delay: .32s; }
-.gallery-image-1 { transform: translateY(28px); }
-.gallery-image-2 { transform: translateY(-10px); }
+.gallery-image { position: relative; margin: 0; padding: 8px; border: 1px solid #eee9e8; background: #fff; opacity: 0; clip-path: inset(0 0 18% 0); transform: translateY(45px) rotate(-3deg); transition: opacity .9s ease, clip-path 1.15s cubic-bezier(.2,.7,.2,1), transform 1.1s cubic-bezier(.2,.7,.2,1); }
+.gallery-image:nth-child(even) { transform: translateY(45px) rotate(3deg); }
+.gallery-image.is-visible { opacity: 1; clip-path: inset(0); transform: none; }
 .gallery-image img { display: block; width: 100%; height: clamp(190px, 26vw, 325px); object-fit: cover; background: #faf8f8; }
 .gallery-image figcaption { padding: 9px 4px 3px; color: var(--muted); font-family: var(--serif); font-size: 12px; font-style: italic; }
 
@@ -574,7 +603,7 @@ button { color: inherit; }
 .venue-row strong, .venue-row small { display: block; }
 .venue-row strong { font-size: 12px; font-weight: 600; }
 .venue-row small { margin-top: 2px; color: #908988; font-size: 10px; }
-.venue-art { position: relative; display: grid; min-height: 380px; place-items: center; overflow: hidden; border: 1px solid #ead2d1; background: radial-gradient(circle, #fffdfc, #fff7f6 70%, #f9eae8); }
+.venue-art { --venue-progress: 1; position: relative; display: grid; min-height: 380px; place-items: center; overflow: hidden; border: 1px solid #ead2d1; background: radial-gradient(circle, #fffdfc, #fff7f6 70%, #f9eae8); perspective: 1100px; }
 .venue-circle { position: absolute; width: 260px; height: 260px; border: 1px solid #e9dddc; border-radius: 50%; }
 .venue-circle-one { transform: translate(-20px, -12px); }
 .venue-circle-two { width: 205px; height: 205px; transform: translate(26px, 32px); }
@@ -582,7 +611,15 @@ button { color: inherit; }
 .venue-section.is-visible .venue-circle-two { animation: venue-orbit-two 1.6s ease-out .1s both; }
 .venue-rose-arch { position: relative; z-index: 1; display: block; width: min(96%, 420px); height: auto; opacity: 0; transform: translateY(25px) scale(.94); transition: opacity 1.2s ease .15s, transform 1.4s cubic-bezier(.2,.7,.2,1) .15s; }
 .venue-section.is-visible .venue-rose-arch { opacity: .9; transform: none; }
-.venue-cross { position: absolute; z-index: 2; top: 43%; color: var(--rose); font-family: var(--serif); font-size: 44px; font-weight: 300; opacity: .72; }
+.venue-cross { position: absolute; z-index: 2; top: 38%; color: var(--rose); font-family: var(--serif); font-size: 44px; font-weight: 300; opacity: .72; }
+.venue-reveal-name { position: absolute; z-index: 2; bottom: 17%; max-width: 80%; padding: 6px 14px; background: rgba(255, 250, 248, .84); color: #792e3a; font-family: var(--serif); font-size: 18px; text-align: center; opacity: var(--venue-progress); transform: translateY(calc((1 - var(--venue-progress)) * 18px)); }
+.venue-door { position: absolute; z-index: 3; top: 0; bottom: 0; width: 50%; border: 1px solid #c99a83; background: linear-gradient(115deg, #72313b, #9d4a52 47%, #682833); box-shadow: inset 0 0 0 11px #f5e3d1, inset 0 0 0 12px #c9a485, inset 0 0 0 24px #79323c, inset 0 0 0 25px rgba(247, 218, 181, .7); backface-visibility: hidden; }
+.venue-door::before { position: absolute; top: 16%; right: 20%; bottom: 19%; left: 20%; border: 1px solid rgba(255, 222, 183, .55); border-radius: 48% 48% 0 0; content: ""; }
+.venue-door span { position: absolute; top: 43%; color: #f1d7ac; font-family: var(--serif); font-size: 26px; }
+.venue-door-left { left: 0; transform: rotateY(calc(var(--venue-progress) * -92deg)); transform-origin: left center; }
+.venue-door-left span { right: 10%; }
+.venue-door-right { right: 0; transform: rotateY(calc(var(--venue-progress) * 92deg)); transform-origin: right center; }
+.venue-door-right span { left: 10%; }
 
 .rsvp-section { position: relative; display: grid; grid-template-columns: 1fr .85fr; align-items: center; gap: 9%; max-width: 1080px; margin: 0 auto; padding: 92px 8vw 110px; border-top: 1px solid #f2eeee; }
 .rsvp-section::before { position: absolute; right: -40px; bottom: -34px; width: 260px; height: 155px; background: url('/art/rose-garland.webp') center / contain no-repeat; content: ""; opacity: .56; pointer-events: none; }
@@ -757,18 +794,29 @@ button { color: inherit; }
   .story-body { grid-template-columns: 37px 1fr; gap: 12px; }
   .story-body p { font-size: 17px; }
   .story-flower { right: 0; bottom: 8px; width: 67px; }
+  .vow-interlude { height: 155svh; }
+  .vow-stage { min-height: 0; }
+  .vow-stage::before { inset: 13px; }
+  .vow-content { padding: 20px 8px; }
+  .vow-emblem { width: 92px; height: 92px; }
+  .vow-content h2 { font-size: clamp(40px, 13vw, 72px); }
+  .vow-date { font-size: 9px; }
+  .vow-curtain-rose { width: 90vw; height: 42%; }
+  .vow-parting-cross { width: 64px; height: 64px; font-size: 27px; }
   .countdown-section { padding: 67px 15px 73px; }
   .countdown { gap: clamp(10px, 5vw, 24px); }
   .countdown-unit { min-width: 48px; }
   .countdown-label { font-size: 8px; }
   .schedule-section { padding: 71px 24px 76px; }
   .journey-rose-garland { width: min(100%, 420px); margin: -7px auto 18px; }
-  .schedule-list { grid-template-columns: 1fr; gap: 14px; }
-  .schedule-card { min-height: unset; padding: 22px 22px 24px; }
+  .schedule-list { gap: 18px; padding-left: 35px; }
+  .schedule-path { left: 9px; }
+  .schedule-card, .schedule-card:nth-of-type(even) { width: 100%; min-height: unset; margin-left: 0; padding: 22px 22px 24px; transform: translate(22px, 18px) rotate(1deg); }
+  .schedule-card.is-visible, .schedule-card:nth-of-type(even).is-visible { transform: none; }
+  .schedule-card::after, .schedule-card:nth-of-type(even)::after { right: auto; left: -32px; }
   .schedule-description { min-height: unset; }
   .gallery-grid { grid-template-columns: 1fr 1fr; gap: 11px; }
   .gallery-image:nth-child(3n) { display: none; }
-  .gallery-image-1, .gallery-image-2 { transform: none; }
   .gallery-image img { height: 220px; }
   .venue-section { grid-template-columns: 1fr; gap: 34px; padding: 65px 27px 76px; }
   .venue-copy { padding-right: 0; }
@@ -799,6 +847,10 @@ button { color: inherit; }
   [data-reveal] { opacity: 1; transform: none; }
   .schedule-card, .gallery-image { opacity: 1; transform: none; clip-path: none; }
   .story-scene { --scene-progress: 1 !important; --story-shift: 0px !important; --arch-left: 0px !important; --arch-right: 0px !important; }
+  .vow-interlude { --vow-progress: 1 !important; --vow-reveal: 1 !important; height: min(75svh, 620px); }
+  .vow-stage { position: relative; height: 100%; }
+  .schedule-section { --journey-progress: 1 !important; }
+  .venue-art { --venue-progress: 1 !important; }
   .hero-name, .name-ampersand { opacity: 1; transform: none; }
   .hero-petal { display: none; }
   .faith-light-ray { opacity: .3; transform: rotate(var(--ray-angle)); }
