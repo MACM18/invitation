@@ -5,8 +5,10 @@ export const defaultWedding: WeddingPageData = {
   timezone: "Asia/Colombo",
   accentColor: "#bd5c65",
   isDemo: true,
-  heroImageUrl: "",
-  musicUrl: "",
+  heroImageKey: "",
+  heroImageNeedsUpload: false,
+  musicKey: "",
+  musicNeedsUpload: false,
   rsvpDeadline: "2027-11-20T12:00:00.000Z",
   translations: {
     EN: {

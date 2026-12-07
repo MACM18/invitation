@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticated, isSameOrigin } from "@/lib/session";
 import { inputToUtc } from "@/lib/time";
+import { isMediaObjectKey } from "@/lib/media";
 
 const copySchema = z.object({
   brideName: z.string().min(1).max(100),
@@ -37,7 +38,7 @@ const scheduleSchema = z.object({
 });
 
 const gallerySchema = z.object({
-  imageUrl: z.string().min(1).max(2000),
+  objectKey: z.string().min(1).max(200),
   altEn: z.string().min(1).max(240),
   altSi: z.string().min(1).max(240),
   captionEn: z.string().max(240),
@@ -48,22 +49,13 @@ const gallerySchema = z.object({
 const contentSchema = z.object({
   timezone: z.string().min(1).max(80),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  heroImageUrl: z.string().max(2000),
-  musicUrl: z.string().max(2000),
+  heroImageKey: z.string().max(200),
+  musicKey: z.string().max(200),
   rsvpDeadline: z.string(),
   translations: z.object({ EN: copySchema, SI: copySchema }),
   schedule: z.array(scheduleSchema).min(1).max(12),
   gallery: z.array(gallerySchema).max(30),
 });
-
-function validateMediaUrl(value: string) {
-  if (!value) return true;
-  try {
-    return ["http:", "https:"].includes(new URL(value).protocol);
-  } catch {
-    return false;
-  }
-}
 
 export async function PUT(request: Request) {
   if (!isSameOrigin(request)) return NextResponse.json({ error: "Request not allowed." }, { status: 403 });
@@ -74,8 +66,20 @@ export async function PUT(request: Request) {
   const parsed = contentSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Check the required content fields and try again." }, { status: 400 });
   const data = parsed.data;
-  if (!validateMediaUrl(data.heroImageUrl) || !validateMediaUrl(data.musicUrl) || data.schedule.some((item) => !validateMediaUrl(item.mapsUrl)) || data.gallery.some((item) => !validateMediaUrl(item.imageUrl))) {
-    return NextResponse.json({ error: "Use a valid http or https URL for images, music, and maps." }, { status: 400 });
+  if (
+    (data.heroImageKey && !isMediaObjectKey(data.heroImageKey, "image")) ||
+    (data.musicKey && !isMediaObjectKey(data.musicKey, "audio")) ||
+    data.gallery.some((item) => !isMediaObjectKey(item.objectKey, "image")) ||
+    data.schedule.some((item) => {
+      if (!item.mapsUrl) return false;
+      try {
+        return !["http:", "https:"].includes(new URL(item.mapsUrl).protocol);
+      } catch {
+        return true;
+      }
+    })
+  ) {
+    return NextResponse.json({ error: "Upload invitation media to the configured S3 bucket and use valid http or https map links." }, { status: 400 });
   }
 
   try {
@@ -89,16 +93,16 @@ export async function PUT(request: Request) {
           timezone: data.timezone,
           accentColor: data.accentColor,
           isDemo: false,
-          heroImageUrl: data.heroImageUrl || null,
-          musicUrl: data.musicUrl || null,
+          heroImageKey: data.heroImageKey || null,
+          musicKey: data.musicKey || null,
           rsvpDeadline: deadline,
         },
         update: {
           timezone: data.timezone,
           accentColor: data.accentColor,
           isDemo: false,
-          heroImageUrl: data.heroImageUrl || null,
-          musicUrl: data.musicUrl || null,
+          heroImageKey: data.heroImageKey || null,
+          musicKey: data.musicKey || null,
           rsvpDeadline: deadline,
         },
       });
@@ -141,7 +145,7 @@ export async function PUT(request: Request) {
         await tx.galleryImage.createMany({
           data: data.gallery.map((image) => ({
             weddingId: "main",
-            imageUrl: image.imageUrl,
+            objectKey: image.objectKey,
             altEn: image.altEn,
             altSi: image.altSi,
             captionEn: image.captionEn || null,

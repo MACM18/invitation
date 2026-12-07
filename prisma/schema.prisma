@@ -23,8 +23,8 @@ model Wedding {
   timezone      String                 @default("Asia/Colombo")
   accentColor   String                 @default("#bd5c65")
   isDemo        Boolean                @default(false)
-  heroImageUrl  String?
-  musicUrl      String?
+  heroImageKey  String?                @map("heroImageUrl")
+  musicKey      String?                @map("musicUrl")
   rsvpDeadline  DateTime?
   createdAt     DateTime               @default(now())
   updatedAt     DateTime               @updatedAt
@@ -85,7 +85,7 @@ model ScheduleItemTranslation {
 model GalleryImage {
   id          String   @id @default(cuid())
   weddingId   String
-  imageUrl    String
+  objectKey   String   @map("imageUrl")
   altEn       String
   altSi       String
   captionEn   String?

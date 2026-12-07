@@ -37,7 +37,8 @@ export type WeddingSchedule = {
 
 export type WeddingGalleryImage = {
   id: string;
-  imageUrl: string;
+  objectKey: string;
+  needsUpload: boolean;
   altEn: string;
   altSi: string;
   captionEn: string;
@@ -50,8 +51,10 @@ export type WeddingPageData = {
   timezone: string;
   accentColor: string;
   isDemo: boolean;
-  heroImageUrl: string;
-  musicUrl: string;
+  heroImageKey: string;
+  heroImageNeedsUpload: boolean;
+  musicKey: string;
+  musicNeedsUpload: boolean;
   rsvpDeadline: string;
   translations: Record<LocaleKey, WeddingCopy>;
   schedule: WeddingSchedule[];

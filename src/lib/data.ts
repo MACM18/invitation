@@ -8,6 +8,7 @@ import type {
   WeddingSchedule,
 } from "@/lib/types";
 import { hashInvitationToken } from "@/lib/tokens";
+import { normalizeStoredMediaKey } from "@/lib/media";
 
 export async function getWeddingData(): Promise<WeddingPageData> {
   if (!process.env.DATABASE_URL) return defaultWedding;
@@ -65,23 +66,32 @@ export async function getWeddingData(): Promise<WeddingPageData> {
       };
     });
 
-    const gallery: WeddingGalleryImage[] = wedding.gallery.map((image) => ({
-      id: image.id,
-      imageUrl: image.imageUrl,
-      altEn: image.altEn,
-      altSi: image.altSi,
-      captionEn: image.captionEn ?? "",
-      captionSi: image.captionSi ?? "",
-      sortOrder: image.sortOrder,
-    }));
+    const gallery: WeddingGalleryImage[] = wedding.gallery.map((image) => {
+      const media = normalizeStoredMediaKey(image.objectKey, "image");
+      return {
+        id: image.id,
+        objectKey: media.key,
+        needsUpload: media.needsUpload,
+        altEn: image.altEn,
+        altSi: image.altSi,
+        captionEn: image.captionEn ?? "",
+        captionSi: image.captionSi ?? "",
+        sortOrder: image.sortOrder,
+      };
+    });
+
+    const heroImage = normalizeStoredMediaKey(wedding.heroImageKey, "image");
+    const music = normalizeStoredMediaKey(wedding.musicKey, "audio");
 
     return {
       id: wedding.id,
       timezone: wedding.timezone,
       accentColor: wedding.accentColor,
       isDemo: wedding.isDemo,
-      heroImageUrl: wedding.heroImageUrl ?? "",
-      musicUrl: wedding.musicUrl ?? "",
+      heroImageKey: heroImage.key,
+      heroImageNeedsUpload: heroImage.needsUpload,
+      musicKey: music.key,
+      musicNeedsUpload: music.needsUpload,
       rsvpDeadline: wedding.rsvpDeadline?.toISOString() ?? "",
       translations,
       schedule,

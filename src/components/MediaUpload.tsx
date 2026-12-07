@@ -7,7 +7,7 @@ export function MediaUpload({
   onUploaded,
 }: {
   type: "image" | "audio";
-  onUploaded: (url: string) => void;
+  onUploaded: (objectKey: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -24,7 +24,7 @@ export function MediaUpload({
       const response = await fetch("/api/admin/upload", { method: "POST", body: form });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Upload failed.");
-      onUploaded(result.url);
+      onUploaded(result.objectKey);
     } catch (issue) {
       setError(issue instanceof Error ? issue.message : "Upload failed.");
     } finally {

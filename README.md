@@ -8,11 +8,11 @@ The seeded couple names, date, venues, and story are demonstration content. Repl
 
 - Node.js 22.18 or newer
 - PostgreSQL 15 or newer
-- An S3-compatible bucket and public read URL for uploaded photos and audio
+- An S3-compatible private bucket reachable from the Node.js host for uploaded photos and audio
 
 ## Setup
 
-1. Copy .env.example to .env and set the PostgreSQL connection, admin credentials, session secret, site URL, and S3-compatible storage values.
+1. Copy .env.example to .env and set the PostgreSQL connection, admin credentials, session secret, site URL, and private S3-compatible storage values. The Node.js host must be able to reach S3_ENDPOINT over its internal network.
 2. Install dependencies with npm install.
 3. Generate the Prisma client with npm run db:generate.
 4. Apply the initial migration with npm run db:deploy.
@@ -25,7 +25,7 @@ The admin is at /admin. It uses the single ADMIN_EMAIL and ADMIN_PASSWORD config
 
 ## Production
 
-Set the same environment values in the Node.js host, use npm run db:deploy to apply committed migrations, and run npm run build followed by npm run start. The invitation uses the public S3-compatible base URL to render uploaded media. Store database, session, and bucket credentials as deployment secrets.
+Set the environment values in the Node.js host, use npm run db:deploy to apply committed migrations, and run npm run build followed by npm run start. Guests load media through the invitation app, which streams objects from S3. Keep S3_ENDPOINT and bucket credentials server-side; no S3 public URL or CDN base URL is required.
 
 ## Data and privacy
 

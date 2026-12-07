@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { GuestView, LocaleKey, WeddingCopy, WeddingPageData, WeddingSchedule } from "@/lib/types";
 import { dateTimeInput } from "@/lib/time";
+import { isMediaObjectKey, mediaPath } from "@/lib/media";
 import { MediaUpload } from "@/components/MediaUpload";
 
 type AdminGuest = GuestView & {
@@ -229,6 +230,9 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
   const accepted = guests.filter((guest) => guest.status === "ACCEPTED").length;
   const pending = guests.filter((guest) => guest.status === "PENDING").length;
   const attending = guests.reduce((total, guest) => total + (guest.status === "ACCEPTED" ? guest.attendingCount ?? 0 : 0), 0);
+  const legacyMediaNeedsUpload = form.heroImageNeedsUpload || form.musicNeedsUpload || form.gallery.some((image) => image.needsUpload);
+  const galleryMediaMissing = form.gallery.some((image) => !isMediaObjectKey(image.objectKey, "image"));
+  const mediaNeedsAttention = legacyMediaNeedsUpload || galleryMediaMissing;
 
   function updateCopy(key: keyof WeddingCopy, value: string) {
     setForm((current) => ({
@@ -256,6 +260,12 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
   }
 
   async function saveInvitation() {
+    if (mediaNeedsAttention) {
+      setStatus(legacyMediaNeedsUpload
+        ? "Re-upload or remove each previous media link, and upload an image for every gallery item before saving."
+        : "Upload an image for every gallery item or remove it before saving.");
+      return;
+    }
     setSaving(true);
     setStatus("");
     try {
@@ -339,6 +349,16 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
             PostgreSQL is not connected yet. The sample invitation is visible; add DATABASE_URL and apply the database migration before saving or managing guests.
           </div>
         )}
+        {legacyMediaNeedsUpload && (
+          <div className="admin-notice" role="status">
+            Some saved media links are not private S3 objects. Re-upload them to this app or remove them before saving.
+          </div>
+        )}
+        {!legacyMediaNeedsUpload && galleryMediaMissing && (
+          <div className="admin-notice" role="status">
+            Upload an image for each gallery item or remove the item before saving.
+          </div>
+        )}
 
         <div className="admin-tabs" role="tablist" aria-label="Admin sections">
           <button role="tab" aria-selected={section === "content"} className={section === "content" ? "active" : ""} onClick={() => setSection("content")}>Invitation editor</button>
@@ -408,7 +428,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
               </div>
 
               <div className="admin-panel" id="gallery-editor">
-                <div className="admin-panel-heading"><span>03</span><div><h3>Photos & music</h3><p>Upload to your configured S3-compatible bucket or use a hosted media URL.</p></div></div>
+                <div className="admin-panel-heading"><span>03</span><div><h3>Photos & music</h3><p>Uploads stay in your private bucket and guests load them through this invitation.</p></div></div>
                 <div className="admin-field-grid">
                   <label className="admin-field accent-picker-field">
                     <span>Small accent detail</span>
@@ -419,16 +439,24 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                   </label>
                   <div className="admin-field admin-field-wide">
                     <span>Cover photo</span>
-                    <div className="upload-row">
-                      <input value={form.heroImageUrl} onChange={(event) => setForm((current) => ({ ...current, heroImageUrl: event.target.value }))} placeholder="https://..." />
-                      <MediaUpload type="image" onUploaded={(url) => setForm((current) => ({ ...current, heroImageUrl: url }))} />
+                    <div className="admin-media-control">
+                      {mediaPath(form.heroImageKey) ? <div className="admin-media-preview"><Image src={mediaPath(form.heroImageKey)} alt="Cover photo preview" width={180} height={130} unoptimized /></div> : <small>No cover photo uploaded.</small>}
+                      <div className="upload-row">
+                        <MediaUpload type="image" onUploaded={(objectKey) => setForm((current) => ({ ...current, heroImageKey: objectKey, heroImageNeedsUpload: false }))} />
+                        {(form.heroImageKey || form.heroImageNeedsUpload) && <button className="admin-text-button danger-text" type="button" onClick={() => setForm((current) => ({ ...current, heroImageKey: "", heroImageNeedsUpload: false }))}>Remove photo</button>}
+                      </div>
+                      {form.heroImageNeedsUpload && <small className="admin-error">This previous media URL must be uploaded again.</small>}
                     </div>
                   </div>
                   <div className="admin-field admin-field-wide">
                     <span>Background song</span>
-                    <div className="upload-row">
-                      <input value={form.musicUrl} onChange={(event) => setForm((current) => ({ ...current, musicUrl: event.target.value }))} placeholder="https://..." />
-                      <MediaUpload type="audio" onUploaded={(url) => setForm((current) => ({ ...current, musicUrl: url }))} />
+                    <div className="admin-media-control">
+                      {mediaPath(form.musicKey) ? <audio controls preload="none" src={mediaPath(form.musicKey)}>Your browser does not support audio playback.</audio> : <small>No song uploaded.</small>}
+                      <div className="upload-row">
+                        <MediaUpload type="audio" onUploaded={(objectKey) => setForm((current) => ({ ...current, musicKey: objectKey, musicNeedsUpload: false }))} />
+                        {(form.musicKey || form.musicNeedsUpload) && <button className="admin-text-button danger-text" type="button" onClick={() => setForm((current) => ({ ...current, musicKey: "", musicNeedsUpload: false }))}>Remove song</button>}
+                      </div>
+                      {form.musicNeedsUpload && <small className="admin-error">This previous media URL must be uploaded again.</small>}
                     </div>
                     <small>Guests start the music themselves; it never plays automatically.</small>
                   </div>
@@ -440,11 +468,10 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                 <div className="admin-gallery-list">
                   {form.gallery.map((image, index) => (
                     <article className="admin-gallery-row" key={image.id}>
-                      <div className="gallery-thumb">{image.imageUrl && <Image src={image.imageUrl} alt="" width={100} height={100} unoptimized />}</div>
+                      <div className="gallery-thumb">{mediaPath(image.objectKey) && <Image src={mediaPath(image.objectKey)} alt="" width={100} height={100} unoptimized />}</div>
                       <div className="admin-gallery-fields">
                         <div className="admin-field-grid">
-                          <label className="admin-field admin-field-wide"><span>Image URL</span><input value={image.imageUrl} onChange={(event) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, imageUrl: event.target.value } : item) }))} /></label>
-                          <div className="admin-field"><span>Upload image</span><MediaUpload type="image" onUploaded={(url) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, imageUrl: url } : item) }))} /></div>
+                          <div className="admin-field admin-field-wide"><span>Private S3 image</span><div className="upload-row"><MediaUpload type="image" onUploaded={(objectKey) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, objectKey, needsUpload: false } : item) }))} />{image.needsUpload && <small className="admin-error">Upload this image again.</small>}</div></div>
                           <label className="admin-field"><span>Alt text (English)</span><input value={image.altEn} onChange={(event) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, altEn: event.target.value } : item) }))} /></label>
                           <label className="admin-field"><span>Alt text (Sinhala)</span><input value={image.altSi} onChange={(event) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, altSi: event.target.value } : item) }))} /></label>
                           <label className="admin-field"><span>Caption (English)</span><input value={image.captionEn} onChange={(event) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, captionEn: event.target.value } : item) }))} /></label>
@@ -457,7 +484,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                 </div>
                 <button className="admin-add-button" type="button" onClick={() => setForm((current) => ({
                   ...current,
-                  gallery: [...current.gallery, { id: "new-" + Date.now(), imageUrl: "", altEn: "", altSi: "", captionEn: "", captionSi: "", sortOrder: current.gallery.length }],
+                  gallery: [...current.gallery, { id: "new-" + Date.now(), objectKey: "", needsUpload: false, altEn: "", altSi: "", captionEn: "", captionSi: "", sortOrder: current.gallery.length }],
                 }))}><span>+</span> Add a gallery photo</button>
               </div>
 

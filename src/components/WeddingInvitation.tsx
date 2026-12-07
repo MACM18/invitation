@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import type { GuestView, LocaleKey, WeddingPageData } from "@/lib/types";
 import { formatDate, formatTime } from "@/lib/time";
+import { mediaPath } from "@/lib/media";
 
 type Props = {
   wedding: WeddingPageData;
@@ -235,6 +236,9 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
   const musicRef = useRef<HTMLAudioElement | null>(null);
   const copy = wedding.translations[locale];
   const labels = ui[locale];
+  const heroImagePath = mediaPath(wedding.heroImageKey);
+  const musicPath = mediaPath(wedding.musicKey);
+  const galleryImages = wedding.gallery.filter((image) => Boolean(mediaPath(image.objectKey)));
   const firstEvent = wedding.schedule[0];
   const weddingDate = firstEvent?.startsAt ?? "2027-12-12T04:30:00.000Z";
   const dateLabel = useMemo(() => formatDate(weddingDate, wedding.timezone, locale === "SI" ? "si" : "en"), [weddingDate, wedding.timezone, locale]);
@@ -258,8 +262,8 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
   }, [locale]);
 
   useEffect(() => {
-    if (!wedding.musicUrl) return;
-    const audio = new Audio(wedding.musicUrl);
+    if (!musicPath) return;
+    const audio = new Audio(musicPath);
     audio.loop = true;
     audio.volume = 0.45;
     musicRef.current = audio;
@@ -267,7 +271,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
       audio.pause();
       musicRef.current = null;
     };
-  }, [wedding.musicUrl]);
+  }, [musicPath]);
 
   function openInvitation() {
     setOpened(true);
@@ -328,7 +332,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
             <a href="#rsvp">{labels.reply}</a>
           </nav>
           <div className="header-actions">
-            {wedding.musicUrl && (
+            {musicPath && (
               <button className={musicPlaying ? "music-toggle playing" : "music-toggle"} onClick={toggleMusic} aria-label={musicPlaying ? labels.pause : labels.music}>
                 <span className="music-bars" aria-hidden="true"><i /><i /><i /></span>
                 <span>{musicPlaying ? labels.pause : labels.music}</span>
@@ -358,9 +362,9 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
             </a>
           </div>
           <div className="hero-art" data-reveal>
-            {wedding.heroImageUrl ? (
+            {heroImagePath ? (
               <div className="hero-photo-frame">
-              <Image src={wedding.heroImageUrl} alt={locale === "SI" ? "යුවළගේ ඡායාරූපය" : "The couple"} width={1100} height={1400} unoptimized />
+                <Image src={heroImagePath} alt={locale === "SI" ? "යුවළගේ ඡායාරූපය" : "The couple"} width={1100} height={1400} unoptimized />
                 <span className="photo-corner photo-corner-top" />
                 <span className="photo-corner photo-corner-bottom" />
               </div>
@@ -436,16 +440,16 @@ export function WeddingInvitation({ wedding, guest, inviteToken, isDemo }: Props
           {copy.dressCode && <p className="dress-code"><span className="tiny-heart" aria-hidden="true">♡</span>{labels.dress}: {copy.dressCode}</p>}
         </section>
 
-        {wedding.gallery.length > 0 && (
+        {galleryImages.length > 0 && (
           <section className="gallery-section reveal-section" id="gallery" data-reveal>
             <div className="section-heading">
               <p className="eyebrow"><span className="eyebrow-dot" />{labels.moments}</p>
               <h2>{copy.galleryTitle}</h2>
             </div>
             <div className="gallery-grid">
-              {wedding.gallery.map((image, index) => (
+              {galleryImages.map((image, index) => (
                 <figure className={"gallery-image gallery-image-" + (index % 3)} key={image.id}>
-                <Image src={image.imageUrl} alt={locale === "SI" ? image.altSi : image.altEn} width={900} height={1100} unoptimized />
+                  <Image src={mediaPath(image.objectKey)} alt={locale === "SI" ? image.altSi : image.altEn} width={900} height={1100} unoptimized />
                   {(locale === "SI" ? image.captionSi : image.captionEn) && (
                     <figcaption>{locale === "SI" ? image.captionSi : image.captionEn}</figcaption>
                   )}

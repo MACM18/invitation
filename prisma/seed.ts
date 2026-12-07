@@ -17,8 +17,8 @@ async function seed() {
       timezone: defaultWedding.timezone,
       accentColor: defaultWedding.accentColor,
       isDemo: true,
-      heroImageUrl: defaultWedding.heroImageUrl || null,
-      musicUrl: defaultWedding.musicUrl || null,
+      heroImageKey: defaultWedding.heroImageKey || null,
+      musicKey: defaultWedding.musicKey || null,
       rsvpDeadline: defaultWedding.rsvpDeadline ? new Date(defaultWedding.rsvpDeadline) : null,
       translations: {
         create: (["EN", "SI"] as const).map((locale) => ({
@@ -46,7 +46,7 @@ async function seed() {
       },
       gallery: {
         create: defaultWedding.gallery.map((image) => ({
-          imageUrl: image.imageUrl,
+          objectKey: image.objectKey,
           altEn: image.altEn,
           altSi: image.altSi,
           captionEn: image.captionEn || null,
