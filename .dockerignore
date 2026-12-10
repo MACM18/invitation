@@ -11,3 +11,4 @@ out
 .env.*
 !.env.example
 src/generated
+public/art/films/new
