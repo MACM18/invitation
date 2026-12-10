@@ -16,7 +16,7 @@ type FallingPetal = {
   settled: boolean;
 };
 
-const maxPetals = 84;
+const maxPetals = 52;
 const columnWidth = 10;
 
 export function PetalWeather() {
@@ -39,7 +39,9 @@ export function PetalWeather() {
 
     const addPetal = (settled: boolean, delay?: number) => {
       const id = nextId.current++;
-      const left = 4 + Math.random() * 92;
+      const catcherWidth = Math.min(Math.max(window.innerWidth - 32, 120), 620);
+      const catcherStart = (window.innerWidth - catcherWidth) / 2;
+      const left = ((catcherStart + 20 + Math.random() * Math.max(catcherWidth - 40, 1)) / Math.max(window.innerWidth, 1)) * 100;
       const drift = (Math.random() - 0.5) * 54;
       const landingLeft = Math.max(0, Math.min(99.9, left + (drift / Math.max(window.innerWidth, 1)) * 100));
       const column = Math.min(9, Math.floor(landingLeft / columnWidth));
@@ -69,13 +71,13 @@ export function PetalWeather() {
     };
 
     if (reducedMotion) {
-      for (let index = 0; index < 26; index += 1) addPetal(true);
+      for (let index = 0; index < 14; index += 1) addPetal(true);
       return;
     }
 
-    for (let index = 0; index < 18; index += 1) addPetal(true);
-    for (let index = 0; index < 14; index += 1) addPetal(false);
-    const rainTimer = setInterval(() => addPetal(false, 0), 950);
+    for (let index = 0; index < 12; index += 1) addPetal(true);
+    for (let index = 0; index < 8; index += 1) addPetal(false);
+    const rainTimer = setInterval(() => addPetal(false, 0), 1250);
     return () => clearInterval(rainTimer);
   }, [reducedMotion]);
 
@@ -135,7 +137,7 @@ export function PetalWeather() {
             "--petal-turn": `${petal.turn}deg`,
             "--petal-delay": `${petal.delay}s`,
             "--petal-duration": `${petal.duration}s`,
-            "--petal-fall-distance": `calc(100dvh - var(--rose-bed-height) + var(--petal-surface-offset) - ${petal.pileHeight}px)`,
+            "--petal-fall-distance": `calc(100dvh - var(--petal-catcher-height) + var(--petal-surface-offset) - ${petal.pileHeight}px)`,
           } as React.CSSProperties}
         />
       ))}

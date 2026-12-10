@@ -30,7 +30,7 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
     if (opening) ref.current?.pause();
     setLeaving(true);
     if (opening && reducedMotion) onComplete?.();
-    else exitTimer.current = setTimeout(() => onComplete?.(), opening ? 650 : 400);
+    else exitTimer.current = setTimeout(() => onComplete?.(), 400);
   };
 
   useEffect(() => {
@@ -65,19 +65,19 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
     if (reducedMotion) { done(); return; }
     setStarted(true);
     if (still || failed || !ref.current) {
-      timer.current = setTimeout(done, 3100);
+      timer.current = setTimeout(done, 1850);
       return;
     }
     ref.current.currentTime = 0;
     void ref.current.play().catch(() => {
       setFailed(true);
-      timer.current = setTimeout(done, 3100);
+      timer.current = setTimeout(done, 1850);
     });
   }
 
   function handleOpeningVideoError() {
     setFailed(true);
-    if (opening && started && !timer.current) timer.current = setTimeout(done, 3100);
+    if (opening && started && !timer.current) timer.current = setTimeout(done, 1850);
   }
 
   if (opening) {
@@ -92,7 +92,7 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
         poster={poster || undefined}
         muted
         playsInline
-        preload="none"
+        preload="auto"
         aria-hidden="true"
         onEnded={done}
         onError={handleOpeningVideoError}
