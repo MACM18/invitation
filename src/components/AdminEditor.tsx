@@ -9,6 +9,7 @@ import type { GuestView, LocaleKey, WeddingCopy, WeddingPageData, WeddingSchedul
 import { dateTimeInput } from "@/lib/time";
 import { isMediaObjectKey, mediaPath } from "@/lib/media";
 import { MediaUpload } from "@/components/MediaUpload";
+import { GuestPhotoAdmin } from "@/components/GuestPhotoAdmin";
 
 type AdminGuest = GuestView & {
   phone: string | null;
@@ -21,6 +22,7 @@ type Props = {
   guests: AdminGuest[];
   email: string;
   databaseReady: boolean;
+  photoCount: number;
 };
 
 const copyFields: { key: keyof WeddingCopy; label: string; multiline?: boolean }[] = [
@@ -210,9 +212,9 @@ function GuestRow({ guest, onChanged }: { guest: AdminGuest; onChanged: () => vo
   );
 }
 
-export function AdminEditor({ wedding, guests: initialGuests, email, databaseReady }: Props) {
+export function AdminEditor({ wedding, guests: initialGuests, email, databaseReady, photoCount }: Props) {
   const router = useRouter();
-  const [section, setSection] = useState<"content" | "guests">("content");
+  const [section, setSection] = useState<"content" | "guests" | "photos">("content");
   const [locale, setLocale] = useState<LocaleKey>("EN");
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
@@ -364,6 +366,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
         <div className="admin-tabs" role="tablist" aria-label="Admin sections">
           <button role="tab" aria-selected={section === "content"} className={section === "content" ? "active" : ""} onClick={() => setSection("content")}>Invitation editor</button>
           <button role="tab" aria-selected={section === "guests"} className={section === "guests" ? "active" : ""} onClick={() => setSection("guests")}>Guests & RSVP <span>{guests.length}</span></button>
+          <button role="tab" aria-selected={section === "photos"} className={section === "photos" ? "active" : ""} onClick={() => setSection("photos")}>Guest photos <span>{photoCount}</span></button>
         </div>
 
         {section === "content" ? (
@@ -510,7 +513,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
               </div>
             </section>
           </div>
-        ) : (
+        ) : section === "guests" ? (
           <section className="guest-management">
             <div className="guest-overview">
               <article><span>Invitations</span><strong>{guests.length}</strong><small>guest or family links</small></article>
@@ -539,6 +542,8 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
               ) : guests.map((guest) => <GuestRow key={guest.id} guest={guest} onChanged={reloadGuests} />)}
             </div>
           </section>
+        ) : (
+          <GuestPhotoAdmin initialCount={photoCount} />
         )}
       </div>
     </main>

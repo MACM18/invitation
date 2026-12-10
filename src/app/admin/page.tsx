@@ -17,6 +17,7 @@ export default async function AdminPage() {
   let wedding = defaultWedding;
   let guests: (GuestView & { phone: string | null; active: boolean; rsvpUpdatedAt: string | null })[] = [];
   let databaseReady = false;
+  let photoCount = 0;
   if (process.env.DATABASE_URL) {
     try {
       wedding = await getWeddingData();
@@ -35,6 +36,7 @@ export default async function AdminPage() {
           rsvpUpdatedAt: true,
         },
       });
+      photoCount = await prisma.guestPhotoUpload.count();
       guests = rows.map((guest) => ({
         ...guest,
         status: guest.status,
@@ -46,5 +48,5 @@ export default async function AdminPage() {
       console.error("Admin dashboard could not connect to PostgreSQL.");
     }
   }
-  return <AdminEditor wedding={wedding} guests={guests} email={email} databaseReady={databaseReady} />;
+  return <AdminEditor wedding={wedding} guests={guests} email={email} databaseReady={databaseReady} photoCount={photoCount} />;
 }

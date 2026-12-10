@@ -118,7 +118,24 @@ model GuestInvitation {
   rsvpUpdatedAt    DateTime?
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
+  photos           GuestPhotoUpload[]
 
   @@index([guestName])
   @@index([status])
+}
+
+model GuestPhotoUpload {
+  id                 String          @id @default(cuid())
+  guestInvitationId  String
+  uploaderName       String?
+  objectKey          String          @unique
+  originalName       String
+  contentType        String
+  fileSize           Int
+  visitorSessionHash String
+  createdAt          DateTime        @default(now())
+  guestInvitation    GuestInvitation @relation(fields: [guestInvitationId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([guestInvitationId, createdAt])
 }

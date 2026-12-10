@@ -8,6 +8,7 @@ import { mediaPath } from "@/lib/media";
 import { FiHeart, FiArrowUp, FiMinus, FiPlus, FiMusic, FiPause, FiMapPin } from "react-icons/fi";
 import { InvitationFilm } from "./InvitationFilm";
 import { InvitationDialog } from "./InvitationDialog";
+import { GuestPhotoShare } from "./GuestPhotoShare";
 
 type Props = {
   wedding: WeddingPageData;
@@ -504,6 +505,8 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             </div>
           </section>
         )}
+
+        {guest && inviteToken && <GuestPhotoShare token={inviteToken} guestName={guest.guestName} locale={locale} />}
 
         <section className="venue-section reveal-section" data-reveal>
           <div className="venue-copy">
