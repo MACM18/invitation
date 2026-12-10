@@ -1,27 +1,80 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const petals = Array.from({ length: 15 }, (_, index) => {
-  const drift = (index % 2 === 0 ? -1 : 1) * (38 + ((index * 29) % 74));
-  const middle = (index % 2 === 0 ? 1 : -1) * (12 + ((index * 17) % 40));
-  const turn = (index % 2 === 0 ? 1 : -1) * (200 + ((index * 47) % 420));
-  return {
-    left: `${(index * 37 + 7) % 100}%`,
-    delay: `${-((index * 1.91) % 16)}s`,
-    duration: `${13 + ((index * 7) % 9)}s`,
-    drift: `${drift}px`,
-    middle: `${middle}px`,
-    turn: `${turn}deg`,
-    middleTurn: `${turn * 0.35}deg`,
-    lateTurn: `${turn * 0.7}deg`,
-    scale: `${0.72 + ((index * 13) % 40) / 100}`,
-    tone: index % 5,
-  };
-});
+type FallingPetal = {
+  id: number;
+  left: number;
+  drift: number;
+  duration: number;
+  delay: number;
+  turn: number;
+  scale: number;
+  tone: number;
+  column: number;
+  pileHeight: number;
+  settled: boolean;
+};
+
+const maxPetals = 84;
+const columnWidth = 10;
 
 export function PetalWeather() {
   const layerRef = useRef<HTMLDivElement>(null);
+  const petalsRef = useRef<FallingPetal[]>([]);
+  const nextId = useRef(0);
+  const [petals, setPetals] = useState<FallingPetal[]>([]);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(motion.matches);
+    update();
+    motion.addEventListener("change", update);
+    return () => motion.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    petalsRef.current = [];
+
+    const addPetal = (settled: boolean, delay?: number) => {
+      const id = nextId.current++;
+      const left = 4 + Math.random() * 92;
+      const column = Math.min(9, Math.floor(left / columnWidth));
+      const layers = petalsRef.current.filter((petal) => petal.settled && petal.column === column).length;
+      const duration = 8 + Math.random() * 4;
+      const petal: FallingPetal = {
+        id,
+        left,
+        drift: (Math.random() - 0.5) * 110,
+        duration,
+        delay: settled ? 0 : delay ?? -(Math.random() * duration * 0.72),
+        turn: (Math.random() - 0.5) * 680,
+        scale: .72 + Math.random() * .52,
+        tone: Math.floor(Math.random() * 5),
+        column,
+        pileHeight: Math.min(78, Math.floor(layers / 2) * 11 + Math.random() * 4),
+        settled,
+      };
+
+      let next = [...petalsRef.current, petal];
+      if (next.length > maxPetals) {
+        const oldestSettled = next.findIndex((item) => item.settled);
+        next = next.filter((_, index) => index !== (oldestSettled < 0 ? 0 : oldestSettled));
+      }
+      petalsRef.current = next;
+      setPetals(next);
+    };
+
+    if (reducedMotion) {
+      for (let index = 0; index < 26; index += 1) addPetal(true);
+      return;
+    }
+
+    for (let index = 0; index < 14; index += 1) addPetal(false);
+    const rainTimer = setInterval(() => addPetal(false, 0), 950);
+    return () => clearInterval(rainTimer);
+  }, [reducedMotion]);
 
   useEffect(() => {
     const layer = layerRef.current;
@@ -56,22 +109,31 @@ export function PetalWeather() {
     };
   }, []);
 
+  function settlePetal(id: number) {
+    setPetals((current) => {
+      const next = current.map((petal) => petal.id === id ? { ...petal, settled: true } : petal);
+      petalsRef.current = next;
+      return next;
+    });
+  }
+
   return (
     <div className="petal-weather" ref={layerRef} aria-hidden="true">
-      {petals.map((petal, index) => (
+      <div className="rose-petal-catcher" />
+      {petals.map((petal) => (
         <i
-          className={`wind-petal wind-petal-tone-${petal.tone}`}
-          key={index}
+          className={`wind-petal wind-petal-tone-${petal.tone}${petal.settled ? " is-settled" : " is-falling"}`}
+          key={petal.id}
+          onAnimationEnd={() => settlePetal(petal.id)}
           style={{
-            left: petal.left,
-            animationDelay: petal.delay,
-            animationDuration: petal.duration,
+            left: `${petal.left}%`,
             "--petal-scale": petal.scale,
-            "--petal-drift": petal.drift,
-            "--petal-middle": petal.middle,
-            "--petal-turn": petal.turn,
-            "--petal-middle-turn": petal.middleTurn,
-            "--petal-late-turn": petal.lateTurn,
+            "--petal-drift": `${petal.drift}px`,
+            "--petal-turn": `${petal.turn}deg`,
+            "--petal-pile-height": `${petal.pileHeight}px`,
+            "--petal-delay": `${petal.delay}s`,
+            "--petal-duration": `${petal.duration}s`,
+            "--petal-fall-distance": `calc(100dvh - var(--rose-bed-height) - ${petal.pileHeight}px - 26px)`,
           } as React.CSSProperties}
         />
       ))}
