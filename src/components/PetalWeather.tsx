@@ -40,13 +40,15 @@ export function PetalWeather() {
     const addPetal = (settled: boolean, delay?: number) => {
       const id = nextId.current++;
       const left = 4 + Math.random() * 92;
-      const column = Math.min(9, Math.floor(left / columnWidth));
+      const drift = (Math.random() - 0.5) * 54;
+      const landingLeft = Math.max(0, Math.min(99.9, left + (drift / Math.max(window.innerWidth, 1)) * 100));
+      const column = Math.min(9, Math.floor(landingLeft / columnWidth));
       const layers = petalsRef.current.filter((petal) => petal.settled && petal.column === column).length;
       const duration = 8 + Math.random() * 4;
       const petal: FallingPetal = {
         id,
         left,
-        drift: (Math.random() - 0.5) * 110,
+        drift,
         duration,
         delay: settled ? 0 : delay ?? -(Math.random() * duration * 0.72),
         turn: (Math.random() - 0.5) * 680,
@@ -71,6 +73,7 @@ export function PetalWeather() {
       return;
     }
 
+    for (let index = 0; index < 18; index += 1) addPetal(true);
     for (let index = 0; index < 14; index += 1) addPetal(false);
     const rainTimer = setInterval(() => addPetal(false, 0), 950);
     return () => clearInterval(rainTimer);
@@ -130,10 +133,9 @@ export function PetalWeather() {
             "--petal-scale": petal.scale,
             "--petal-drift": `${petal.drift}px`,
             "--petal-turn": `${petal.turn}deg`,
-            "--petal-pile-height": `${petal.pileHeight}px`,
             "--petal-delay": `${petal.delay}s`,
             "--petal-duration": `${petal.duration}s`,
-            "--petal-fall-distance": `calc(100dvh - var(--rose-bed-height) - ${petal.pileHeight}px - 26px)`,
+            "--petal-fall-distance": `calc(100dvh - var(--rose-bed-height) + var(--petal-surface-offset) - ${petal.pileHeight}px)`,
           } as React.CSSProperties}
         />
       ))}

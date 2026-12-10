@@ -29,7 +29,7 @@ a { color: inherit; text-decoration: none; }
 button { color: inherit; }
 ::selection { background: #f2dfe0; color: var(--ink); }
 
-.wedding-site { --rose-bed-height: clamp(148px, 22vw, 280px); min-height: 100vh; overflow: clip; background: #fff; }
+.wedding-site { --rose-bed-height: clamp(180px, 25vw, 380px); --petal-surface-offset: 12px; min-height: 100vh; overflow: clip; background: #fff; }
 .eyebrow {
   margin: 0;
   color: var(--muted);
@@ -603,8 +603,8 @@ button { color: inherit; }
 .site-footer > :not(.footer-back) { position: relative; z-index: 2; }
 .site-footer .footer-back { z-index: 3; }
 .petal-weather { --wind-shift: 0px; position: fixed; z-index: 8; inset: 0; overflow: hidden; pointer-events: none; transition: --wind-shift 1.1s ease-out; }
-.rose-petal-catcher { position: absolute; right: 0; bottom: 0; left: 0; height: var(--rose-bed-height); background: linear-gradient(0deg, rgba(91, 24, 39, .15), rgba(255, 247, 244, .06) 48%, transparent 78%); }
-.rose-petal-catcher::before { position: absolute; inset: 0; background: url('/art/rose-garland.webp') center bottom / 100% auto no-repeat; content: ""; filter: drop-shadow(0 -8px 18px rgba(91, 24, 39, .13)); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 17%); mask-image: linear-gradient(to bottom, transparent, #000 17%); }
+.rose-petal-catcher { position: absolute; right: 0; bottom: 0; left: 0; height: var(--rose-bed-height); background: linear-gradient(to top, rgba(72, 15, 34, .72), rgba(105, 25, 44, .32) 32%, rgba(146, 51, 62, .08) 68%, transparent 90%); }
+.rose-petal-catcher::before { position: absolute; inset: 0; background: url('/art/rose-bed.webp') center bottom / 100% auto no-repeat; content: ""; filter: drop-shadow(0 -8px 18px rgba(91, 24, 39, .13)); }
 .wind-petal { position: absolute; top: 0; display: block; width: 13px; height: 21px; border-radius: 75% 12% 68% 18%; background: linear-gradient(145deg, #d75764, #9d2338 68%); filter: drop-shadow(0 2px 2px rgba(91, 22, 37, .2)); opacity: 0; scale: var(--petal-scale); }
 .wind-petal.is-falling { animation: wedding-petal-fall var(--petal-duration) linear var(--petal-delay) 1 both; will-change: transform, opacity; }
 .wind-petal.is-settled { opacity: .9; transform: translate3d(var(--petal-drift), var(--petal-fall-distance), 0) rotate(var(--petal-turn)); }
@@ -646,7 +646,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
  .gallery-image:nth-child(3n) { display: block; }
  .gallery-image figcaption { font-size: 14px; }
  .film-control { right: 16px; bottom: 16px; }
- .wedding-site { --rose-bed-height: clamp(124px, 35vw, 174px); }
+ .wedding-site { --rose-bed-height: clamp(138px, 36vw, 205px); --petal-surface-offset: clamp(20px, calc(66px - 6vw), 46px); }
  .site-footer { padding-bottom: calc(var(--rose-bed-height) + 18px); }
  .wind-petal { width: 10px; height: 16px; }
 }
