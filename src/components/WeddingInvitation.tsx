@@ -9,6 +9,7 @@ import { FiHeart, FiArrowUp, FiMinus, FiPlus, FiMusic, FiPause, FiMapPin } from 
 import { InvitationFilm } from "./InvitationFilm";
 import { InvitationDialog } from "./InvitationDialog";
 import { GuestPhotoShare } from "./GuestPhotoShare";
+import { PetalWeather } from "./PetalWeather";
 
 type Props = {
   wedding: WeddingPageData;
@@ -528,8 +529,8 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <Image className="venue-rose-arch" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 650px) 85vw, 420px" alt="" />
             <FiHeart className="venue-cross" />
             {firstEvent && <span className="venue-reveal-name">{firstEvent.venueName}</span>}
-            <span className="venue-door venue-door-left"><FiHeart /></span>
-            <span className="venue-door venue-door-right"><FiHeart /></span>
+            <span className="venue-door venue-door-left"><span className="venue-door-handle"><FiHeart /></span></span>
+            <span className="venue-door venue-door-right"><span className="venue-door-handle"><FiHeart /></span></span>
           </div>
         </section>
 
@@ -541,6 +542,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           <a className="footer-back" href="#home" aria-label="Back to top"><FiArrowUp /></a>
         </footer>
       </div>
+      {opened && <PetalWeather />}
       {opened && <button className="floating-rsvp" onClick={() => setRsvpOpen(true)}><FiHeart aria-hidden />{labels.reply}</button>}
     </main>
   );
