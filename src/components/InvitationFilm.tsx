@@ -27,6 +27,7 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
     if (finishing.current) return;
     finishing.current = true;
     if (timer.current) clearTimeout(timer.current);
+    if (opening) ref.current?.pause();
     setLeaving(true);
     if (opening && reducedMotion) onComplete?.();
     else exitTimer.current = setTimeout(() => onComplete?.(), opening ? 650 : 400);
@@ -63,14 +64,40 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
   function openLetter() {
     if (reducedMotion) { done(); return; }
     setStarted(true);
-    timer.current = setTimeout(done, 2650);
+    if (still || failed || !ref.current) {
+      timer.current = setTimeout(done, 3100);
+      return;
+    }
+    ref.current.currentTime = 0;
+    void ref.current.play().catch(() => {
+      setFailed(true);
+      timer.current = setTimeout(done, 3100);
+    });
+  }
+
+  function handleOpeningVideoError() {
+    setFailed(true);
+    if (opening && started && !timer.current) timer.current = setTimeout(done, 3100);
   }
 
   if (opening) {
     const couple = wedding.translations[locale];
 
-    return <div className={`film-cover letter-cover${leaving ? " film-leaving" : ""}`}>
+    return <div className={`film-cover letter-cover${started ? " letter-cover-started" : ""}${leaving ? " film-leaving" : ""}`}>
       <div className="letter-cover-florals" aria-hidden="true" />
+      <video
+        className="letter-window-video"
+        ref={ref}
+        src={src}
+        poster={poster || undefined}
+        muted
+        playsInline
+        preload="none"
+        aria-hidden="true"
+        onEnded={done}
+        onError={handleOpeningVideoError}
+      />
+      <div className="letter-window-frame" aria-hidden="true" />
       <div className="letter-cover-glow" aria-hidden="true" />
       <div className="letter-cover-content">
         <button
@@ -81,13 +108,6 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
           aria-label={`${label}: ${couple.brideName} and ${couple.groomName}`}
           aria-expanded={started}
         >
-          <span className="letter-paper">
-            <span className="letter-paper-kicker">Wedding Invitation</span>
-            <strong>{couple.brideName}</strong>
-            <i>&</i>
-            <strong>{couple.groomName}</strong>
-            <span className="letter-paper-rule" />
-          </span>
           <span className="letter-envelope-back" />
           <span className="letter-envelope-pocket" />
           <span className="letter-envelope-flap" />
