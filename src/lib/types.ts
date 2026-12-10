@@ -51,6 +51,15 @@ export type WeddingPageData = {
   timezone: string;
   accentColor: string;
   isDemo: boolean;
+  openingPortraitVideoKey: string;
+  openingPortraitPosterKey: string;
+  openingLandscapeVideoKey: string;
+  openingLandscapePosterKey: string;
+  heroPortraitVideoKey: string;
+  heroPortraitPosterKey: string;
+  heroLandscapeVideoKey: string;
+  heroLandscapePosterKey: string;
+  showFaithNote: boolean;
   heroImageKey: string;
   heroImageNeedsUpload: boolean;
   musicKey: string;

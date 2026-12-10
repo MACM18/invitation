@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticated, isSameOrigin } from "@/lib/session";
+import { toWhatsAppNumber } from "@/lib/whatsapp-phone";
 
 const guestUpdateSchema = z.object({
   guestName: z.string().trim().min(1).max(160).optional(),
@@ -19,7 +20,10 @@ export async function PATCH(request: Request, context: RouteContext) {
   try {
     const { id } = await context.params;
     const { prisma } = await import("@/lib/prisma");
-    await prisma.guestInvitation.update({ where: { id }, data: parsed.data });
+    await prisma.guestInvitation.update({
+      where: { id },
+      data: { ...parsed.data, ...(parsed.data.phone !== undefined ? { phone: toWhatsAppNumber(parsed.data.phone) || null } : {}) },
+    });
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Failed to update guest invitation.", error);

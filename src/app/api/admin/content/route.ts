@@ -49,6 +49,15 @@ const gallerySchema = z.object({
 const contentSchema = z.object({
   timezone: z.string().min(1).max(80),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  openingPortraitVideoKey: z.string().max(200).optional(),
+  openingPortraitPosterKey: z.string().max(200).optional(),
+  openingLandscapeVideoKey: z.string().max(200).optional(),
+  openingLandscapePosterKey: z.string().max(200).optional(),
+  heroPortraitVideoKey: z.string().max(200).optional(),
+  heroPortraitPosterKey: z.string().max(200).optional(),
+  heroLandscapeVideoKey: z.string().max(200).optional(),
+  heroLandscapePosterKey: z.string().max(200).optional(),
+  showFaithNote: z.boolean().optional(),
   heroImageKey: z.string().max(200),
   musicKey: z.string().max(200),
   rsvpDeadline: z.string(),
@@ -67,6 +76,14 @@ export async function PUT(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Check the required content fields and try again." }, { status: 400 });
   const data = parsed.data;
   if (
+    (data.openingPortraitVideoKey && !isMediaObjectKey(data.openingPortraitVideoKey, "video")) ||
+    (data.openingPortraitPosterKey && !isMediaObjectKey(data.openingPortraitPosterKey, "image")) ||
+    (data.openingLandscapeVideoKey && !isMediaObjectKey(data.openingLandscapeVideoKey, "video")) ||
+    (data.openingLandscapePosterKey && !isMediaObjectKey(data.openingLandscapePosterKey, "image")) ||
+    (data.heroPortraitVideoKey && !isMediaObjectKey(data.heroPortraitVideoKey, "video")) ||
+    (data.heroPortraitPosterKey && !isMediaObjectKey(data.heroPortraitPosterKey, "image")) ||
+    (data.heroLandscapeVideoKey && !isMediaObjectKey(data.heroLandscapeVideoKey, "video")) ||
+    (data.heroLandscapePosterKey && !isMediaObjectKey(data.heroLandscapePosterKey, "image")) ||
     (data.heroImageKey && !isMediaObjectKey(data.heroImageKey, "image")) ||
     (data.musicKey && !isMediaObjectKey(data.musicKey, "audio")) ||
     data.gallery.some((item) => !isMediaObjectKey(item.objectKey, "image")) ||
@@ -93,6 +110,15 @@ export async function PUT(request: Request) {
           timezone: data.timezone,
           accentColor: data.accentColor,
           isDemo: false,
+          openingPortraitVideoKey: data.openingPortraitVideoKey === undefined ? undefined : data.openingPortraitVideoKey || null,
+          openingPortraitPosterKey: data.openingPortraitPosterKey === undefined ? undefined : data.openingPortraitPosterKey || null,
+          openingLandscapeVideoKey: data.openingLandscapeVideoKey === undefined ? undefined : data.openingLandscapeVideoKey || null,
+          openingLandscapePosterKey: data.openingLandscapePosterKey === undefined ? undefined : data.openingLandscapePosterKey || null,
+          heroPortraitVideoKey: data.heroPortraitVideoKey === undefined ? undefined : data.heroPortraitVideoKey || null,
+          heroPortraitPosterKey: data.heroPortraitPosterKey === undefined ? undefined : data.heroPortraitPosterKey || null,
+          heroLandscapeVideoKey: data.heroLandscapeVideoKey === undefined ? undefined : data.heroLandscapeVideoKey || null,
+          heroLandscapePosterKey: data.heroLandscapePosterKey === undefined ? undefined : data.heroLandscapePosterKey || null,
+          showFaithNote: data.showFaithNote,
           heroImageKey: data.heroImageKey || null,
           musicKey: data.musicKey || null,
           rsvpDeadline: deadline,
@@ -101,6 +127,15 @@ export async function PUT(request: Request) {
           timezone: data.timezone,
           accentColor: data.accentColor,
           isDemo: false,
+          openingPortraitVideoKey: data.openingPortraitVideoKey === undefined ? undefined : data.openingPortraitVideoKey || null,
+          openingPortraitPosterKey: data.openingPortraitPosterKey === undefined ? undefined : data.openingPortraitPosterKey || null,
+          openingLandscapeVideoKey: data.openingLandscapeVideoKey === undefined ? undefined : data.openingLandscapeVideoKey || null,
+          openingLandscapePosterKey: data.openingLandscapePosterKey === undefined ? undefined : data.openingLandscapePosterKey || null,
+          heroPortraitVideoKey: data.heroPortraitVideoKey === undefined ? undefined : data.heroPortraitVideoKey || null,
+          heroPortraitPosterKey: data.heroPortraitPosterKey === undefined ? undefined : data.heroPortraitPosterKey || null,
+          heroLandscapeVideoKey: data.heroLandscapeVideoKey === undefined ? undefined : data.heroLandscapeVideoKey || null,
+          heroLandscapePosterKey: data.heroLandscapePosterKey === undefined ? undefined : data.heroLandscapePosterKey || null,
+          showFaithNote: data.showFaithNote,
           heroImageKey: data.heroImageKey || null,
           musicKey: data.musicKey || null,
           rsvpDeadline: deadline,

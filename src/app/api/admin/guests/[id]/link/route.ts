@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated, isSameOrigin } from "@/lib/session";
 import { createInvitationToken, hashInvitationToken } from "@/lib/tokens";
+import { getPublicSiteUrl } from "@/lib/public-site-url";
+import { toWhatsAppNumber } from "@/lib/whatsapp-phone";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function POST(request: Request, context: RouteContext) {
   if (!isSameOrigin(request)) return NextResponse.json({ error: "Request not allowed." }, { status: 403 });
   if (!(await isAdminAuthenticated())) return NextResponse.json({ error: "Sign in to issue a guest link." }, { status: 401 });
+  const siteUrl = getPublicSiteUrl(request);
+  if (!siteUrl) return NextResponse.json({ error: "Set SITE_URL to the public invitation domain, or configure your proxy to forward the public host." }, { status: 503 });
   try {
     const { id } = await context.params;
     const { prisma } = await import("@/lib/prisma");
@@ -18,9 +22,9 @@ export async function POST(request: Request, context: RouteContext) {
       where: { weddingId_locale: { weddingId: "main", locale: "EN" } },
       select: { brideName: true, groomName: true },
     });
-    const link = new URL("/i/" + token, process.env.SITE_URL || new URL(request.url).origin).toString();
+    const link = new URL("/i/" + token, siteUrl).toString();
     const message = "Dear " + existing.guestName + ", " + (couple?.brideName ?? "the couple") + " and " + (couple?.groomName ?? "") + " warmly invite you to celebrate their wedding. Please reply here: " + link;
-    const whatsapp = new URL("https://wa.me/" + (existing.phone ?? "").replace(/\D/g, ""));
+    const whatsapp = new URL("https://wa.me/" + toWhatsAppNumber(existing.phone));
     whatsapp.searchParams.set("text", message);
     return NextResponse.json({ link, whatsappUrl: whatsapp.toString() });
   } catch (error) {

@@ -6,7 +6,7 @@ export function MediaUpload({
   type,
   onUploaded,
 }: {
-  type: "image" | "audio";
+  type: "image" | "audio" | "video";
   onUploaded: (objectKey: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -36,10 +36,10 @@ export function MediaUpload({
   return (
     <span className="media-upload">
       <label className="admin-inline-button">
-        {busy ? "Uploading…" : type === "audio" ? "Upload audio" : "Upload image"}
+        {busy ? "Uploading…" : type === "video" ? "Upload MP4" : type === "audio" ? "Upload audio" : "Upload image"}
         <input
           type="file"
-          accept={type === "audio" ? "audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/aac" : "image/jpeg,image/png,image/webp,image/avif"}
+          accept={type === "video" ? "video/mp4" : type === "audio" ? "audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/aac" : "image/jpeg,image/png,image/webp,image/avif"}
           onChange={upload}
           disabled={busy}
         />

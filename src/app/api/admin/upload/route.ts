@@ -28,12 +28,20 @@ export async function POST(request: Request) {
 
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
-  const type = form?.get("type") === "audio" ? "audio" : "image";
+  const type = form?.get("type");
+  if (type !== "audio" && type !== "image" && type !== "video") return NextResponse.json({ error: "Choose a supported media type." }, { status: 400 });
   if (!(file instanceof File)) return NextResponse.json({ error: "Choose a file to upload." }, { status: 400 });
-  const extension = (type === "audio" ? audioTypes : imageTypes)[file.type];
-  if (!extension) return NextResponse.json({ error: type === "audio" ? "Choose an MP3, M4A, OGG, WAV, or AAC audio file." : "Choose a JPG, PNG, WebP, or AVIF image." }, { status: 400 });
-  const maxBytes = type === "audio" ? 20 * 1024 * 1024 : 10 * 1024 * 1024;
+  const extension = (type === "video" ? { "video/mp4": "mp4" } : type === "audio" ? audioTypes : imageTypes)[file.type];
+  if (!extension) return NextResponse.json({ error: type === "video" ? "Choose an H.264 MP4 video." : type === "audio" ? "Choose an MP3, M4A, OGG, WAV, or AAC audio file." : "Choose a JPG, PNG, WebP, or AVIF image." }, { status: 400 });
+  const maxBytes = type === "video" ? 15 * 1024 * 1024 : type === "audio" ? 20 * 1024 * 1024 : 10 * 1024 * 1024;
   if (file.size <= 0 || file.size > maxBytes) return NextResponse.json({ error: "This file is empty or larger than the upload limit." }, { status: 413 });
+
+  if (type === "video") {
+    const header = Buffer.from(await file.slice(0, 12).arrayBuffer());
+    if (header.length < 12 || header.toString("ascii", 4, 8) !== "ftyp") {
+      return NextResponse.json({ error: "This file is not an MP4 container. Export an H.264 MP4 and try again." }, { status: 400 });
+    }
+  }
 
   try {
     const { client, bucket } = getS3Storage();

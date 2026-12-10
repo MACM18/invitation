@@ -5,7 +5,9 @@ import Image from "next/image";
 import type { GuestView, LocaleKey, WeddingPageData } from "@/lib/types";
 import { formatDate, formatTime } from "@/lib/time";
 import { mediaPath } from "@/lib/media";
-import { OliveFlourish, Petal, SacredEmblem } from "@/components/WeddingOrnaments";
+import { FiHeart, FiArrowUp, FiMinus, FiPlus, FiMusic, FiPause, FiMapPin } from "react-icons/fi";
+import { InvitationFilm } from "./InvitationFilm";
+import { InvitationDialog } from "./InvitationDialog";
 
 type Props = {
   wedding: WeddingPageData;
@@ -16,7 +18,7 @@ type Props = {
 const ui = {
   EN: {
     open: "Open our invitation",
-    together: "A celebration of love & faith",
+    together: "A celebration of love",
     date: "The day we say yes",
     countdown: "The day is drawing near",
     days: "days",
@@ -53,7 +55,7 @@ const ui = {
   },
   SI: {
     open: "අපගේ ආරාධනය විවෘත කරන්න",
-    together: "ආදරයේ හා ඇදහිල්ලේ සැමරුමක්",
+    together: "ආදරයේ සැමරුමක්",
     date: "අපි ඔව් කියන දිනය",
     countdown: "අපගේ දිනය ළං වෙමින්",
     days: "දින",
@@ -189,9 +191,9 @@ function RSVPForm({
         <label className="field-label">
           {labels.guests}
           <span className="stepper">
-            <button type="button" aria-label="Remove one guest" disabled={count <= 1} onClick={() => setCount((value) => Math.max(1, value - 1))}>−</button>
+            <button type="button" aria-label="Remove one guest" disabled={count <= 1} onClick={() => setCount((value) => Math.max(1, value - 1))}><FiMinus /></button>
             <input aria-label={labels.guests} type="number" min={1} max={guest.maxGuests} value={Math.min(count, guest.maxGuests)} onChange={(event) => setCount(Math.max(1, Math.min(guest.maxGuests, Number(event.target.value) || 1)))} />
-            <button type="button" aria-label="Add one guest" disabled={count >= guest.maxGuests} onClick={() => setCount((value) => Math.min(guest.maxGuests, value + 1))}>+</button>
+            <button type="button" aria-label="Add one guest" disabled={count >= guest.maxGuests} onClick={() => setCount((value) => Math.min(guest.maxGuests, value + 1))}><FiPlus /></button>
           </span>
           <span className="field-help">{guest.maxGuests} {locale === "SI" ? "දක්වා" : "invited"}</span>
         </label>
@@ -213,13 +215,13 @@ function RSVPForm({
 export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
   const [locale, setLocale] = useState<LocaleKey>("EN");
   const [opened, setOpened] = useState(false);
-  const [openingPhase, setOpeningPhase] = useState<"sealed" | "flap" | "letter" | "leaving">("sealed");
+  const [rsvpOpen, setRsvpOpen] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const musicRef = useRef<HTMLAudioElement | null>(null);
-  const openingTimer = useRef<number | null>(null);
+
   const copy = wedding.translations[locale];
   const labels = ui[locale];
-  const heroImagePath = mediaPath(wedding.heroImageKey);
+
   const musicPath = mediaPath(wedding.musicKey);
   const galleryImages = wedding.gallery.filter((image) => Boolean(mediaPath(image.objectKey)));
   const firstEvent = wedding.schedule[0];
@@ -268,8 +270,8 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
         const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.82 - bounds.top) / distance));
         scene.style.setProperty("--scene-progress", progress.toFixed(3));
         scene.style.setProperty("--story-shift", `${Math.round((1 - progress) * 32)}px`);
-        scene.style.setProperty("--arch-left", `${Math.round((progress - 1) * 42)}px`);
-        scene.style.setProperty("--arch-right", `${Math.round((1 - progress) * 42)}px`);
+        scene.style.setProperty("--arch-left", `${Math.round(-progress * 48)}px`);
+        scene.style.setProperty("--arch-right", `${Math.round(progress * 48)}px`);
       }
       if (vows) {
         const bounds = vows.getBoundingClientRect();
@@ -308,22 +310,11 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
-    if (!opened) document.body.style.overflow = "hidden";
+    if (!opened || rsvpOpen) document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [opened]);
-
-  useEffect(() => () => {
-    if (openingTimer.current) window.clearTimeout(openingTimer.current);
-  }, []);
-
-  useEffect(() => {
-    if (opened && openingTimer.current) {
-      window.clearTimeout(openingTimer.current);
-      openingTimer.current = null;
-    }
-  }, [opened]);
+  }, [opened, rsvpOpen]);
 
   useEffect(() => {
     if (!musicPath) return;
@@ -338,14 +329,16 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
   }, [musicPath]);
 
   function openInvitation() {
-    if (openingPhase !== "sealed" || opened) return;
     window.scrollTo(0, 0);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setOpened(true);
-      return;
+    setOpened(true);
+    if (guest && inviteToken && guest.status === "PENDING") {
+      const key = "invitation-rsvp:" + guest.id;
+      try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, "shown");
+      } catch { /* RSVP remains available when storage is disabled. */ }
+      setRsvpOpen(true);
     }
-    setOpeningPhase("flap");
-    openingTimer.current = window.setTimeout(() => setOpened(true), 3200);
   }
 
   async function toggleMusic() {
@@ -365,77 +358,29 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
 
   return (
     <main className="wedding-site" style={{ "--rose": wedding.accentColor, "--wedding-accent": wedding.accentColor } as React.CSSProperties}>
-      {!opened && (
-        <div
-          className={`opening-screen opening-phase-${openingPhase}`}
-          onAnimationEnd={(event) => {
-            if (event.target === event.currentTarget && event.animationName === "opening-leave" && openingPhase === "leaving") setOpened(true);
-          }}
-        >
-          <div className="opening-grain" aria-hidden="true" />
-          <Image className="opening-bloom opening-bloom-left" src="/art/floral-lilies.webp" width={1200} height={800} alt="" unoptimized priority />
-          <Image className="opening-bloom opening-bloom-right" src="/art/floral-jasmine.webp" width={1100} height={733} alt="" unoptimized priority />
-          <div className="opening-petals" aria-hidden="true">
-            {Array.from({ length: 9 }, (_, index) => <Petal className="opening-petal" key={index} />)}
-          </div>
-          <div className="opening-stage">
-            <p className="opening-overline">{locale === "SI" ? "විශ්වාසයෙන් හා ආදරයෙන්" : "In faith & in love"}</p>
-            <h1 className="opening-names">{copy.brideName} <span>&</span> {copy.groomName}</h1>
-            <OliveFlourish className="opening-flourish" />
-            <p className="opening-date">{dateLabel}</p>
-            <div className="opening-envelope" aria-hidden="true">
-              <div className="opening-envelope-back" />
-              <div
-                className="opening-letter"
-                onTransitionEnd={(event) => {
-                  if (event.target === event.currentTarget && event.propertyName === "transform" && openingPhase === "letter") setOpeningPhase("leaving");
-                }}
-              >
-                <SacredEmblem className="opening-letter-emblem" />
-                <span className="opening-letter-line">{labels.together}</span>
-                <span className="opening-letter-names">{copy.brideName} <i>&</i> {copy.groomName}</span>
-                <span className="opening-letter-date">{dateLabel}</span>
-              </div>
-              <div className="opening-envelope-front" />
-              <div
-                className="opening-envelope-flap"
-                onTransitionEnd={(event) => {
-                  if (event.target === event.currentTarget && event.propertyName === "transform" && openingPhase === "flap") setOpeningPhase("letter");
-                }}
-              />
-              <div className="opening-wax-seal"><SacredEmblem /></div>
-            </div>
-            <button className="open-button" onClick={openInvitation} disabled={openingPhase !== "sealed"}>
-              <span className="open-button-line" aria-hidden="true" />
-              {labels.open}
-              <span className="open-button-line" aria-hidden="true" />
-            </button>
-            <p className="opening-note">{guest ? (locale === "SI" ? `ආදරණීය ${guest.guestName}` : `Dear ${guest.guestName}`) : (locale === "SI" ? "අප සමඟ සැමරීමට ආරාධනා කරමු" : "We are so glad you are here")}</p>
-          </div>
-          <div className="opening-bottom">
-            <button className="language-button" onClick={() => setLocale(locale === "EN" ? "SI" : "EN")} aria-label="Change language">
-              {locale === "EN" ? "සිංහල" : "English"}
-            </button>
-          </div>
-        </div>
-      )}
-
+      {!opened && <InvitationFilm locale={locale} wedding={wedding} opening onComplete={openInvitation} label={labels.open} />}
+      <InvitationDialog locale={locale} open={rsvpOpen} onClose={() => setRsvpOpen(false)} title={copy.rsvpTitle}>
+        <p>{dateLabel}{firstEvent ? " · " + firstEvent.venueName : ""}</p>
+        <p>{copy.rsvpIntro}</p>
+        {wedding.rsvpDeadline && <p className="rsvp-deadline">{labels.deadline} {formatDate(wedding.rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")}</p>}
+        {guest && inviteToken ? <RSVPForm locale={locale} token={inviteToken} guest={guest} /> : <p>{labels.privateLink}</p>}
+      </InvitationDialog>
       <div className={opened ? "invitation-content invitation-content-open" : "invitation-content"} aria-hidden={!opened} inert={!opened}>
         <header className="site-header">
           <a href="#home" className="brand-lockup" aria-label="Back to the invitation cover">
-            <SacredEmblem className="brand-mark" />
+            <FiHeart className="brand-mark" aria-hidden />
             <span>{copy.brideName} <i>&</i> {copy.groomName}</span>
           </a>
           <nav className="site-nav" aria-label="Invitation sections">
             <a href="#home">{labels.home}</a>
             <a href="#moments">{labels.moments}</a>
             <a href="#details">{labels.details}</a>
-            <a href="#rsvp">{labels.reply}</a>
+            <button onClick={() => setRsvpOpen(true)}>{labels.reply}</button>
           </nav>
           <div className="header-actions">
             {musicPath && (
               <button className={musicPlaying ? "music-toggle playing" : "music-toggle"} onClick={toggleMusic} aria-label={musicPlaying ? labels.pause : labels.music}>
-                <span className="music-bars" aria-hidden="true"><i /><i /><i /></span>
+                {musicPlaying ? <FiPause aria-hidden /> : <FiMusic aria-hidden />}
                 <span>{musicPlaying ? labels.pause : labels.music}</span>
               </button>
             )}
@@ -446,6 +391,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
         </header>
 
         <section className="hero-section" id="home">
+          <InvitationFilm locale={locale} wedding={wedding} active={opened} />
           <div className="hero-copy" data-reveal>
             <p className="eyebrow"><span className="eyebrow-dot" />{labels.together}</p>
             {guest && <p className="personal-greeting">{locale === "SI" ? "ආදරණීය" : "Dear"} {guest.guestName}</p>}
@@ -462,44 +408,6 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
               {locale === "SI" ? "පහළට යන්න" : "Scroll to discover"}
             </a>
           </div>
-          <div className="hero-art" data-reveal>
-            <span className="hero-light" aria-hidden="true" />
-            <Image className="hero-bloom" src="/art/rose-garland.webp" width={2172} height={724} sizes="(max-width: 650px) 95vw, 540px" alt="" aria-hidden="true" />
-            <div className="hero-petals" aria-hidden="true">
-              {Array.from({ length: 6 }, (_, index) => <Petal className="hero-petal" key={index} />)}
-            </div>
-            {heroImagePath ? (
-              <div className="hero-photo-frame">
-                <Image src={heroImagePath} alt={locale === "SI" ? "යුවළගේ ඡායාරූපය" : "The couple"} width={1100} height={1400} unoptimized />
-                <span className="photo-corner photo-corner-top" />
-                <span className="photo-corner photo-corner-bottom" />
-              </div>
-            ) : (
-              <div className="hero-art-frame">
-                <div className="hero-art-caption">{labels.day}</div>
-                <Image className="hero-rose-chapel" src="/art/rose-chapel.webp" width={1054} height={1492} sizes="(max-width: 650px) 82vw, 410px" alt={locale === "SI" ? "රතු රෝස මල්වලින් සැරසූ පල්ලියේ පූජාසනය" : "Catholic chapel altar framed by red roses"} />
-                <span className="art-stamp" aria-hidden="true">♡</span>
-              </div>
-            )}
-            <span className="hero-side-caption">{dateLabel}</span>
-          </div>
-          <span className="hero-index" aria-hidden="true">01 <i>—</i> 05</span>
-        </section>
-
-        <section className="welcome-section reveal-section" data-reveal>
-          <span className="faith-halo" aria-hidden="true" />
-          <div className="faith-light" aria-hidden="true">
-            {Array.from({ length: 5 }, (_, index) => <span className="faith-light-ray" key={index} />)}
-            <span className="faith-light-ring" />
-          </div>
-          <p className="eyebrow">{copy.faithTitle}</p>
-          <SacredEmblem className="faith-mark" />
-          {copy.scriptureText && (
-            <figure className="scripture">
-              <blockquote>“{copy.scriptureText}”</blockquote>
-              {copy.scriptureReference && <figcaption>{copy.scriptureReference}</figcaption>}
-            </figure>
-          )}
         </section>
 
         {copy.storyBody && (
@@ -511,47 +419,32 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <div className="story-scene">
               <div className="story-canvas" aria-hidden="true">
                 <span className="story-canvas-glow" />
-                <div className="story-book">
-                  <div className="story-book-inside">
-                    <span className="story-book-cross">✝</span>
-                    <span>{copy.brideName} <i>&</i> {copy.groomName}</span>
-                  </div>
-                  <div className="story-book-cover">
-                    <span>{locale === "SI" ? "අපගේ කතාව" : "Our story"}</span>
-                    <span className="story-book-seal">✦</span>
-                  </div>
-                </div>
+                <Image className="story-couple-photo" src={mediaPath(wedding.heroImageKey) || "/art/films/hero-landscape.webp"} alt="" width={600} height={800} unoptimized />
                 <div className="story-arch-stage">
                   <Image className="story-rose-wing story-rose-wing-left" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 650px) 86vw, 500px" alt="" />
                   <Image className="story-rose-wing story-rose-wing-right" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 650px) 86vw, 500px" alt="" />
                 </div>
-                <span className="story-center-cross" aria-hidden="true">✝</span>
-                <Petal className="story-floating-petal story-floating-petal-one" />
-                <Petal className="story-floating-petal story-floating-petal-two" />
-                <Petal className="story-floating-petal story-floating-petal-three" />
               </div>
               <div className="story-body">
                 <span className="story-number">01</span>
                 <p>{copy.storyBody}</p>
-                <OliveFlourish className="story-flower" />
+                <FiHeart className="story-flower" aria-hidden />
               </div>
             </div>
           </section>
         )}
 
-        <section className="vow-interlude" aria-label={locale === "SI" ? "ඇදහිල්ලෙන් එක්ව" : "United in faith"}>
+        <section className="vow-interlude" aria-label={locale === "SI" ? "ඇදහිල්ලෙන් එක්ව" : "A lifetime together"}>
           <div className="vow-stage">
             <div className="vow-light" aria-hidden="true" />
             <div className="vow-content">
-              <SacredEmblem className="vow-emblem" />
-              <p className="eyebrow">{locale === "SI" ? "දෙවියන් වහන්සේ ඉදිරියේ" : "Before God and those we love"}</p>
+              <FiHeart className="vow-emblem" aria-hidden />
+              <p className="eyebrow">{locale === "SI" ? "අප ආදරය කරන අය සමඟ" : "Together, with everyone we love"}</p>
               <h2>{copy.brideName} <span>&</span> {copy.groomName}</h2>
               <p className="vow-date">{dateLabel}</p>
-              <OliveFlourish className="vow-flourish" />
             </div>
             <div className="vow-curtain vow-curtain-left" aria-hidden="true"><span className="vow-curtain-rose" /></div>
             <div className="vow-curtain vow-curtain-right" aria-hidden="true"><span className="vow-curtain-rose" /></div>
-            <span className="vow-parting-cross" aria-hidden="true">✝</span>
           </div>
         </section>
 
@@ -566,12 +459,11 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           <div className="section-heading centered">
             <p className="eyebrow"><span className="eyebrow-dot" />{labels.details}</p>
             <h2>{copy.scheduleTitle}</h2>
-            <OliveFlourish className="heading-flourish" />
           </div>
           <Image className="journey-rose-garland" src="/art/rose-garland.webp" width={2172} height={724} sizes="(max-width: 650px) 90vw, 760px" alt="" />
           <div className="schedule-thread" aria-hidden="true"><span /></div>
           <div className="schedule-list">
-            <div className="schedule-path" aria-hidden="true"><span className="schedule-path-ink" /><span className="schedule-path-emblem">✝</span></div>
+            <div className="schedule-path" aria-hidden="true"><span className="schedule-path-ink" /><FiHeart className="schedule-path-emblem" /></div>
             {wedding.schedule.map((item, index) => {
               const itemCopy = item.translations[locale];
               return (
@@ -584,13 +476,14 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
                   <p className="schedule-time">{formatTime(item.startsAt, wedding.timezone, locale === "SI" ? "si" : "en")}</p>
                   <p className="schedule-venue">{item.venueName}</p>
                   <p className="schedule-address">{item.address}</p>
+                  {index === 0 && wedding.showFaithNote && copy.scriptureText && <figure className="ceremony-blessing"><blockquote>{copy.scriptureText}</blockquote><figcaption>{copy.scriptureReference}</figcaption></figure>}
                   {itemCopy.description && <p className="schedule-description">{itemCopy.description}</p>}
                   {item.mapsUrl && <a className="text-link" href={item.mapsUrl} target="_blank" rel="noreferrer">{labels.directions}</a>}
                 </article>
               );
             })}
           </div>
-          {copy.dressCode && <p className="dress-code"><span className="tiny-heart" aria-hidden="true">♡</span>{labels.dress}: {copy.dressCode}</p>}
+          {copy.dressCode && <p className="dress-code"><FiHeart className="tiny-heart" aria-hidden />{labels.dress}: {copy.dressCode}</p>}
         </section>
 
         {galleryImages.length > 0 && (
@@ -620,7 +513,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <div className="venue-list">
               {wedding.schedule.map((item) => (
                 <a className="venue-row" key={item.id} href={item.mapsUrl || "#details"} target={item.mapsUrl ? "_blank" : undefined} rel={item.mapsUrl ? "noreferrer" : undefined}>
-                  <span className="venue-pin" aria-hidden="true" />
+                  <FiMapPin className="venue-pin-icon" aria-hidden />
                   <span><strong>{item.venueName}</strong><small>{item.address}</small></span>
                 </a>
               ))}
@@ -630,30 +523,10 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <div className="venue-circle venue-circle-one" />
             <div className="venue-circle venue-circle-two" />
             <Image className="venue-rose-arch" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 650px) 85vw, 420px" alt="" />
-            <div className="venue-cross">+</div>
+            <FiHeart className="venue-cross" />
             {firstEvent && <span className="venue-reveal-name">{firstEvent.venueName}</span>}
-            <span className="venue-door venue-door-left"><span>✝</span></span>
-            <span className="venue-door venue-door-right"><span>✝</span></span>
-          </div>
-        </section>
-
-        <section className="rsvp-section reveal-section" id="rsvp" data-reveal>
-          <div className="rsvp-heading">
-            <SacredEmblem className="rsvp-flower" />
-            <p className="eyebrow">{labels.kindly}</p>
-            <h2>{copy.rsvpTitle}</h2>
-            <p>{copy.rsvpIntro}</p>
-            {wedding.rsvpDeadline && <span className="rsvp-deadline">{labels.deadline} {formatDate(wedding.rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")}</span>}
-          </div>
-          <div className="rsvp-panel">
-            {guest && inviteToken ? (
-              <RSVPForm locale={locale} token={inviteToken} guest={guest} />
-            ) : (
-              <div className="private-rsvp">
-                <span className="private-lock" aria-hidden="true">♡</span>
-                <p>{labels.privateLink}</p>
-              </div>
-            )}
+            <span className="venue-door venue-door-left"><FiHeart /></span>
+            <span className="venue-door venue-door-right"><FiHeart /></span>
           </div>
         </section>
 
@@ -661,9 +534,11 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           <p className="eyebrow">{locale === "SI" ? "ආදරයෙන්" : "With love"}</p>
           <p className="footer-names">{copy.brideName} <span>&</span> {copy.groomName}</p>
           <p className="footer-closing">{copy.closingLine}</p>
-          <a className="footer-back" href="#home" aria-label="Back to top">↑</a>
+          <button className="button" onClick={() => setRsvpOpen(true)}>{guest?.status !== "PENDING" && guest ? (locale === "SI" ? "පිළිතුර බලන්න / වෙනස් කරන්න" : "View / update RSVP") : labels.reply}</button>
+          <a className="footer-back" href="#home" aria-label="Back to top"><FiArrowUp /></a>
         </footer>
       </div>
+      {opened && <button className="floating-rsvp" onClick={() => setRsvpOpen(true)}><FiHeart aria-hidden />{labels.reply}</button>}
     </main>
   );
 }

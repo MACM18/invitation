@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { FiHeart, FiDownload, FiPlus } from "react-icons/fi";
 import Link from "next/link";
 import type { GuestView, LocaleKey, WeddingCopy, WeddingPageData, WeddingSchedule } from "@/lib/types";
 import { dateTimeInput } from "@/lib/time";
@@ -372,7 +373,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
               <button className="sidebar-current"><span>01</span> Invitation details</button>
               <button onClick={() => document.getElementById("schedule-editor")?.scrollIntoView({ behavior: "smooth", block: "start" })}><span>02</span> Wedding schedule</button>
               <button onClick={() => document.getElementById("gallery-editor")?.scrollIntoView({ behavior: "smooth", block: "start" })}><span>03</span> Photos & music</button>
-              <div className="admin-sidebar-tip"><span>♡</span><p>Changes go live when you save. Preview your invitation before sharing.</p></div>
+              <div className="admin-sidebar-tip"><FiHeart aria-hidden /><p>Changes go live when you save. Preview your invitation before sharing.</p></div>
             </aside>
 
             <section className="admin-editor-content">
@@ -424,12 +425,27 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                     />
                   ))}
                 </div>
-                <button className="admin-add-button" type="button" onClick={addEvent}><span>+</span> Add a schedule item</button>
+                <button className="admin-add-button" type="button" onClick={addEvent}><FiPlus aria-hidden /> Add a schedule item</button>
               </div>
 
               <div className="admin-panel" id="gallery-editor">
                 <div className="admin-panel-heading"><span>03</span><div><h3>Photos & music</h3><p>Uploads stay in your private bucket and guests load them through this invitation.</p></div></div>
-                <div className="admin-field-grid">
+                <div className="admin-field-grid"><label className="admin-field admin-field-wide"><span><input type="checkbox" checked={form.showFaithNote} onChange={(event) => setForm((current) => ({ ...current, showFaithNote: event.target.checked }))} /> Show scripture with ceremony details</span></label>
+                  {(["opening", "hero"] as const).flatMap((scene) => (["Portrait", "Landscape"] as const).map((orientation) => {
+                    const videoKey = `${scene}${orientation}VideoKey` as const;
+                    const posterKey = `${scene}${orientation}PosterKey` as const;
+                    return <div className="admin-field admin-field-wide" key={videoKey}>
+                      <strong>{scene === "opening" ? "Opening film" : "Garden loop"} — {orientation === "Portrait" ? "Mobile (9:16)" : "Desktop (16:9)"}</strong>
+                      <small>Silent H.264 MP4, up to 15 MB. Upload a matching poster for slow connections and reduced motion.</small>
+                      <video style={{ width: "100%", maxHeight: 240 }} controls preload="none" src={mediaPath(form[videoKey]) || `/art/films/${scene}-${orientation.toLowerCase()}.mp4`} poster={mediaPath(form[posterKey]) || `/art/films/${scene}-${orientation.toLowerCase()}.webp`} />
+                      <div className="upload-row"><MediaUpload type="video" onUploaded={(key) => setForm((current) => ({ ...current, [videoKey]: key }))} />
+                      {form[videoKey] && <button type="button" onClick={() => setForm((current) => ({ ...current, [videoKey]: "" }))}>Use default film</button>}</div>
+                      {form[posterKey] && <Image src={mediaPath(form[posterKey])} width={180} height={120} alt="Film poster" unoptimized style={{ objectFit: "contain" }} />}
+                      <div className="upload-row"><MediaUpload type="image" onUploaded={(key) => setForm((current) => ({ ...current, [posterKey]: key }))} />
+                      {form[posterKey] && <button type="button" onClick={() => setForm((current) => ({ ...current, [posterKey]: "" }))}>Use default poster</button>}</div>
+                    </div>;
+                  }))}
+
                   <label className="admin-field accent-picker-field">
                     <span>Small accent detail</span>
                     <span className="accent-picker-wrap">
@@ -485,7 +501,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                 <button className="admin-add-button" type="button" onClick={() => setForm((current) => ({
                   ...current,
                   gallery: [...current.gallery, { id: "new-" + Date.now(), objectKey: "", needsUpload: false, altEn: "", altSi: "", captionEn: "", captionSi: "", sortOrder: current.gallery.length }],
-                }))}><span>+</span> Add a gallery photo</button>
+                }))}><FiPlus aria-hidden /> Add a gallery photo</button>
               </div>
 
               <div className="admin-savebar">
@@ -500,13 +516,13 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
               <article><span>Invitations</span><strong>{guests.length}</strong><small>guest or family links</small></article>
               <article><span>Accepted</span><strong>{accepted}</strong><small>{attending} attending guests</small></article>
               <article><span>Awaiting reply</span><strong>{pending}</strong><small>personal replies pending</small></article>
-              <a className="guest-export" href="/api/admin/export"><span>↓</span><strong>Download RSVPs</strong><small>CSV spreadsheet</small></a>
+              <a className="guest-export" href="/api/admin/export"><FiDownload aria-hidden /><strong>Download RSVPs</strong><small>CSV spreadsheet</small></a>
             </div>
             <div className="guest-management-heading">
               <div><h2>Your guest list</h2><p>Each guest or family receives their own private RSVP link.</p></div>
             </div>
             <form className="add-guest-form" onSubmit={addGuest}>
-              <div className="admin-panel-heading"><span>+</span><div><h3>Add an invitation</h3><p>A new link is created once; copy it or share through WhatsApp.</p></div></div>
+              <div className="admin-panel-heading"><FiPlus aria-hidden /><div><h3>Add an invitation</h3><p>A new link is created once; copy it or share through WhatsApp.</p></div></div>
               <div className="add-guest-fields">
                 <label className="admin-field"><span>Guest name / family</span><input required value={createGuest.guestName} onChange={(event) => setCreateGuest((current) => ({ ...current, guestName: event.target.value }))} placeholder="e.g. The Silva family" /></label>
                 <label className="admin-field"><span>WhatsApp number</span><input type="tel" value={createGuest.phone} onChange={(event) => setCreateGuest((current) => ({ ...current, phone: event.target.value }))} placeholder="+94 77 123 4567" /></label>
@@ -519,7 +535,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
             <div className="guest-list-heading"><h3>Guest responses <span>{guests.length}</span></h3><p>Reply counts update when a guest submits their RSVP.</p></div>
             <div className="guest-list">
               {guests.length === 0 ? (
-                <div className="guest-empty"><span>♡</span><h3>Your guest list begins here</h3><p>Add a name above to create the first private invitation link.</p></div>
+                <div className="guest-empty"><FiHeart aria-hidden /><h3>Your guest list begins here</h3><p>Add a name above to create the first private invitation link.</p></div>
               ) : guests.map((guest) => <GuestRow key={guest.id} guest={guest} onChanged={reloadGuests} />)}
             </div>
           </section>

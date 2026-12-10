@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticated, isSameOrigin } from "@/lib/session";
 import { createInvitationToken, hashInvitationToken } from "@/lib/tokens";
+import { getPublicSiteUrl } from "@/lib/public-site-url";
+import { toWhatsAppNumber } from "@/lib/whatsapp-phone";
 
 const createGuestSchema = z.object({
   guestName: z.string().trim().min(1).max(160),
@@ -12,7 +14,7 @@ const createGuestSchema = z.object({
 function shareUrl(base: string, token: string, guestName: string, brideName: string, groomName: string, phone?: string | null) {
   const link = new URL("/i/" + token, base).toString();
   const message = "Dear " + guestName + ", " + brideName + " and " + groomName + " warmly invite you to celebrate their wedding. Please reply here: " + link;
-  const digits = (phone ?? "").replace(/\D/g, "");
+  const digits = toWhatsAppNumber(phone);
   const wa = new URL("https://wa.me/" + digits);
   wa.searchParams.set("text", message);
   return { link, whatsappUrl: wa.toString() };
@@ -50,6 +52,8 @@ export async function POST(request: Request) {
   if (!process.env.DATABASE_URL) return NextResponse.json({ error: "PostgreSQL is not configured." }, { status: 503 });
   const parsed = createGuestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Enter a name and a guest limit from 1 to 20." }, { status: 400 });
+  const siteUrl = getPublicSiteUrl(request);
+  if (!siteUrl) return NextResponse.json({ error: "Set SITE_URL to the public invitation domain, or configure your proxy to forward the public host." }, { status: 503 });
 
   try {
     const { prisma } = await import("@/lib/prisma");
@@ -57,7 +61,7 @@ export async function POST(request: Request) {
     const guest = await prisma.guestInvitation.create({
       data: {
         guestName: parsed.data.guestName,
-        phone: parsed.data.phone || null,
+        phone: toWhatsAppNumber(parsed.data.phone) || null,
         maxGuests: parsed.data.maxGuests,
         tokenHash: hashInvitationToken(token),
       },
@@ -67,7 +71,7 @@ export async function POST(request: Request) {
       select: { brideName: true, groomName: true },
     });
     const invitation = shareUrl(
-      process.env.SITE_URL || new URL(request.url).origin,
+      siteUrl,
       token,
       guest.guestName,
       couple?.brideName ?? "the couple",

@@ -1,6 +1,6 @@
-export type MediaKind = "image" | "audio";
+export type MediaKind = "image" | "audio" | "video";
 
-const keyPattern = /^wedding\/(image|audio)\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.(jpg|png|webp|avif|mp3|m4a|ogg|wav|aac)$/i;
+const keyPattern = /^wedding\/(image|audio|video)\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.(jpg|png|webp|avif|mp3|m4a|ogg|wav|aac|mp4)$/i;
 const imageExtensions = new Set(["jpg", "png", "webp", "avif"]);
 const audioExtensions = new Set(["mp3", "m4a", "ogg", "wav", "aac"]);
 
@@ -10,7 +10,7 @@ export function isMediaObjectKey(value: string, expectedKind?: MediaKind) {
   const extension = match[3].toLowerCase();
   return match[1].toLowerCase() === "image"
     ? imageExtensions.has(extension)
-    : audioExtensions.has(extension);
+    : match[1].toLowerCase() === "video" ? extension === "mp4" : audioExtensions.has(extension);
 }
 
 export function mediaPath(value: string) {

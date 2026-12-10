@@ -25,6 +25,15 @@ model Wedding {
   isDemo        Boolean                @default(false)
   heroImageKey  String?                @map("heroImageUrl")
   musicKey      String?                @map("musicUrl")
+  openingPortraitVideoKey String?
+  openingPortraitPosterKey String?
+  openingLandscapeVideoKey String?
+  openingLandscapePosterKey String?
+  heroPortraitVideoKey String?
+  heroPortraitPosterKey String?
+  heroLandscapeVideoKey String?
+  heroLandscapePosterKey String?
+  showFaithNote Boolean @default(true)
   rsvpDeadline  DateTime?
   createdAt     DateTime               @default(now())
   updatedAt     DateTime               @updatedAt

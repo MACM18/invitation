@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FiArrowLeft } from "react-icons/fi";
 import { redirect } from "next/navigation";
 import { AdminLoginForm } from "@/components/AdminLoginForm";
 import { isAdminAuthenticated } from "@/lib/session";
@@ -21,7 +22,7 @@ export default async function AdminLoginPage() {
         <h1>Welcome back</h1>
         <p className="admin-login-intro">Sign in to update your wedding invitation and guest replies.</p>
         <AdminLoginForm />
-        <Link className="admin-back-link" href="/">← View invitation</Link>
+        <Link className="admin-back-link" href="/"><FiArrowLeft aria-hidden /> View invitation</Link>
       </section>
       <p className="admin-login-footer">Made with love, for one very special day.</p>
     </main>
