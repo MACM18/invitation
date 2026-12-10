@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Noto+Sans+Sinhala:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap");
 
 :root {
   --paper: #fff;
@@ -29,7 +29,7 @@ a { color: inherit; text-decoration: none; }
 button { color: inherit; }
 ::selection { background: #f2dfe0; color: var(--ink); }
 
-.wedding-site { --petal-catcher-height: clamp(58px, 5vw, 76px); --petal-surface-offset: 12px; min-height: 100vh; overflow: clip; background: #fff; }
+.wedding-site { min-height: 100vh; overflow: clip; background: #fff; }
 .eyebrow {
   margin: 0;
   color: var(--muted);
@@ -399,7 +399,7 @@ button { color: inherit; }
 @keyframes hero-bloom-arrive { from { opacity: 0; transform: translate(35px, -28px) rotate(8deg); } to { opacity: .72; transform: none; } }
 @keyframes hero-name-arrive { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes hero-ampersand-arrive { from { opacity: 0; transform: translateX(-18px) rotate(-12deg); } to { opacity: 1; transform: none; } }
-@keyframes hero-petal-fall { 0% { opacity: 0; transform: translate(0, -16px) rotate(0); } 18% { opacity: .62; } 82% { opacity: .48; } 100% { opacity: 0; transform: translate(var(--petal-x), var(--petal-y)) rotate(var(--petal-turn)); } }
+@keyframes hero-petal-fall { 0% { opacity: 0; transform: translate(0, -16px) rotate(0); } 18% { opacity: .62; } 82% { opacity: .48; } 100% { opacity: 0; transform: translate(var(--petal-x), var(--petal-y)) rotate(var(--petal-turn)) scale(var(--petal-scale)); } }
 @keyframes sacred-light { from { opacity: 0; transform: scale(.65); } to { opacity: 1; transform: scale(1); } }
 @keyframes light-breathe { to { opacity: .64; transform: scale(1.07); } }
 @keyframes faith-ray-arrive { from { opacity: 0; transform: rotate(var(--ray-angle)) scaleY(.2); } to { opacity: .66; transform: rotate(var(--ray-angle)) scaleY(1); } }
@@ -604,7 +604,7 @@ button { color: inherit; }
 .footer-closing { font-size: 18px; color: inherit; }
 .site-footer .button { margin-top: 24px; background: #fff1df; color: #561c30; border: 0; padding: 16px 38px; cursor: pointer; }
 .footer-back { display: grid; place-items: center; color: inherit; }
-.site-footer { isolation: isolate; overflow: hidden; padding-bottom: calc(var(--petal-catcher-height) + 24px); }
+.site-footer { isolation: isolate; overflow: hidden; }
 .site-footer::after { position: absolute; z-index: 0; right: 0; bottom: 0; left: 0; height: clamp(180px, 28vw, 330px); background: radial-gradient(ellipse at 50% 110%, rgba(244, 180, 153, .28), rgba(196, 101, 100, .12) 38%, transparent 75%); content: ""; pointer-events: none; }
 .site-footer > :not(.footer-back) { position: relative; z-index: 2; }
 .site-footer .footer-back { z-index: 3; }
@@ -652,9 +652,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
  .gallery-image:nth-child(3n) { display: block; }
  .gallery-image figcaption { font-size: 14px; }
  .film-control { right: 16px; bottom: 16px; }
- .wedding-site { --petal-catcher-height: clamp(52px, 15vw, 62px); --petal-surface-offset: 10px; }
- .site-footer { padding-bottom: calc(var(--petal-catcher-height) + 18px); }
- .wind-petal { width: 10px; height: 16px; }
+ .wind-petal { --petal-width: 10px; --petal-height: 16px; }
 }
 @media(prefers-reduced-motion: reduce) {
  html { scroll-behavior: auto; }
@@ -930,4 +928,51 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { opacity: 1; transform: none; }
   .guest-photo-art > i { animation: none; }
+}
+
+/* Guest journey: readable chapters and a continuous envelope-to-garden reveal. */
+.letter-window-poster { background-position: center; background-size: cover; }
+.letter-cover-started .letter-window-video,
+.letter-cover-started .letter-window-frame { animation-delay: .65s; }
+.wedding-site { --muted: #66545a; }
+.wedding-site :is(section, footer) { scroll-margin-top: 24px; }
+.story-section { background: linear-gradient(135deg, #fffaf5, #f8e9e3); }
+.story-body p { color: #51323b; }
+.schedule-section { background: linear-gradient(#fffaf5, #f4e5de); }
+.schedule-card-ceremony { border-radius: 110px 110px 6px 6px; padding-top: 65px; }
+.schedule-card-celebration { background: #70253b; color: #fff4e8; border-color: #70253b; }
+.schedule-card-celebration :is(.schedule-index, .schedule-date, .schedule-time, .schedule-venue, .schedule-address, .schedule-description, .text-link) { color: #fff4e8; }
+.schedule-card-celebration .schedule-card-top { border-color: #ffffff40; }
+.schedule-card-ceremony :is(.schedule-date, .schedule-address, .schedule-description) { color: #66545a; }
+.venue-copy > p:not(.eyebrow) { font-size: 18px; line-height: 1.8; color: #66545a; }
+.venue-row small { color: #66545a; }
+.hero-film .film-control { top: 16px; bottom: auto; }
+.reply-section { position: relative; padding: clamp(64px, 8vw, 110px) 7vw; text-align: center; background: radial-gradient(ellipse at top, #f8e4dd, #fff8f0 70%); border-block: 1px solid #e8cdc2; }
+.reply-section h2 { margin: 16px auto 24px; max-width: 800px; font: 400 clamp(40px, 6vw, 76px)/1.15 var(--serif); color: #70253b; }
+.reply-section > p:not(.eyebrow) { max-width: 620px; margin: 18px auto; font-size: 18px; color: #66545a; }
+.reply-section .button { min-height: 50px; margin-top: 14px; padding: 14px 42px; background: #70253b; color: #fff; border: 0; cursor: pointer; font-size: 17px; }
+.rsvp-fields { min-width: 0; padding: 0; border: 0; margin: 0; }
+.rsvp-confirmation { display: flex; gap: 12px; padding: 18px; margin: 20px 0; background: #edf3e9; border: 1px solid #bdcfb5; color: #29452e; }
+.rsvp-confirmation > svg { flex: 0 0 24px; margin-top: 3px; }
+.rsvp-confirmation p { margin: 5px 0; }
+.rsvp-confirmation small { font-size: 14px; }
+.guest-photo-section { max-width: 1240px; }
+.guest-photo-copy > p:not(.eyebrow) { color: #66545a; font-size: 17px; }
+.guest-photo-copy .guest-photo-signed-in { font-size: 16px !important; color: #66545a !important; }
+.guest-photo-name { font-size: 15px; color: #66545a; }
+.guest-photo-name input { min-height: 48px; font-size: 16px; }
+.guest-photo-button { font-size: 16px; }
+.guest-photo-copy > small { font-size: 13px; color: #66545a; }
+.guest-photo-art { border-radius: 48% 48% 6px 6px; background: linear-gradient(#fff4ea99, #fff4eacc), url('/art/rose-story-arch.webp') center / cover; }
+.floating-rsvp { bottom: max(20px, env(safe-area-inset-bottom)); }
+@media (max-width: 700px) {
+  .hero-film .film-control { top: 66px; }
+  .schedule-card-ceremony { padding-top: 52px; border-radius: 80px 80px 6px 6px; }
+  .schedule-card-top { gap: 12px; }
+  .schedule-date { text-align: right; font-size: 12px; }
+  .guest-photo-section { padding-bottom: 90px; }
+  .letter-cover-started .letter-skip { bottom: max(22px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .invitation-content, .letter-envelope *, .letter-window-video, .letter-window-frame { transition: none; animation: none !important; }
 }

@@ -11,6 +11,7 @@ export function GuestPhotoShare({ token, guestName, locale }: { token: string; g
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [uploaderName, setUploaderName] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const si = locale === "SI";
 
   useEffect(() => {
@@ -27,7 +28,7 @@ export function GuestPhotoShare({ token, guestName, locale }: { token: string; g
       if (!cancelled) setError(reason instanceof Error ? reason.message : "Photo sharing could not be prepared.");
     }).finally(() => { if (!cancelled) setPreparing(false); });
     return () => { cancelled = true; };
-  }, [token]);
+  }, [token, attempt]);
 
   async function uploadFiles(files: FileList | null) {
     if (!files?.length || busy) return;
@@ -37,6 +38,10 @@ export function GuestPhotoShare({ token, guestName, locale }: { token: string; g
     let uploaded = 0;
     const failures: string[] = [];
     for (const file of Array.from(files)) {
+      if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size <= 0 || file.size > 10 * 1024 * 1024) {
+        failures.push(si ? "JPG, PNG, WebP හෝ AVIF ඡායාරූපයක් තෝරන්න (10 MB දක්වා)." : `${file.name}: choose a JPG, PNG, WebP or AVIF photo up to 10 MB.`);
+        continue;
+      }
       const form = new FormData();
       form.set("file", file);
       if (uploaderName.trim()) form.set("uploaderName", uploaderName.trim());
@@ -57,7 +62,7 @@ export function GuestPhotoShare({ token, guestName, locale }: { token: string; g
   }
 
   return (
-    <section className="guest-photo-section reveal-section" data-reveal aria-labelledby="guest-photo-title">
+    <section className="guest-photo-section reveal-section" id="guest-photos" data-reveal aria-labelledby="guest-photo-title">
       <div className="guest-photo-art" aria-hidden="true"><span><FiCamera /></span><i /><i /><i /></div>
       <div className="guest-photo-copy">
         <p className="eyebrow"><span className="eyebrow-dot" />{si ? "අපගේ මතකයන්" : "Our shared memories"}</p>
@@ -72,6 +77,7 @@ export function GuestPhotoShare({ token, guestName, locale }: { token: string; g
         <small>{preparing ? (si ? "ආරක්ෂිත සම්බන්ධතාව සකසමින්…" : "Preparing your secure connection…") : si ? "JPG, PNG, WebP හෝ AVIF · එක් ඡායාරූපයකට 10 MB දක්වා" : "JPG, PNG, WebP or AVIF · up to 10 MB each · 50 photos per invitation"}</small>
         {status && <p className="guest-photo-status" role="status"><FiCheck aria-hidden />{status}</p>}
         {error && <p className="guest-photo-error" role="alert">{error}</p>}
+        {!ready && !preparing && <button className="text-link" type="button" onClick={() => { setError(""); setPreparing(true); setAttempt(value => value + 1); }}>{si ? "නැවත උත්සාහ කරන්න" : "Try connecting again"}</button>}
       </div>
     </section>
   );

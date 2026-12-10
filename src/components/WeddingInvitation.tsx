@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import type { GuestView, LocaleKey, WeddingPageData } from "@/lib/types";
 import { formatDate, formatTime } from "@/lib/time";
 import { mediaPath } from "@/lib/media";
-import { FiHeart, FiArrowUp, FiMinus, FiPlus, FiMusic, FiPause, FiMapPin } from "react-icons/fi";
+import { FiHeart, FiArrowUp, FiMinus, FiPlus, FiMusic, FiPause, FiMapPin, FiCheckCircle } from "react-icons/fi";
 import { InvitationFilm } from "./InvitationFilm";
 import { InvitationDialog } from "./InvitationDialog";
 import { GuestPhotoShare } from "./GuestPhotoShare";
@@ -38,7 +38,7 @@ const ui = {
     decline: "Regretfully decline",
     guests: "Guests attending",
     note: "A note for the couple (optional)",
-    notePlaceholder: "Write a message...",
+    notePlaceholder: "A message, dietary needs, or anything we should know…",
     send: "Send my reply",
     saving: "Sending...",
     success: "Your reply has been received. Thank you.",
@@ -141,11 +141,11 @@ function RSVPForm({
 }) {
   const labels = ui[locale];
   const [status, setStatus] = useState<"ACCEPTED" | "DECLINED">(guest.status === "DECLINED" ? "DECLINED" : "ACCEPTED");
-  const [count, setCount] = useState(guest.attendingCount ?? 1);
+  const [count, setCount] = useState(Math.max(1, Math.min(guest.maxGuests, guest.attendingCount || 1)));
   const [message, setMessage] = useState(guest.message);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
-  const [saved, setSaved] = useState(guest.status !== "PENDING");
+  const [saved, setSaved] = useState<{ status: "ACCEPTED" | "DECLINED"; count: number } | null>(guest.status === "PENDING" ? null : { status: guest.status, count: guest.attendingCount ?? 0 });
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -164,7 +164,7 @@ function RSVPForm({
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Your reply could not be saved.");
-      setSaved(true);
+      setSaved({ status, count: status === "DECLINED" ? 0 : count });
       setFeedback(labels.success);
     } catch (error) {
       setFeedback(error instanceof Error ? error.message : "Your reply could not be saved.");
@@ -176,6 +176,14 @@ function RSVPForm({
   return (
     <form className="rsvp-form" onSubmit={submit}>
       <p className="guest-name">{guest.guestName}</p>
+      {saved && <div className="rsvp-confirmation" role="status">
+        <FiCheckCircle aria-hidden />
+        <div><strong>{locale === "SI" ? "ඔබගේ පිළිතුර සටහන් කර ඇත" : "Your reply is saved"}</strong>
+          <p>{saved.status === "ACCEPTED" ? `${labels.accepted} ${saved.count} ${locale === "SI" ? "දෙනෙක් පැමිණේ." : saved.count === 1 ? "guest attending." : "guests attending."}` : labels.declined}</p>
+          <small>{locale === "SI" ? "පහතින් පිළිතුර වෙනස් කළ හැක." : "You can update your reply below."}</small>
+        </div>
+      </div>}
+      <fieldset className="rsvp-fields" disabled={busy}>
       <fieldset className="attendance-choice">
         <legend>{labels.attendance}</legend>
         <label className={status === "ACCEPTED" ? "choice selected" : "choice"}>
@@ -207,8 +215,9 @@ function RSVPForm({
       <button className="button button-outline" type="submit" disabled={busy}>
         {busy ? labels.saving : labels.send}
       </button>
+      </fieldset>
       <p className={feedback ? "form-feedback" : "form-feedback empty"} role="status">
-        {feedback || (saved ? (status === "ACCEPTED" ? labels.accepted : labels.declined) : labels.notResponded)}
+        {feedback || (saved ? "" : labels.notResponded)}
       </p>
     </form>
   );
@@ -217,6 +226,7 @@ function RSVPForm({
 export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
   const [locale, setLocale] = useState<LocaleKey>("EN");
   const [opened, setOpened] = useState(false);
+  const [revealing, setRevealing] = useState(false);
   const [rsvpOpen, setRsvpOpen] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const musicRef = useRef<HTMLAudioElement | null>(null);
@@ -247,11 +257,12 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
 
   useEffect(() => {
     if (!opened) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const scene = document.querySelector<HTMLElement>(".story-scene");
     const vows = document.querySelector<HTMLElement>(".vow-interlude");
     const journey = document.querySelector<HTMLElement>(".schedule-section");
     const venue = document.querySelector<HTMLElement>(".venue-art");
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const showStaticScenes = () => {
       scene?.style.setProperty("--scene-progress", "1");
       scene?.style.setProperty("--story-shift", "0px");
       scene?.style.setProperty("--arch-left", "0px");
@@ -260,12 +271,12 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
       vows?.style.setProperty("--vow-reveal", "1");
       journey?.style.setProperty("--journey-progress", "1");
       venue?.style.setProperty("--venue-progress", "1");
-      return;
-    }
+    };
 
     let frame = 0;
     const update = () => {
       frame = 0;
+      if (motion.matches) { showStaticScenes(); return; }
       if (scene) {
         const bounds = scene.getBoundingClientRect();
         const distance = Math.max(bounds.height * 0.72, 1);
@@ -297,9 +308,11 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
     update();
+    motion.addEventListener("change", scheduleUpdate);
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
     return () => {
+      motion.removeEventListener("change", scheduleUpdate);
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
       if (frame) window.cancelAnimationFrame(frame);
@@ -330,7 +343,9 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
     };
   }, [musicPath]);
 
-  function openInvitation() {
+  const revealInvitation = useCallback(() => setRevealing(true), []);
+
+  const openInvitation = useCallback(() => {
     window.scrollTo(0, 0);
     setOpened(true);
     if (guest && inviteToken && guest.status === "PENDING") {
@@ -341,7 +356,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
       } catch { /* RSVP remains available when storage is disabled. */ }
       setRsvpOpen(true);
     }
-  }
+  }, [guest, inviteToken]);
 
   async function toggleMusic() {
     if (!musicRef.current) return;
@@ -360,14 +375,14 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
 
   return (
     <main className="wedding-site" style={{ "--rose": wedding.accentColor, "--wedding-accent": wedding.accentColor } as React.CSSProperties}>
-      {!opened && <InvitationFilm locale={locale} wedding={wedding} opening onComplete={openInvitation} label={labels.open} />}
+      {!opened && <InvitationFilm locale={locale} wedding={wedding} opening onReveal={revealInvitation} onComplete={openInvitation} label={labels.open} />}
       <InvitationDialog locale={locale} open={rsvpOpen} onClose={() => setRsvpOpen(false)} title={copy.rsvpTitle}>
         <p>{dateLabel}{firstEvent ? " · " + firstEvent.venueName : ""}</p>
         <p>{copy.rsvpIntro}</p>
         {wedding.rsvpDeadline && <p className="rsvp-deadline">{labels.deadline} {formatDate(wedding.rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")}</p>}
         {guest && inviteToken ? <RSVPForm locale={locale} token={inviteToken} guest={guest} /> : <p>{labels.privateLink}</p>}
       </InvitationDialog>
-      <div className={opened ? "invitation-content invitation-content-open" : "invitation-content"} aria-hidden={!opened} inert={!opened}>
+      <div className={opened || revealing ? "invitation-content invitation-content-open" : "invitation-content"} aria-hidden={!opened} inert={!opened}>
         <header className="site-header">
           <a href="#home" className="brand-lockup" aria-label="Back to the invitation cover">
             <FiHeart className="brand-mark" aria-hidden />
@@ -393,7 +408,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
         </header>
 
         <section className="hero-section" id="home">
-          <InvitationFilm locale={locale} wedding={wedding} active={opened} />
+          <InvitationFilm locale={locale} wedding={wedding} active={opened || revealing} />
           <div className="hero-copy" data-reveal>
             <p className="eyebrow"><span className="eyebrow-dot" />{labels.together}</p>
             {guest && <p className="personal-greeting">{locale === "SI" ? "ආදරණීය" : "Dear"} {guest.guestName}</p>}
@@ -469,7 +484,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             {wedding.schedule.map((item, index) => {
               const itemCopy = item.translations[locale];
               return (
-                <article className="schedule-card" data-reveal key={item.id}>
+                <article className={`schedule-card ${index % 2 === 0 ? "schedule-card-ceremony" : "schedule-card-celebration"}`} data-reveal key={item.id}>
                   <div className="schedule-card-top">
                     <span className="schedule-index">0{index + 1}</span>
                     <span className="schedule-date">{formatDate(item.startsAt, wedding.timezone, locale === "SI" ? "si" : "en")}</span>
@@ -507,9 +522,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           </section>
         )}
 
-        {guest && inviteToken && <GuestPhotoShare token={inviteToken} guestName={guest.guestName} locale={locale} />}
-
-        <section className="venue-section reveal-section" data-reveal>
+        <section className="venue-section reveal-section" id="directions" data-reveal>
           <div className="venue-copy">
             <p className="eyebrow"><span className="eyebrow-dot" />{copy.venueTitle}</p>
             <h2>{locale === "SI" ? "අපගේ විශේෂ ස්ථාන" : "Together, in the places we love"}</h2>
@@ -533,6 +546,16 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <span className="venue-door venue-door-right"><span className="venue-door-handle"><FiHeart /></span></span>
           </div>
         </section>
+
+        <section className="reply-section reveal-section" id="reply" data-reveal aria-labelledby="reply-title">
+          <p className="eyebrow">{labels.kindly}</p>
+          <h2 id="reply-title">{copy.rsvpTitle}</h2>
+          <p>{copy.rsvpIntro}</p>
+          {wedding.rsvpDeadline && <p className="reply-deadline">{labels.deadline} {formatDate(wedding.rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")}</p>}
+          <button className="button" onClick={() => setRsvpOpen(true)}>{labels.reply}</button>
+        </section>
+
+        {opened && guest && inviteToken && <GuestPhotoShare token={inviteToken} guestName={guest.guestName} locale={locale} />}
 
         <footer className="site-footer">
           <p className="eyebrow">{locale === "SI" ? "ආදරයෙන්" : "With love"}</p>
