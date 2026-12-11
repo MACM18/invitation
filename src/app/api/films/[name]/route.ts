@@ -10,11 +10,13 @@ type RouteContext = { params: Promise<{ name: string }> };
 
 const filmNames = new Set([
   "opening-portrait",
+  "opening-portrait-mobile",
   "opening-landscape",
   "hero-portrait",
   "hero-landscape",
   "hero-landscape-pingpong",
   "hero-portrait-mobile-pingpong",
+  "hero-portrait-mobile-lite-pingpong",
 ]);
 
 async function getFilm(context: RouteContext) {

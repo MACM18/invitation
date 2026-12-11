@@ -88,6 +88,9 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
     if (!video) { fallback(); return; }
     if (requestedVideo.current === video) return;
     requestedVideo.current = video;
+    // Count a stall from the playback attempt, not from the five-second
+    // envelope animation. This gives mobile connections time to buffer.
+    watchProgress();
     const attempt = ++playAttempt.current;
     video.muted = true;
     void video.play().catch((error: unknown) => {
@@ -100,7 +103,7 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
       if (name === "NotAllowedError") setBlocked(true);
       else fallback();
     });
-  }, [fallback, videoRef]);
+  }, [fallback, videoRef, watchProgress]);
 
   const open = () => {
     if (startedRef.current || finishing.current) return;
@@ -108,7 +111,6 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
     startTime.current = performance.now();
     setStarted(true);
     if (!canPlay) { fallback(); return; }
-    watchProgress();
     deadline.current = setTimeout(done, MAX_OPENING_SEQUENCE_MS);
     introTimer.current = setTimeout(() => {
       introReady.current = true;

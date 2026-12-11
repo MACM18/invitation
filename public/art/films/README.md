@@ -27,32 +27,41 @@ No external media URLs are required at runtime.
 
 ## Mobile playback
 
-Phones use `hero-portrait-mobile.mp4` (540 × 960, 24 fps, about 708 KB).
-The original 720 × 1280 film is retained as the higher resolution source.
-Generate the mobile derivative with:
+Phones use `opening-portrait-mobile.mp4` (432 × 768, 24 fps, about 184 KB)
+and `hero-portrait-mobile-lite-pingpong.mp4` (432 × 768, 24 fps, about 719 KB).
+Both are silent H.264 MP4 with `+faststart`. The original portrait films remain
+in the repository as higher resolution sources. Generate these derivatives with:
 
 ```sh
-ffmpeg -i public/art/films/hero-portrait.mp4 -vf scale=540:960 -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -movflags +faststart -an public/art/films/hero-portrait-mobile.mp4
+ffmpeg -i public/art/films/opening-portrait.mp4 -vf scale=432:768:flags=lanczos -an -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -profile:v main -level 3.1 -movflags +faststart public/art/films/opening-portrait-mobile.mp4
+ffmpeg -i public/art/films/hero-portrait-mobile-pingpong.mp4 -vf scale=432:768:flags=lanczos -an -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -profile:v main -level 3.1 -movflags +faststart public/art/films/hero-portrait-mobile-lite-pingpong.mp4
 ```
+
+On mobile the cover appears immediately after hydration. The opening film
+streams directly through the video element while the guest sees the envelope.
+The hero film begins warming only after the opening film can play, so it does
+not compete with the first scene. Desktop retains the full loading sequence.
+Admin-uploaded films override the bundled versions and keep their uploaded size.
 
 ## Opening sequence
 
 The opening roses use a responsive transparent WebP with preload. The blurred
 placeholder is intentionally disabled so it cannot paint an opaque box behind
-the transparent floral cutout. A short illustrated loading screen appears until
-the rose art, opening poster and opening film, plus the hero poster, are ready.
-The app explicitly downloads the short opening film while the loading screen is
-visible, then assigns it to the video element after the bytes are cached. This
-avoids browsers that defer background video preloads. The next hero poster is
-also warmed; the longer hero loop loads when the invitation is revealed.
+the transparent floral cutout. Desktop shows a short illustrated loading screen
+until the rose art and opening film are ready. It explicitly downloads the short
+opening film before assigning it to the video element, avoiding browsers that
+defer background video preloads. Mobile displays the envelope at once and streams
+its smaller film through the video element. The hero poster and loop warm in the
+background after the opening film can play on mobile; desktop begins warming
+them when the envelope becomes clickable.
 The click primes playback and draws two separate rose-gold strokes outward from
 the wax seal toward the envelope's upper corners. There is no center stroke.
 Small roses and sage leaves bloom along both paths as they draw. When the strokes
 reach the corners, the flap opens and the entrance film begins.
 The letter-to-film sequence completes within ten seconds. No second envelope or
 door overlay is added. The invitation begins loading after the opening media is
-ready, then fades in during the film transition. The opening video must be ready
-to play before the envelope becomes clickable. Download or decode timeouts use
+ready, then fades in during the film transition. On desktop, the opening video
+must be ready to play before the envelope becomes clickable. Download or decode timeouts use
 the still poster so the loading screen cannot remain blocked.
 
 Reduced-motion skips the entrance; save-data uses a brief poster transition.
