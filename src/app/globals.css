@@ -1402,3 +1402,196 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
   .admin-app .guest-filter { min-height: 38px; flex: 0 0 auto; font-size: 12px; }
   .admin-app .guest-photo-admin { padding: 15px; }
 }
+
+/* Compact admin workspace: keep more settings and RSVP data visible at once. */
+.admin-app .admin-header { min-height: 62px; }
+.admin-app .admin-brand { gap: 9px; font-size: 17px; }
+.admin-app .admin-brand-mark { width: 32px; height: 32px; font-size: 18px; }
+.admin-app .admin-header-right { gap: 16px; }
+.admin-app .admin-main { max-width: 1520px; padding: 28px 24px 48px; }
+.admin-app .admin-page-heading { margin-bottom: 18px; }
+.admin-app .admin-page-heading h1 { font-size: clamp(34px, 3.5vw, 44px); }
+.admin-app .admin-page-heading > div > p:last-child { margin-top: 4px; font-size: 14px; }
+.admin-app .admin-kicker { margin-bottom: 6px; font-size: 11px; }
+.admin-app .admin-live { gap: 7px; padding: 7px 10px; font-size: 12px; }
+.admin-app .admin-notice { margin-bottom: 14px; padding: 11px 14px; font-size: 13px; }
+.admin-app .admin-tabs { gap: 8px; margin-bottom: 16px; }
+.admin-app .admin-tabs button.admin-tab { min-height: 48px; gap: 8px; padding: 8px 12px; font-size: 13px; }
+.admin-app .admin-tabs button.admin-tab svg { font-size: 16px; }
+.admin-app .admin-tabs button.admin-tab > span { min-width: 22px; height: 22px; font-size: 11px; }
+.admin-app .admin-editor-layout { grid-template-columns: 184px minmax(0, 1fr); gap: 20px; }
+.admin-app .admin-editor-sidebar { gap: 5px; }
+.admin-app .admin-editor-sidebar > .admin-kicker { margin: 2px 8px 6px; }
+.admin-app .admin-editor-sidebar > button:not(.sidebar-current),
+.admin-app .admin-editor-sidebar .sidebar-current { min-height: 40px; padding: 8px 10px; font-size: 13px; }
+.admin-app .sidebar-current span,
+.admin-app .admin-editor-sidebar > button span { font-size: 14px; }
+.admin-app .admin-sidebar-tip { margin-top: 10px; padding: 11px; }
+.admin-app .admin-sidebar-tip p { font-size: 12px; line-height: 1.45; }
+.admin-app .admin-editor-titlebar { gap: 12px; margin-bottom: 12px; }
+.admin-app .admin-editor-titlebar h2,
+.admin-app .guest-management-heading h2,
+.admin-app .guest-photo-admin .guest-management-heading h2 { font-size: 25px; }
+.admin-app .admin-editor-titlebar p,
+.admin-app .guest-management-heading p,
+.admin-app .guest-photo-admin .guest-management-heading p { font-size: 13px; line-height: 1.45; }
+.admin-app .admin-locale-switch button { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+.admin-app .admin-panel { margin-bottom: 12px; padding: 16px 18px 18px; }
+.admin-app .admin-panel-heading { gap: 9px; margin-bottom: 12px; }
+.admin-app .admin-panel-heading > span { min-width: 27px; height: 27px; font-size: 12px; }
+.admin-app .admin-panel-heading h3,
+.admin-app .admin-card-heading h3 { font-size: 18px; }
+.admin-app .admin-panel-heading p { font-size: 12px; line-height: 1.4; }
+.admin-app .admin-field-grid { gap: 10px 12px; }
+.admin-app .admin-field { gap: 5px; font-size: 13px; }
+.admin-app .admin-field > span small { font-size: 11px; }
+.admin-app .admin-field input,
+.admin-app .admin-field textarea,
+.admin-app .add-guest-fields input { min-height: 40px; padding: 8px 10px; font-size: 14px; }
+.admin-app .admin-field textarea { min-height: 76px; }
+.admin-app .admin-field > small,
+.admin-app .admin-timezone-field small { font-size: 11px; }
+.admin-app .admin-event-card { margin-top: 9px; padding: 13px; }
+.admin-app .admin-card-heading { margin-bottom: 9px; }
+.admin-app .admin-add-button,
+.admin-app .admin-inline-button { min-height: 38px; gap: 8px; padding: 7px 11px; font-size: 13px; }
+.admin-app .admin-primary-button { min-height: 40px; padding: 8px 13px; font-size: 13px; }
+.admin-app .upload-row { gap: 9px; margin-top: 10px; }
+.admin-app .admin-gallery-list { gap: 8px; margin-top: 10px; }
+.admin-app .admin-gallery-row { gap: 10px; padding: 8px; }
+.admin-app .gallery-thumb { width: 48px; height: 48px; }
+.admin-app .admin-savebar { min-height: 58px; gap: 10px; padding: 9px 14px; }
+.admin-app .save-message,
+.admin-app .save-success { font-size: 12px; }
+.admin-app .guest-overview { gap: 8px; margin-bottom: 14px; }
+.admin-app .guest-overview article,
+.admin-app .guest-overview .guest-export { min-height: 96px; padding: 12px 13px; }
+.admin-app .guest-overview article > span { font-size: 12px; }
+.admin-app .guest-overview article strong { margin: 2px 0; font-size: 29px; }
+.admin-app .guest-overview article small,
+.admin-app .guest-export small { font-size: 11px; }
+.admin-app .guest-overview .guest-export { min-height: 96px; padding-left: 42px; }
+.admin-app .guest-overview .guest-export > span { left: 13px; font-size: 18px; }
+.admin-app .guest-overview .guest-export strong { font-size: 14px; }
+.admin-app .rsvp-response-summary { gap: 14px; margin: 0 0 16px; padding: 11px 14px; }
+.admin-app .rsvp-response-summary strong { font-size: 25px; }
+.admin-app .rsvp-response-summary span { font-size: 13px; }
+.admin-app .rsvp-response-summary small { font-size: 11px; }
+.admin-app .rsvp-response-track { height: 8px; }
+.admin-app .guest-management-heading { margin-bottom: 12px; }
+.admin-app .add-guest-form { margin-bottom: 12px; padding: 15px 17px; }
+.admin-app .add-guest-fields { gap: 9px; }
+.admin-app .guest-list-toolbar { gap: 10px; margin-bottom: 8px; }
+.admin-app .guest-list-toolbar .guest-list-heading h3,
+.admin-app .guest-list-heading h3 { font-size: 20px; }
+.admin-app .guest-list-heading { margin-bottom: 10px; }
+.admin-app .guest-list-heading p { margin-top: 3px; font-size: 12px; }
+.admin-app .guest-search { min-height: 40px; gap: 8px; padding: 0 10px; }
+.admin-app .guest-search input { height: 38px; font-size: 13px; }
+.admin-app .guest-filter-list { gap: 6px; margin-bottom: 10px; }
+.admin-app .guest-filter { min-height: 34px; gap: 7px; padding: 5px 9px; font-size: 12px; }
+.admin-app .guest-filter > span { min-width: 19px; height: 19px; font-size: 11px; }
+.admin-app .guest-list { gap: 8px; }
+.admin-app .guest-admin-card { padding: 13px 15px; }
+.admin-app .guest-admin-top { gap: 10px; margin-bottom: 10px; }
+.admin-app .guest-admin-top h3 { font-size: 18px; }
+.admin-app .rsvp-status,
+.admin-app .disabled-label { padding: 4px 8px; font-size: 11px; }
+.admin-app .guest-heads { padding: 5px 8px; font-size: 12px; }
+.admin-app .guest-edit-grid { gap: 9px; }
+.admin-app .guest-message { font-size: 13px; line-height: 1.45; }
+.admin-app .guest-admin-actions { gap: 7px; }
+.admin-app .guest-admin-actions .admin-inline-button,
+.admin-app .guest-admin-actions .admin-text-button { min-height: 38px; padding: 6px 9px; font-size: 12px; }
+.admin-app .issued-link-panel { gap: 9px; padding: 12px; }
+.admin-app .guest-photo-admin { padding: 15px; }
+.admin-app .guest-photo-admin-summary { min-height: 58px; margin-bottom: 12px; padding: 10px 13px; font-size: 12px; }
+.admin-app .guest-photo-admin-summary strong { font-size: 27px; }
+.admin-app .guest-photo-admin-grid { gap: 11px; }
+.admin-app .guest-photo-admin-details { gap: 3px; padding: 10px 11px 12px; }
+.admin-app .guest-photo-admin-details strong { font-size: 16px; }
+.admin-app .guest-photo-admin-details span,
+.admin-app .guest-photo-admin-details time,
+.admin-app .guest-photo-admin-details small { font-size: 11px; }
+.admin-app .guest-empty-filter { min-height: 100px; }
+
+@media (max-width: 850px) {
+  .admin-app .admin-main { padding: 24px 18px 40px; }
+  .admin-app .admin-editor-layout { gap: 12px; }
+  .admin-app .guest-overview { gap: 7px; }
+  .admin-app .guest-overview article,
+  .admin-app .guest-overview .guest-export { min-height: 84px; padding: 10px; }
+  .admin-app .guest-overview .guest-export { min-height: 68px; }
+}
+
+@media (max-width: 600px) {
+  .admin-app .admin-header { min-height: 56px; padding: 6px 12px; }
+  .admin-app .admin-brand { gap: 7px; font-size: 15px; }
+  .admin-app .admin-brand-mark { width: 28px; height: 28px; font-size: 16px; }
+  .admin-app .admin-header-right { gap: 8px; }
+  .admin-app .admin-main { padding: 19px 12px 32px; }
+  .admin-app .admin-page-heading { gap: 8px; margin-bottom: 13px; }
+  .admin-app .admin-page-heading h1 { font-size: 32px; }
+  .admin-app .admin-page-heading > div > p:last-child { max-width: 230px; font-size: 12px; }
+  .admin-app .admin-live { margin-top: 3px; padding: 6px 8px; font-size: 10px; }
+  .admin-app .admin-tabs { gap: 6px; margin-bottom: 12px; padding: 0 0 4px; }
+  .admin-app .admin-tabs button.admin-tab { min-height: 44px; gap: 6px; padding: 7px 8px; font-size: 11px; }
+  .admin-app .admin-tabs button.admin-tab svg { font-size: 14px; }
+  .admin-app .admin-tabs button.admin-tab > span { min-width: 19px; height: 19px; font-size: 10px; }
+  .admin-app .admin-editor-layout { gap: 9px; }
+  .admin-app .admin-editor-sidebar { margin-bottom: 1px; }
+  .admin-app .admin-editor-sidebar > button:not(.sidebar-current),
+  .admin-app .admin-editor-sidebar .sidebar-current { min-height: 36px; padding: 6px 9px; font-size: 12px; }
+  .admin-app .admin-editor-titlebar { gap: 8px; margin-bottom: 9px; }
+  .admin-app .admin-editor-titlebar h2,
+  .admin-app .guest-management-heading h2,
+  .admin-app .guest-photo-admin .guest-management-heading h2 { font-size: 21px; }
+  .admin-app .admin-editor-titlebar p,
+  .admin-app .guest-management-heading p,
+  .admin-app .guest-photo-admin .guest-management-heading p { font-size: 12px; }
+  .admin-app .admin-panel { margin-bottom: 9px; padding: 13px 12px 14px; }
+  .admin-app .admin-panel-heading { gap: 8px; margin-bottom: 9px; }
+  .admin-app .admin-panel-heading > span { min-width: 24px; height: 24px; }
+  .admin-app .admin-panel-heading h3,
+  .admin-app .admin-card-heading h3 { font-size: 16px; }
+  .admin-app .admin-panel-heading p { font-size: 11px; }
+  .admin-app .admin-field-grid { gap: 8px; }
+  .admin-app .admin-field { font-size: 12px; }
+  .admin-app .admin-field input,
+  .admin-app .admin-field textarea,
+  .admin-app .add-guest-fields input { min-height: 40px; padding: 8px; font-size: 14px; }
+  .admin-app .admin-event-card { padding: 10px; }
+  .admin-app .admin-locale-switch button { min-height: 34px; padding: 5px 8px; font-size: 12px; }
+  .admin-app .admin-primary-button { min-height: 40px; padding: 7px 10px; }
+  .admin-app .admin-savebar { min-height: 52px; padding: 8px 10px; }
+  .admin-app .guest-overview { gap: 6px; margin-bottom: 10px; }
+  .admin-app .guest-overview article,
+  .admin-app .guest-overview .guest-export { min-height: 74px; padding: 9px; }
+  .admin-app .guest-overview article > span { font-size: 10px; }
+  .admin-app .guest-overview article strong { font-size: 25px; }
+  .admin-app .guest-overview article small,
+  .admin-app .guest-export small { font-size: 9px; }
+  .admin-app .guest-overview .guest-export { min-height: 58px; padding-left: 34px; }
+  .admin-app .guest-overview .guest-export > span { left: 10px; font-size: 15px; }
+  .admin-app .guest-overview .guest-export strong { font-size: 12px; }
+  .admin-app .rsvp-response-summary { gap: 9px; margin-bottom: 11px; padding: 9px 10px; }
+  .admin-app .rsvp-response-summary strong { font-size: 22px; }
+  .admin-app .rsvp-response-summary span { font-size: 11px; }
+  .admin-app .rsvp-response-summary small { font-size: 10px; }
+  .admin-app .guest-management-heading { margin-bottom: 9px; }
+  .admin-app .add-guest-form { padding: 12px; }
+  .admin-app .add-guest-fields { gap: 7px; }
+  .admin-app .guest-list-toolbar { gap: 8px; margin-bottom: 6px; }
+  .admin-app .guest-list-toolbar .guest-list-heading h3,
+  .admin-app .guest-list-heading h3 { font-size: 18px; }
+  .admin-app .guest-filter-list { gap: 5px; margin-bottom: 8px; }
+  .admin-app .guest-filter { min-height: 32px; gap: 5px; padding: 4px 7px; font-size: 11px; }
+  .admin-app .guest-filter > span { min-width: 17px; height: 17px; font-size: 10px; }
+  .admin-app .guest-admin-card { padding: 10px; }
+  .admin-app .guest-admin-top { gap: 7px; margin-bottom: 8px; }
+  .admin-app .guest-admin-top h3 { font-size: 16px; }
+  .admin-app .guest-edit-grid { gap: 7px; }
+  .admin-app .guest-photo-admin { padding: 11px; }
+  .admin-app .guest-photo-admin-grid { gap: 8px; }
+  .admin-app .guest-photo-admin-details { padding: 8px; }
+}
