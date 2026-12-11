@@ -90,12 +90,11 @@ export function CoupleScrollScene({ wedding, children, active }: { wedding: Wedd
 
   return <section className={`hero-section couple-scroll-scene${reducedMotion ? " couple-scroll-reduced" : ""}`} id="home" ref={sectionRef}>
     <div className="couple-scroll-stage">
-      <div className="couple-film-fill" style={{ backgroundImage: `url("${customPoster || LAST_POSTER}")` }} aria-hidden="true" />
       <div className="couple-film-frame">
-        <Image className="couple-film-first" src={poster} alt="" fill unoptimized sizes="(max-width: 700px) 100vw, 56.25svh" aria-hidden="true" />
-        <Image className="couple-reduced-poster" src={customPoster || LAST_POSTER} alt="" fill unoptimized sizes="(max-width: 700px) 100vw, 56.25svh" aria-hidden="true" />
+        <Image className="couple-film-first" src={poster} alt="" fill unoptimized sizes="100vw" aria-hidden="true" />
+        <Image className="couple-reduced-poster" src={customPoster || LAST_POSTER} alt="" fill unoptimized sizes="100vw" aria-hidden="true" />
         {!failed && <video key={videoSrc} ref={videoRef} src={videoSrc} poster={poster} muted playsInline preload="auto" aria-hidden="true" onError={() => { if (customVideo && !useBundled) setUseBundled(true); else setFailedSource(videoSrc); }} />}
-        {failed && <Image className="couple-film-last" src={LAST_POSTER} alt="" fill unoptimized sizes="(max-width: 700px) 100vw, 56.25svh" aria-hidden="true" />}
+        {failed && <Image className="couple-film-last" src={LAST_POSTER} alt="" fill unoptimized sizes="100vw" aria-hidden="true" />}
       </div>
       <div className="couple-film-wash" aria-hidden="true" />
       <div className="couple-film-copy" ref={copyRef} inert aria-hidden="true">{children}</div>
