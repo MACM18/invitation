@@ -470,7 +470,6 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
 
         <section className="vow-interlude" aria-label={locale === "SI" ? "ඇදහිල්ලෙන් එක්ව" : "A lifetime together"}>
           <div className="vow-stage">
-            <Image className="vow-mobile-arch" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="112vw" alt="" />
             <span className="vow-mobile-halo mobile-halo-one" aria-hidden="true" />
             <span className="vow-mobile-halo mobile-halo-two" aria-hidden="true" />
             <div className="vow-light" aria-hidden="true" />

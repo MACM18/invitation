@@ -201,36 +201,33 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
           <span className="letter-envelope-pocket" />
           <span className="letter-envelope-flap" />
           <svg className="letter-envelope-trace" viewBox="0 0 470 300" preserveAspectRatio="none" aria-hidden="true">
-            <path className="letter-trace-halo" pathLength="1" d="M235 158 L7 6" />
-            <path className="letter-trace-halo" pathLength="1" d="M235 158 L463 6" />
-            <path className="letter-trace-line" pathLength="1" d="M235 158 L7 6" />
-            <path className="letter-trace-line" pathLength="1" d="M235 158 L463 6" />
+            <path className="letter-trace-halo" pathLength="1" d="M235 158 C190 128 109 64 7 6" />
+            <path className="letter-trace-halo" pathLength="1" d="M235 158 C280 128 361 64 463 6" />
+            <path className="letter-trace-line" pathLength="1" d="M235 158 C190 128 109 64 7 6" />
+            <path className="letter-trace-line" pathLength="1" d="M235 158 C280 128 361 64 463 6" />
             <g className="letter-trace-florals">
-              <g className="letter-trace-sprig letter-trace-bloom" transform="translate(172 116) rotate(-34)">
-                <path className="letter-trace-leaf" d="M1 1C-12-13-25-12-31-7C-25 3-13 8 1 1Z" /><path className="letter-trace-leaf" d="M1 1C12-14 25-13 31-8C25 3 13 8 1 1Z" />
-                <g className="letter-trace-rose"><ellipse cy="-5" rx="3.5" ry="4.8" /><ellipse cx="4.8" cy="-1.5" rx="3.5" ry="4.8" transform="rotate(72 4.8 -1.5)" /><ellipse cx="3" cy="4" rx="3.5" ry="4.8" transform="rotate(144 3 4)" /><ellipse cx="-3" cy="4" rx="3.5" ry="4.8" transform="rotate(216 -3 4)" /><ellipse cx="-4.8" cy="-1.5" rx="3.5" ry="4.8" transform="rotate(288 -4.8 -1.5)" /><circle r="2" /></g>
+              <g className="letter-trace-sprig letter-trace-bloom" transform="translate(191 128) rotate(-35)">
+                <path className="letter-trace-leaf" d="M0 0C-10-12-21-13-27-8C-21 2-10 7 0 0Z" /><path className="letter-trace-leaf" d="M0 0C10-12 21-13 27-8C21 2 10 7 0 0Z" />
               </g>
-              <g className="letter-trace-sprig letter-trace-bloom" transform="translate(106 72) rotate(-34) scale(.82)">
-                <path className="letter-trace-leaf" d="M1 1C-12-13-25-12-31-7C-25 3-13 8 1 1Z" /><path className="letter-trace-leaf" d="M1 1C12-14 25-13 31-8C25 3 13 8 1 1Z" />
-                <g className="letter-trace-rose"><ellipse cy="-5" rx="3.5" ry="4.8" /><ellipse cx="4.8" cy="-1.5" rx="3.5" ry="4.8" transform="rotate(72 4.8 -1.5)" /><ellipse cx="3" cy="4" rx="3.5" ry="4.8" transform="rotate(144 3 4)" /><ellipse cx="-3" cy="4" rx="3.5" ry="4.8" transform="rotate(216 -3 4)" /><ellipse cx="-4.8" cy="-1.5" rx="3.5" ry="4.8" transform="rotate(288 -4.8 -1.5)" /><circle r="2" /></g>
+              <g className="letter-trace-sprig letter-trace-bloom" transform="translate(137 87) rotate(-40) scale(.82)">
+                <path className="letter-trace-leaf" d="M0 0C-10-12-21-13-27-8C-21 2-10 7 0 0Z" /><path className="letter-trace-leaf" d="M0 0C10-12 21-13 27-8C21 2 10 7 0 0Z" />
               </g>
-              <g className="letter-trace-sprig letter-trace-bloom" transform="translate(44 31) rotate(-34) scale(.68)">
-                <path className="letter-trace-leaf" d="M1 1C-12-13-25-12-31-7C-25 3-13 8 1 1Z" /><path className="letter-trace-leaf" d="M1 1C12-14 25-13 31-8C25 3 13 8 1 1Z" />
-                <g className="letter-trace-rose"><ellipse cy="-5" rx="3.5" ry="4.8" /><ellipse cx="4.8" cy="-1.5" rx="3.5" ry="4.8" transform="rotate(72 4.8 -1.5)" /><ellipse cx="3" cy="4" rx="3.5" ry="4.8" transform="rotate(144 3 4)" /><ellipse cx="-3" cy="4" rx="3.5" ry="4.8" transform="rotate(216 -3 4)" /><ellipse cx="-4.8" cy="-1.5" rx="3.5" ry="4.8" transform="rotate(288 -4.8 -1.5)" /><circle r="2" /></g>
+              <g className="letter-trace-sprig letter-trace-bloom" transform="translate(78 49) rotate(-42) scale(.68)">
+                <path className="letter-trace-leaf" d="M0 0C-10-12-21-13-27-8C-21 2-10 7 0 0Z" /><path className="letter-trace-leaf" d="M0 0C10-12 21-13 27-8C21 2 10 7 0 0Z" />
               </g>
-              <g className="letter-trace-sprig letter-trace-bloom" transform="translate(298 116) rotate(34)">
-                <path className="letter-trace-leaf" d="M1 1C-12-13-25-12-31-7C-25 3-13 8 1 1Z" /><path className="letter-trace-leaf" d="M1 1C12-14 25-13 31-8C25 3 13 8 1 1Z" />
-                <g className="letter-trace-rose"><ellipse cy="-5" rx="3.5" ry="4.8" /><ellipse cx="4.8" cy="-1.5" rx="3.5" ry="4.8" transform="rotate(72 4.8 -1.5)" /><ellipse cx="3" cy="4" rx="3.5" ry="4.8" transform="rotate(144 3 4)" /><ellipse cx="-3" cy="4" rx="3.5" ry="4.8" transform="rotate(216 -3 4)" /><ellipse cx="-4.8" cy="-1.5" rx="3.5" ry="4.8" transform="rotate(288 -4.8 -1.5)" /><circle r="2" /></g>
+              <g className="letter-trace-sprig letter-trace-bloom" transform="translate(279 128) rotate(35)">
+                <path className="letter-trace-leaf" d="M0 0C-10-12-21-13-27-8C-21 2-10 7 0 0Z" /><path className="letter-trace-leaf" d="M0 0C10-12 21-13 27-8C21 2 10 7 0 0Z" />
               </g>
-              <g className="letter-trace-sprig letter-trace-bloom" transform="translate(364 72) rotate(34) scale(.82)">
-                <path className="letter-trace-leaf" d="M1 1C-12-13-25-12-31-7C-25 3-13 8 1 1Z" /><path className="letter-trace-leaf" d="M1 1C12-14 25-13 31-8C25 3 13 8 1 1Z" />
-                <g className="letter-trace-rose"><ellipse cy="-5" rx="3.5" ry="4.8" /><ellipse cx="4.8" cy="-1.5" rx="3.5" ry="4.8" transform="rotate(72 4.8 -1.5)" /><ellipse cx="3" cy="4" rx="3.5" ry="4.8" transform="rotate(144 3 4)" /><ellipse cx="-3" cy="4" rx="3.5" ry="4.8" transform="rotate(216 -3 4)" /><ellipse cx="-4.8" cy="-1.5" rx="3.5" ry="4.8" transform="rotate(288 -4.8 -1.5)" /><circle r="2" /></g>
+              <g className="letter-trace-sprig letter-trace-bloom" transform="translate(333 87) rotate(40) scale(.82)">
+                <path className="letter-trace-leaf" d="M0 0C-10-12-21-13-27-8C-21 2-10 7 0 0Z" /><path className="letter-trace-leaf" d="M0 0C10-12 21-13 27-8C21 2 10 7 0 0Z" />
               </g>
-              <g className="letter-trace-sprig letter-trace-bloom" transform="translate(426 31) rotate(34) scale(.68)">
-                <path className="letter-trace-leaf" d="M1 1C-12-13-25-12-31-7C-25 3-13 8 1 1Z" /><path className="letter-trace-leaf" d="M1 1C12-14 25-13 31-8C25 3 13 8 1 1Z" />
-                <g className="letter-trace-rose"><ellipse cy="-5" rx="3.5" ry="4.8" /><ellipse cx="4.8" cy="-1.5" rx="3.5" ry="4.8" transform="rotate(72 4.8 -1.5)" /><ellipse cx="3" cy="4" rx="3.5" ry="4.8" transform="rotate(144 3 4)" /><ellipse cx="-3" cy="4" rx="3.5" ry="4.8" transform="rotate(216 -3 4)" /><ellipse cx="-4.8" cy="-1.5" rx="3.5" ry="4.8" transform="rotate(288 -4.8 -1.5)" /><circle r="2" /></g>
+              <g className="letter-trace-sprig letter-trace-bloom" transform="translate(392 49) rotate(42) scale(.68)">
+                <path className="letter-trace-leaf" d="M0 0C-10-12-21-13-27-8C-21 2-10 7 0 0Z" /><path className="letter-trace-leaf" d="M0 0C10-12 21-13 27-8C21 2 10 7 0 0Z" />
               </g>
-              <g className="letter-trace-bud-anchor" transform="translate(235 8)"><g className="letter-trace-rose letter-trace-bud"><ellipse cy="-4" rx="3.4" ry="4.5" /><ellipse cx="4" cy="-1.3" rx="3.4" ry="4.5" transform="rotate(72 4 -1.3)" /><ellipse cx="2.5" cy="3.2" rx="3.4" ry="4.5" transform="rotate(144 2.5 3.2)" /><ellipse cx="-2.5" cy="3.2" rx="3.4" ry="4.5" transform="rotate(216 -2.5 3.2)" /><ellipse cx="-4" cy="-1.3" rx="3.4" ry="4.5" transform="rotate(288 -4 -1.3)" /><circle r="2" /></g></g>
+              <g className="letter-trace-rose letter-trace-bud" transform="translate(166 108) rotate(-22)"><path d="M0 8C-8 0-5-10 0-12C5-10 8 0 0 8Z" /><path className="letter-trace-bud-leaf" d="M-2 1C-12-5-15-1-14 3C-9 5-5 4-2 1Z" /></g>
+              <g className="letter-trace-rose letter-trace-bud" transform="translate(304 108) rotate(22)"><path d="M0 8C-8 0-5-10 0-12C5-10 8 0 0 8Z" /><path className="letter-trace-bud-leaf" d="M2 1C12-5 15-1 14 3C9 5 5 4 2 1Z" /></g>
+              <path className="letter-trace-tendril" pathLength="1" d="M157 101C145 91 143 80 151 73C158 67 166 72 162 78C159 82 154 80 155 77" />
+              <path className="letter-trace-tendril" pathLength="1" d="M313 101C325 91 327 80 319 73C312 67 304 72 308 78C311 82 316 80 315 77" />
             </g>
           </svg>
           <span className="letter-wax-seal"><FiHeart aria-hidden /></span>
