@@ -1804,3 +1804,69 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
   .admin-app .guest-photo-admin-sidebar .guest-photo-admin-summary { min-width: 0; }
   .admin-app .guest-photo-admin-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Wedding paper palette: white pages, blue daylight, and soft rose details. */
+.wedding-site { --ink: #293946; --muted: #61717c; --line: #dce8ed; background: #fff; color: var(--ink); }
+.wedding-site .invitation-content { --rose: color-mix(in srgb, var(--wedding-accent) 58%, #8b5367); background: #fff; }
+.wedding-site .site-header { border-color: #dce8ed; background: #fff; box-shadow: 0 7px 26px #577b8c0a; }
+.wedding-site .site-nav a, .wedding-site .music-toggle, .wedding-site .language-button { color: #536876; }
+.wedding-site .site-nav a:hover, .wedding-site .music-toggle:hover, .wedding-site .language-button:hover { color: var(--rose); }
+.wedding-site .hero-film { background: #557180; }
+.wedding-site .hero-film::after { background: linear-gradient(0deg, #1d3443ba, #28495d55 55%, #273d50a6), linear-gradient(110deg, #e9f5fa16, transparent 65%); }
+.wedding-site .hero-section::before { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; height: 110px; background: linear-gradient(transparent, #fff); content: ""; pointer-events: none; }
+.wedding-site .hero-copy .eyebrow, .wedding-site .personal-greeting { color: #f6e6e9; }
+.wedding-site .hero-copy .name-ampersand { color: #f4c6cf; }
+.wedding-site .story-section { border-color: #e2edf1; background: linear-gradient(145deg, #fff 12%, #f0f8fb 70%, #fff7f8); }
+.wedding-site .story-canvas { border-color: #d8e7ec; background: radial-gradient(circle at 50% 42%, #fff 0 28%, #f4f9fb 63%, #e8f3f8); }
+.wedding-site .story-body p, .wedding-site .welcome-line { color: #425767; }
+.wedding-site .vow-stage { background: radial-gradient(ellipse at 50% 42%, #fff 0 39%, #f4f9fc 72%, #e6f2f8); }
+.wedding-site .vow-stage::before { border-color: #b8cfd968; }
+.wedding-site .vow-content .eyebrow, .wedding-site .vow-date { color: #795a68; }
+.wedding-site .vow-curtain { border-color: #ba8a99; background: linear-gradient(115deg, #a36378, #c98d9e 47%, #97566e); box-shadow: inset 0 0 0 14px #ffffff1e, inset 0 0 0 16px #f0d6d9a8, inset 0 0 0 27px #a9697c77, inset 0 0 0 28px #fff1ed88, 0 24px 60px #7c536740; }
+.wedding-site .vow-curtain-right { background: linear-gradient(245deg, #a36378, #c98d9e 47%, #97566e); }
+.wedding-site .countdown-section { border-block: 1px solid #d9e8ee; background: radial-gradient(ellipse at 50% 0, #fff 0 25%, #eff8fc 80%, #e7f2f8); color: #293946; }
+.wedding-site .countdown-section .eyebrow { color: #667b87; }
+.wedding-site .countdown-section .countdown-date { color: #405665; }
+.wedding-site .countdown-section .countdown-unit { min-width: clamp(70px, 12vw, 132px); padding: 14px 10px 12px; border: 1px solid #dce9ef; background: #ffffffd9; box-shadow: 0 9px 26px #53778a0b; }
+.wedding-site .countdown-section .countdown-value { color: #95596d; }
+.wedding-site .countdown-section .countdown-label { color: #617887; }
+.wedding-site .countdown-section .text-link { color: #47677b; border-color: #a8c3d0; }
+.wedding-site .schedule-section { background: linear-gradient(180deg, #fff, #f0f8fb 50%, #fff); }
+.wedding-site .schedule-card { border-color: #d8e7ec; background: #fff; box-shadow: 0 20px 54px #547b8d12; }
+.wedding-site .schedule-card-celebration { border-color: #e8cbd2; background: linear-gradient(150deg, #fff 5%, #fceff2 100%); color: #344451; }
+.wedding-site .schedule-card-celebration :is(.schedule-index, .schedule-date, .schedule-time, .schedule-venue, .schedule-address, .schedule-description, .text-link) { color: #435360; }
+.wedding-site .schedule-card-celebration .schedule-card-top, .wedding-site .schedule-card-celebration .schedule-map { border-color: #e7cdd4; }
+.wedding-site .schedule-card-celebration .schedule-map-action { border-color: #a8bdc7; color: #435d6b; }
+.wedding-site .schedule-card-celebration .schedule-map-action-primary { border-color: #94566a; background: #94566a; color: #fff; }
+.wedding-site .schedule-card-celebration .schedule-map-action-primary:hover { background: #784458; color: #fff; }
+.wedding-site .gallery-section, .wedding-site .venue-section, .wedding-site .guest-photo-section { border-color: #dfeaf0; background: #fff; }
+.wedding-site .album-book { border-color: #d5aeb9; background: linear-gradient(135deg, #d9aebb, #f5dfe4 50%, #ba8497); box-shadow: 0 24px 56px #526d7e21, inset 0 0 0 4px #ffffff70; }
+.wedding-site .album-page, .wedding-site .album-leaf-turn { background: #fff; }
+.wedding-site .album-empty-state { border-color: #dae8ed; background: radial-gradient(ellipse at center, #fff, #f1f8fb); }
+.wedding-site .guest-photo-art { border-color: #dce8ee; background: linear-gradient(#f1f8fbd9, #fff7f8d9), url('/art/rose-story-arch.webp') center / cover; }
+.wedding-site .venue-art { border-color: #dce9ee; background: radial-gradient(circle, #fff 0 31%, #eff7fb 75%, #e4f0f6); }
+.wedding-site .venue-circle { border-color: #cbdfe7; }
+.wedding-site .venue-door { border-color: #bd91a0; background: linear-gradient(115deg, #a7687d, #c995a4 47%, #965c70); box-shadow: inset 0 0 0 11px #fff7f4, inset 0 0 0 12px #e4c2c7, inset 0 0 0 24px #a56d80, inset 0 0 0 25px #fff0ebaa, 0 12px 28px #6f485755; }
+.wedding-site .reply-section { border-color: #d7e6ec; background: radial-gradient(ellipse at 50% 0, #fff 0 24%, #eef7fb 72%, #fff5f7); }
+.wedding-site .reply-section h2 { color: #344957; }
+.wedding-site .reply-section > p:not(.eyebrow), .wedding-site .reply-private-note { color: #556b78 !important; }
+.wedding-site .reply-rsvp-panel { border-color: #dbe8ed; background: #fff; box-shadow: 0 18px 50px #567b8b14; }
+.wedding-site .reply-section .button, .wedding-site .guest-photo-button, .wedding-site .rsvp-form .button-outline { border-color: #95566b; background: #95566b; color: #fff; }
+.wedding-site .site-footer { border-color: #d6e5eb; background: linear-gradient(160deg, #fff 0%, #eff7fb 60%, #e6f2f8 100%); color: #344a59; }
+.wedding-site .site-footer::after { background: radial-gradient(ellipse at 50% 110%, #f5dbe38c, #dceaf27a 50%, transparent 75%); }
+.wedding-site .site-footer .footer-closing, .wedding-site .site-footer .eyebrow { color: #5e7480; }
+.wedding-site .site-footer .button { border: 1px solid #a97381; background: #fff; color: #85495e; }
+.wedding-site .site-footer .footer-back { border-color: #b9ced8; color: #516e7d; }
+.letter-cover { background: radial-gradient(ellipse at 50% 45%, #fff 0 30%, #f3f9fc 70%, #e8f3f8); }
+.letter-loading-screen { background: radial-gradient(ellipse at 50% 40%, #fff 0 25%, #f2f8fb 75%, #e7f1f6); }
+.guest-rsvp-page { background: radial-gradient(ellipse at 50% 0, #f0f8fb 0%, #fff 43%, #edf6fa 100%); color: #293946; }
+.guest-rsvp-page::before, .guest-rsvp-page::after { border-color: #8eafbd; }
+.guest-rsvp-card { border-color: #cbdfe7; background: linear-gradient(145deg, #fff, #fff 57%, #f3f9fc); box-shadow: 0 26px 80px #5678891a, inset 0 0 0 8px #fff, inset 0 0 0 9px #dfeaf0; }
+.guest-rsvp-card::before { border-color: #e4edf1; }
+.guest-rsvp-card .eyebrow, .guest-rsvp-card h1 span { color: #96566a; }
+.guest-rsvp-form-panel, .guest-rsvp-closed { border-color: #dbe8ed; background: #fff; box-shadow: 0 14px 42px #56788912; }
+
+@media (max-width: 700px) {
+  .wedding-site .countdown-section .countdown-unit { min-width: 0; flex: 1; padding: 11px 4px; }
+  .wedding-site .countdown { max-width: 480px; gap: 7px; }
+}
