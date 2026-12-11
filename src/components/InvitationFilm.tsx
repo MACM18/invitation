@@ -160,12 +160,32 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
       />}
       {(!entranceMediaReady || !loadingScreenDismissed) && <div className={`letter-loading-screen${entranceMediaReady ? " is-complete" : ""}`} role="status" aria-live="polite" aria-label={locale === "SI" ? "ආරාධනය සූදානම් කරමින්" : "Preparing your invitation"}>
         <div className="letter-loading-wash" aria-hidden="true" />
-        <svg className="letter-loading-ornament" viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="48" /><circle cx="60" cy="60" r="39" />
-          <path d="M60 97C42 83 32 68 39 52c4-9 15-10 21-2 7-11 20-7 22 3 4 17-10 32-22 44Z" />
-          <path d="M60 94V46m0 23c-10-12-18-15-25-15m25 6c9-12 17-15 25-15" />
-          <path d="M60 14v8m-4-4h8M17 60h8m70 0h8" />
-        </svg>
+        <div className="letter-loading-bloom" aria-hidden="true">
+          <svg className="letter-loading-vine" viewBox="0 0 360 300">
+            <g className="letter-loading-vine-side">
+              <path className="letter-loading-stem" pathLength="1" d="M170 270C140 245 108 232 92 204C71 168 82 130 103 99C120 75 143 60 163 53" />
+              <path className="letter-loading-leaf leaf-one" d="M107 216C84 219 69 207 68 188C87 187 102 196 107 216Z" />
+              <path className="letter-loading-leaf leaf-two" d="M87 172C64 166 55 150 62 132C81 138 91 152 87 172Z" />
+              <path className="letter-loading-leaf leaf-three" d="M95 119C78 104 78 86 91 73C106 88 108 105 95 119Z" />
+              <path className="letter-loading-leaf leaf-four" d="M128 78C119 58 127 43 145 37C152 57 146 72 128 78Z" />
+              <path className="letter-loading-vein" d="M104 213L75 193M85 167L65 139M94 114L88 82M130 74L141 45" />
+            </g>
+            <g className="letter-loading-vine-side" transform="translate(360 0) scale(-1 1)">
+              <path className="letter-loading-stem" pathLength="1" d="M170 270C140 245 108 232 92 204C71 168 82 130 103 99C120 75 143 60 163 53" />
+              <path className="letter-loading-leaf leaf-one" d="M107 216C84 219 69 207 68 188C87 187 102 196 107 216Z" />
+              <path className="letter-loading-leaf leaf-two" d="M87 172C64 166 55 150 62 132C81 138 91 152 87 172Z" />
+              <path className="letter-loading-leaf leaf-three" d="M95 119C78 104 78 86 91 73C106 88 108 105 95 119Z" />
+              <path className="letter-loading-leaf leaf-four" d="M128 78C119 58 127 43 145 37C152 57 146 72 128 78Z" />
+              <path className="letter-loading-vein" d="M104 213L75 193M85 167L65 139M94 114L88 82M130 74L141 45" />
+            </g>
+          </svg>
+          <span className="letter-loading-halo letter-loading-halo-one" />
+          <span className="letter-loading-halo letter-loading-halo-two" />
+          <Image className="letter-loading-heart" src="/art/rose-heart.webp" width={1312} height={1199} sizes="(max-width: 500px) 118px, 150px" preload alt="" />
+          <i className="letter-loading-petal petal-one" />
+          <i className="letter-loading-petal petal-two" />
+          <i className="letter-loading-petal petal-three" />
+        </div>
         <p className="letter-loading-kicker">{locale === "SI" ? "විශේෂ දිනයක් සූදානම් වෙමින්" : "A little moment is being prepared"}</p>
         <p className="letter-loading-title">{locale === "SI" ? "ආරාධනා පත්‍රය සූදානම් කරමින්" : "Preparing your invitation"}</p>
         <div className="letter-loading-track" aria-hidden="true"><span style={{ width: `${loadingProgress}%` }} /></div>

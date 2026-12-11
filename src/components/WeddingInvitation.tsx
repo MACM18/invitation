@@ -5,7 +5,7 @@ import Image from "next/image";
 import type { GuestView, LocaleKey, WeddingPageData } from "@/lib/types";
 import { formatDate, formatTime } from "@/lib/time";
 import { mediaPath } from "@/lib/media";
-import { FiHeart, FiArrowUp, FiMinus, FiPlus, FiMusic, FiPause, FiMapPin, FiCheckCircle } from "react-icons/fi";
+import { FiArrowUp, FiMinus, FiPlus, FiMusic, FiPause, FiMapPin, FiCheckCircle } from "react-icons/fi";
 import { InvitationFilm } from "./InvitationFilm";
 import { GuestPhotoShare } from "./GuestPhotoShare";
 import { PetalWeather } from "./PetalWeather";
@@ -15,6 +15,10 @@ type Props = {
   guest?: GuestView;
   inviteToken?: string;
 };
+
+function WeddingHeart({ className, sizes }: { className: string; sizes: string }) {
+  return <Image src="/art/rose-heart.webp" className={className} width={1312} height={1199} sizes={sizes} alt="" aria-hidden="true" />;
+}
 
 const ui = {
   EN: {
@@ -374,7 +378,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
       {(prepared || opened || revealing) && <div className={opened || revealing ? "invitation-content invitation-content-open" : "invitation-content"} aria-hidden={!opened} inert={!opened}>
         <header className="site-header">
           <a href="#home" className="brand-lockup" aria-label="Back to the invitation cover">
-            <FiHeart className="brand-mark" aria-hidden />
+            <WeddingHeart className="brand-mark" sizes="(max-width: 700px) 22px, 32px" />
             <span>{copy.groomName} <i>&</i> {copy.brideName}</span>
           </a>
           <nav className="site-nav" aria-label="Invitation sections">
@@ -446,7 +450,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
               <div className="story-body">
                 <span className="story-number">01</span>
                 <p>{copy.storyBody}</p>
-                <FiHeart className="story-flower" aria-hidden />
+                <WeddingHeart className="story-flower" sizes="(max-width: 700px) 30px, 38px" />
               </div>
             </div>
           </section>
@@ -458,7 +462,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <span className="vow-mobile-halo mobile-halo-two" aria-hidden="true" />
             <div className="vow-light" aria-hidden="true" />
             <div className="vow-content">
-              <FiHeart className="vow-emblem" aria-hidden />
+              <WeddingHeart className="vow-emblem" sizes="(max-width: 700px) 92px, 118px" />
               <p className="eyebrow">{locale === "SI" ? "අප ආදරය කරන අය සමඟ" : "Together, with everyone we love"}</p>
               <h2>{copy.groomName} <span>&</span> {copy.brideName}</h2>
               <p className="vow-date">{dateLabel}</p>
@@ -476,7 +480,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           <Image className="journey-rose-garland" src="/art/rose-garland.webp" width={2172} height={724} sizes="(max-width: 650px) 90vw, 760px" alt="" />
           <div className="schedule-thread" aria-hidden="true"><span /></div>
           <div className="schedule-list">
-            <div className="schedule-path" aria-hidden="true"><span className="schedule-path-ink" /><FiHeart className="schedule-path-emblem" /></div>
+            <div className="schedule-path" aria-hidden="true"><span className="schedule-path-ink" /><span className="schedule-path-emblem"><WeddingHeart className="schedule-path-heart" sizes="21px" /></span></div>
             {wedding.schedule.map((item, index) => {
               const itemCopy = item.translations[locale];
               return (
@@ -496,7 +500,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
               );
             })}
           </div>
-          {copy.dressCode && <p className="dress-code"><FiHeart className="tiny-heart" aria-hidden />{labels.dress}: {copy.dressCode}</p>}
+          {copy.dressCode && <p className="dress-code"><WeddingHeart className="tiny-heart" sizes="19px" />{labels.dress}: {copy.dressCode}</p>}
         </section>
 
         {galleryImages.length > 0 && (
@@ -536,12 +540,12 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <div className="venue-circle venue-circle-one" />
             <div className="venue-circle venue-circle-two" />
             <Image className="venue-rose-arch" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 650px) 85vw, 420px" alt="" />
-            <FiHeart className="venue-cross" />
+            <WeddingHeart className="venue-cross" sizes="(max-width: 700px) 36px, 48px" />
             {firstEvent && <span className="venue-reveal-name">{firstEvent.venueName}</span>}
             <span className="venue-curtain venue-curtain-left" />
             <span className="venue-curtain venue-curtain-right" />
-            <span className="venue-door venue-door-left"><span className="venue-door-handle"><FiHeart /></span></span>
-            <span className="venue-door venue-door-right"><span className="venue-door-handle"><FiHeart /></span></span>
+            <span className="venue-door venue-door-left"><span className="venue-door-handle"><WeddingHeart className="venue-door-heart" sizes="15px" /></span></span>
+            <span className="venue-door venue-door-right"><span className="venue-door-handle"><WeddingHeart className="venue-door-heart" sizes="15px" /></span></span>
           </div>
         </section>
 
