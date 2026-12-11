@@ -1596,6 +1596,59 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
   .admin-app .guest-photo-admin-details { padding: 8px; }
 }
 
+/* RSVP form: stronger hierarchy, generous controls, and a clearer reply action. */
+.rsvp-form { gap: 20px; color: #3e3032; }
+.rsvp-form .guest-name { margin-bottom: 2px; color: #70253b; font-size: 27px; }
+.rsvp-fields { display: flex; flex-direction: column; gap: 18px; }
+.attendance-choice { gap: 9px; }
+.attendance-choice legend { margin-bottom: 3px; color: #49383b; font-size: 16px; font-weight: 600; line-height: 1.45; }
+.choice { position: relative; min-height: 52px; gap: 12px; padding: 10px 14px; border: 1px solid #eadfdd; border-radius: 4px; background: #fff; color: #55484a; font-size: 16px; line-height: 1.4; transition: border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+.choice:hover { border-color: #d7a8aa; background: #fffafa; }
+.choice.selected { border-color: #ba626d; background: #fcf2f1; box-shadow: inset 3px 0 #a83e50; color: #572b35; }
+.choice-check { flex: 0 0 21px; width: 21px; height: 21px; border-color: #cbbab8; background: #fff; }
+.choice.selected .choice-check { border-width: 2px; }
+.choice.selected .choice-check::after { width: 9px; height: 9px; }
+.choice:focus-within { outline: 3px solid #d7a8aa; outline-offset: 2px; }
+.choice input { width: 1px; height: 1px; }
+.field-label { gap: 8px; color: #49383b; font-size: 15px; font-weight: 600; line-height: 1.45; }
+.field-label textarea,
+.field-label input[type="number"] { border-color: #e3d8d5; border-radius: 3px; font-size: 15px; }
+.field-label textarea { min-height: 108px; padding: 13px 14px; line-height: 1.5; }
+.field-label textarea:focus,
+.field-label input:focus { border-color: #a83e50; box-shadow: 0 0 0 3px #a83e501c; }
+.field-label textarea::placeholder { color: #95898a; }
+.stepper { width: 174px; min-height: 48px; border-color: #e3d8d5; border-radius: 3px; }
+.stepper button { width: 48px; height: 46px; }
+.stepper button svg { width: 17px; height: 17px; }
+.stepper input { min-height: 44px; font-size: 17px !important; font-weight: 600; }
+.field-help { color: #74686a; font-size: 12px; font-weight: 400; }
+.rsvp-form .button-outline { width: 100%; min-height: 54px; border: 0; border-radius: 3px; background: #70253b; color: #fffaf6; font-size: 17px; font-weight: 600; letter-spacing: .01em; }
+.rsvp-form .button-outline:hover { border: 0; background: #5f1e32; color: #fff; transform: translateY(-1px); }
+.rsvp-form .button-outline:focus-visible { outline: 3px solid #c9878e; outline-offset: 3px; }
+.rsvp-form .button-outline:disabled { background: #9b6d77; color: #fff; }
+.rsvp-confirmation { gap: 14px; padding: 16px; border-radius: 4px; font-size: 15px; line-height: 1.5; }
+.rsvp-confirmation > svg { flex-basis: 25px; width: 25px; height: 25px; }
+.rsvp-confirmation p { margin: 5px 0; font-size: 15px; }
+.rsvp-confirmation small { font-size: 13px; }
+.form-feedback { min-height: 20px; margin: -8px 0 0; font-size: 13px; line-height: 1.5; }
+.reply-closed { font-size: 15px; line-height: 1.6; }
+
+@media (max-width: 700px) {
+  .rsvp-form { gap: 16px; }
+  .rsvp-form .guest-name { font-size: 24px; }
+  .rsvp-fields { gap: 15px; }
+  .attendance-choice legend { font-size: 15px; }
+  .choice { min-height: 50px; padding: 9px 11px; font-size: 15px; }
+  .field-label { font-size: 14px; }
+  .field-label textarea { min-height: 96px; font-size: 15px; }
+  .stepper { width: 160px; min-height: 46px; }
+  .stepper button { height: 44px; }
+  .stepper input { min-height: 42px; }
+  .rsvp-form .button-outline { min-height: 50px; font-size: 16px; }
+  .rsvp-confirmation { padding: 13px; font-size: 14px; }
+  .rsvp-confirmation p { font-size: 14px; }
+}
+
 /* Give RSVP management and guest photo uploads dedicated two-column workspaces. */
 .admin-app .rsvp-dashboard-layout,
 .admin-app .guest-photo-admin-layout { display: grid; grid-template-columns: minmax(300px, 0.78fr) minmax(0, 1.7fr); align-items: start; gap: 18px; }
