@@ -1,0 +1,1 @@
+ALTER TYPE "RsvpStatus" ADD VALUE 'MAYBE';

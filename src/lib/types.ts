@@ -75,7 +75,7 @@ export type GuestView = {
   guestName: string;
   maxGuests: number;
   rsvpEnabled: boolean;
-  status: "PENDING" | "ACCEPTED" | "DECLINED";
+  status: "PENDING" | "ACCEPTED" | "MAYBE" | "DECLINED";
   attendingCount: number | null;
   message: string;
 };

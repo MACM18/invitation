@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { WeddingInvitation } from "@/components/WeddingInvitation";
+import { GuestInvitationExperience } from "@/components/GuestInvitationExperience";
 import { getGuestByToken, getWeddingData } from "@/lib/data";
+import { getEffectiveRsvpDeadline, isRsvpClosed } from "@/lib/rsvp";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -23,5 +24,15 @@ export default async function GuestInvitationPage({ params }: { params: Promise<
       </main>
     );
   }
-  return <WeddingInvitation wedding={wedding} guest={guest} inviteToken={token} />;
+  const effectiveDeadline = getEffectiveRsvpDeadline(wedding.rsvpDeadline, wedding.schedule[0]?.startsAt);
+  const effectiveDeadlineIso = effectiveDeadline?.toISOString() ?? "";
+  return (
+    <GuestInvitationExperience
+      wedding={wedding}
+      guest={guest}
+      inviteToken={token}
+      effectiveRsvpDeadline={effectiveDeadlineIso}
+      rsvpOpen={guest.rsvpEnabled && !isRsvpClosed(effectiveDeadline)}
+    />
+  );
 }

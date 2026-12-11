@@ -17,7 +17,7 @@ type AdminGuest = GuestView & {
   rsvpUpdatedAt: string | null;
 };
 
-type GuestFilter = "all" | "pending" | "accepted" | "declined" | "disabled" | "rsvp-disabled";
+type GuestFilter = "all" | "pending" | "accepted" | "maybe" | "declined" | "disabled" | "rsvp-disabled";
 
 type Props = {
   wedding: WeddingPageData;
@@ -227,11 +227,11 @@ function GuestRow({ guest, onChanged }: { guest: AdminGuest; onChanged: () => vo
       <div className="guest-admin-top">
         <div>
           <h3>{guest.guestName}</h3>
-          <span className={"rsvp-status status-" + guest.status.toLowerCase()}>{guest.status === "PENDING" ? "Awaiting reply" : guest.status === "ACCEPTED" ? "Accepted" : "Declined"}</span>
+          <span className={"rsvp-status status-" + guest.status.toLowerCase()}>{guest.status === "PENDING" ? "Awaiting reply" : guest.status === "ACCEPTED" ? "Accepted" : guest.status === "MAYBE" ? "Maybe" : "Declined"}</span>
           {!guest.active && <span className="disabled-label">Link disabled</span>}
           {guest.active && !guest.rsvpEnabled && <span className="disabled-label">RSVP off</span>}
         </div>
-        <span className="guest-heads">{guest.status === "ACCEPTED" ? (guest.attendingCount === null ? "RSVP received" : `${guest.attendingCount} attending`) : `Up to ${guest.maxGuests} guests`}</span>
+        <span className="guest-heads">{guest.status === "ACCEPTED" ? (guest.attendingCount === null ? "RSVP received" : `${guest.attendingCount} attending`) : guest.status === "MAYBE" ? "Still deciding" : `Up to ${guest.maxGuests} guests`}</span>
       </div>
       <div className="guest-edit-grid">
         <label className="admin-field">
@@ -293,6 +293,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
   }));
 
   const accepted = guests.filter((guest) => guest.status === "ACCEPTED").length;
+  const maybe = guests.filter((guest) => guest.status === "MAYBE").length;
   const declined = guests.filter((guest) => guest.status === "DECLINED").length;
   const activeInvitations = guests.filter((guest) => guest.active).length;
   const rsvpEnabledInvitations = guests.filter((guest) => guest.active && guest.rsvpEnabled).length;
@@ -305,6 +306,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
     { key: "all", label: "All invitations", count: guests.length },
     { key: "pending", label: "Awaiting reply", count: pending },
     { key: "accepted", label: "Attending", count: accepted },
+    { key: "maybe", label: "Maybe", count: maybe },
     { key: "declined", label: "Declined", count: declined },
     { key: "disabled", label: "Paused", count: guests.length - activeInvitations },
     { key: "rsvp-disabled", label: "RSVP off", count: rsvpDisabled },
@@ -314,6 +316,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
     const matchesFilter = guestFilter === "all"
       || (guestFilter === "pending" && guest.active && guest.rsvpEnabled && guest.status === "PENDING")
       || (guestFilter === "accepted" && guest.status === "ACCEPTED")
+      || (guestFilter === "maybe" && guest.status === "MAYBE")
       || (guestFilter === "declined" && guest.status === "DECLINED")
       || (guestFilter === "disabled" && !guest.active)
       || (guestFilter === "rsvp-disabled" && guest.active && !guest.rsvpEnabled);
@@ -627,6 +630,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
               <article className="metric-invitations"><span>Invitations sent</span><strong>{activeInvitations}</strong><small>{guests.length - activeInvitations} paused · {guests.length} total</small></article>
               <article className="metric-attending"><span>Guests attending</span><strong>{attending}</strong><small>{accepted} {accepted === 1 ? "invitation accepted" : "invitations accepted"}</small></article>
               <article className="metric-pending"><span>Awaiting reply</span><strong>{pending}</strong><small>active invitations still open</small></article>
+              <article className="metric-maybe"><span>Still deciding</span><strong>{maybe}</strong><small>{maybe === 1 ? "maybe response" : "maybe responses"}</small></article>
               <article className="metric-declined"><span>Unable to attend</span><strong>{declined}</strong><small>{declined === 1 ? "invitation declined" : "invitations declined"}</small></article>
               <a className="guest-export" href="/api/admin/export"><FiDownload aria-hidden /><strong>Download RSVPs</strong><small>Full guest response list</small></a>
             </div>

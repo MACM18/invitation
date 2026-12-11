@@ -5,15 +5,20 @@ import Image from "next/image";
 import type { GuestView, LocaleKey, WeddingPageData } from "@/lib/types";
 import { formatDate, formatTime } from "@/lib/time";
 import { mediaPath } from "@/lib/media";
-import { FiArrowUp, FiMinus, FiPlus, FiMusic, FiPause, FiMapPin, FiCheckCircle } from "react-icons/fi";
+import { FiArrowUp, FiMusic, FiPause, FiMapPin } from "react-icons/fi";
 import { InvitationFilm } from "./InvitationFilm";
 import { GuestPhotoShare } from "./GuestPhotoShare";
 import { PetalWeather } from "./PetalWeather";
+import { RSVPForm } from "./GuestRSVP";
+import { formatDate as formatRsvpDate, formatTime as formatRsvpTime } from "@/lib/time";
+import { getEffectiveRsvpDeadline } from "@/lib/rsvp";
 
 type Props = {
   wedding: WeddingPageData;
   guest?: GuestView;
   inviteToken?: string;
+  effectiveRsvpDeadline?: string;
+  initialLocale?: LocaleKey;
 };
 
 function WeddingHeart({ className, sizes }: { className: string; sizes: string }) {
@@ -36,27 +41,14 @@ const ui = {
     saveDate: "Save the date",
     dress: "Dress with us in mind",
     kindly: "Kindly reply",
-    attendance: "Will you be joining us?",
-    accept: "Joyfully accept",
-    decline: "Regretfully decline",
-    guests: "Guests attending",
-    note: "A note for the couple (optional)",
-    notePlaceholder: "A message, dietary needs, or anything we should know…",
-    send: "Send my reply",
-    saving: "Sending...",
-    success: "Your reply has been received. Thank you.",
     privateLink: "Your personal invitation link contains your RSVP. Please open the link sent to you to reply.",
-    rsvpClosed: "RSVPs are currently closed. Please contact the couple if your plans have changed.",
-    notResponded: "Your reply has not been recorded yet.",
-    accepted: "You have joyfully accepted.",
-    declined: "You have let us know you cannot attend.",
     music: "Play our song",
     pause: "Pause our song",
     home: "Home",
     moments: "Moments",
     details: "Details",
     reply: "RSVP",
-    deadline: "Kindly reply by",
+    deadline: "Replies and changes close",
     day: "A day to remember",
   },
   SI: {
@@ -74,27 +66,14 @@ const ui = {
     saveDate: "දිනය සුරකින්න",
     dress: "ඇඳුම් පිළිවෙත",
     kindly: "කරුණාකර පිළිතුරු දෙන්න",
-    attendance: "ඔබ පැමිණෙනවාද?",
-    accept: "සතුටින් පිළිගනිමි",
-    decline: "පැමිණිය නොහැක",
-    guests: "පැමිණෙන අමුත්තන්",
-    note: "යුවළට පණිවිඩයක් (අත්‍යවශ්‍ය නැත)",
-    notePlaceholder: "පණිවිඩයක් ලියන්න...",
-    send: "මගේ පිළිතුර යවන්න",
-    saving: "යවමින්...",
-    success: "ඔබගේ පිළිතුර ලැබුණි. ස්තුතියි.",
     privateLink: "ඔබගේ පුද්ගලික ආරාධනා සබැඳියෙන් පිළිතුරු දෙන්න.",
-    rsvpClosed: "පිළිතුරු භාරගැනීම දැනට අවසන්. ඔබගේ සැලසුම් වෙනස් වී ඇත්නම් යුවළ අමතන්න.",
-    notResponded: "ඔබගේ පිළිතුර තවම සටහන් කර නැත.",
-    accepted: "ඔබ සතුටින් පැමිණෙන බව පිළිගෙන ඇත.",
-    declined: "ඔබට පැමිණිය නොහැකි බව අපට දන්වා ඇත.",
     music: "අපගේ ගීතය අසන්න",
     pause: "ගීතය නවත්වන්න",
     home: "මුල් පිටුව",
     moments: "මතකයන්",
     details: "විස්තර",
     reply: "පිළිතුර",
-    deadline: "පිළිතුරු දිනය",
+    deadline: "පිළිතුරු සහ වෙනස්කම් අවසන් වන්නේ",
     day: "මතකයේ රැඳෙන දිනයක්",
   },
 } as const;
@@ -135,101 +114,8 @@ function Countdown({ target, locale }: { target: string; locale: LocaleKey }) {
   );
 }
 
-function RSVPForm({
-  locale,
-  token,
-  guest,
-}: {
-  locale: LocaleKey;
-  token: string;
-  guest: GuestView;
-}) {
-  const labels = ui[locale];
-  const [status, setStatus] = useState<"ACCEPTED" | "DECLINED">(guest.status === "DECLINED" ? "DECLINED" : "ACCEPTED");
-  const [count, setCount] = useState(Math.max(1, Math.min(guest.maxGuests, guest.attendingCount || 1)));
-  const [message, setMessage] = useState(guest.message);
-  const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useState("");
-  const [saved, setSaved] = useState<{ status: "ACCEPTED" | "DECLINED"; count: number } | null>(guest.status === "PENDING" ? null : { status: guest.status, count: guest.attendingCount ?? 0 });
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setFeedback("");
-    try {
-      const response = await fetch("/api/rsvp", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          token,
-          status,
-          attendingCount: status === "DECLINED" ? 0 : count,
-          message,
-        }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Your reply could not be saved.");
-      setSaved({ status, count: status === "DECLINED" ? 0 : count });
-      setFeedback(labels.success);
-    } catch (error) {
-      setFeedback(error instanceof Error ? error.message : "Your reply could not be saved.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form className="rsvp-form" onSubmit={submit}>
-      <p className="guest-name">{guest.guestName}</p>
-      {saved && <div className="rsvp-confirmation" role="status">
-        <FiCheckCircle aria-hidden />
-        <div><strong>{locale === "SI" ? "ඔබගේ පිළිතුර සටහන් කර ඇත" : "Your reply is saved"}</strong>
-          <p>{saved.status === "ACCEPTED" ? `${labels.accepted} ${saved.count} ${locale === "SI" ? "දෙනෙක් පැමිණේ." : saved.count === 1 ? "guest attending." : "guests attending."}` : labels.declined}</p>
-          <small>{locale === "SI" ? "පහතින් පිළිතුර වෙනස් කළ හැක." : "You can update your reply below."}</small>
-        </div>
-      </div>}
-      <fieldset className="rsvp-fields" disabled={busy}>
-      <fieldset className="attendance-choice">
-        <legend>{labels.attendance}</legend>
-        <label className={status === "ACCEPTED" ? "choice selected" : "choice"}>
-          <input type="radio" name="attendance" checked={status === "ACCEPTED"} onChange={() => setStatus("ACCEPTED")} />
-          <span className="choice-check" aria-hidden="true" />
-          {labels.accept}
-        </label>
-        <label className={status === "DECLINED" ? "choice selected" : "choice"}>
-          <input type="radio" name="attendance" checked={status === "DECLINED"} onChange={() => setStatus("DECLINED")} />
-          <span className="choice-check" aria-hidden="true" />
-          {labels.decline}
-        </label>
-      </fieldset>
-      {status === "ACCEPTED" && (
-        <label className="field-label">
-          {labels.guests}
-          <span className="stepper">
-            <button type="button" aria-label="Remove one guest" disabled={count <= 1} onClick={() => setCount((value) => Math.max(1, value - 1))}><FiMinus /></button>
-            <input aria-label={labels.guests} type="number" min={1} max={guest.maxGuests} value={Math.min(count, guest.maxGuests)} onChange={(event) => setCount(Math.max(1, Math.min(guest.maxGuests, Number(event.target.value) || 1)))} />
-            <button type="button" aria-label="Add one guest" disabled={count >= guest.maxGuests} onClick={() => setCount((value) => Math.min(guest.maxGuests, value + 1))}><FiPlus /></button>
-          </span>
-          <span className="field-help">{guest.maxGuests} {locale === "SI" ? "දක්වා" : "invited"}</span>
-        </label>
-      )}
-      <label className="field-label">
-        {labels.note}
-        <textarea maxLength={500} rows={3} value={message} placeholder={labels.notePlaceholder} onChange={(event) => setMessage(event.target.value)} />
-      </label>
-      <button className="button button-outline" type="submit" disabled={busy}>
-        {busy ? labels.saving : labels.send}
-      </button>
-      </fieldset>
-      <p className={feedback ? "form-feedback" : "form-feedback empty"} role="status">
-        {feedback || (saved ? "" : labels.notResponded)}
-      </p>
-    </form>
-  );
-}
-
-export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
-  const [locale, setLocale] = useState<LocaleKey>("EN");
+export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDeadline, initialLocale = "EN" }: Props) {
+  const [locale, setLocale] = useState<LocaleKey>(initialLocale);
   const [opened, setOpened] = useState(false);
   const [revealing, setRevealing] = useState(false);
   const [prepared, setPrepared] = useState(false);
@@ -243,6 +129,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
   const galleryImages = wedding.gallery.filter((image) => Boolean(mediaPath(image.objectKey)));
   const firstEvent = wedding.schedule[0];
   const weddingDate = firstEvent?.startsAt ?? "2027-12-12T04:30:00.000Z";
+  const rsvpDeadline = effectiveRsvpDeadline || getEffectiveRsvpDeadline(wedding.rsvpDeadline, firstEvent?.startsAt)?.toISOString() || "";
   const dateLabel = useMemo(() => formatDate(weddingDate, wedding.timezone, locale === "SI" ? "si" : "en"), [weddingDate, wedding.timezone, locale]);
 
   useEffect(() => {
@@ -553,11 +440,9 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           <p className="eyebrow">{labels.kindly}</p>
           <h2 id="reply-title">{copy.rsvpTitle}</h2>
           <p>{copy.rsvpIntro}</p>
-          {wedding.rsvpDeadline && <p className="reply-deadline">{labels.deadline} {formatDate(wedding.rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")}</p>}
+          {rsvpDeadline && <p className="reply-deadline">{labels.deadline} {formatRsvpDate(rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")} · {formatRsvpTime(rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")}</p>}
           {guest && inviteToken
-            ? guest.rsvpEnabled
-              ? <div className="reply-rsvp-panel"><RSVPForm locale={locale} token={inviteToken} guest={guest} /></div>
-              : <p className="reply-closed">{labels.rsvpClosed}</p>
+            ? <div className="reply-rsvp-panel"><RSVPForm locale={locale} token={inviteToken} guest={guest} deadline={rsvpDeadline} rsvpEnabled={guest.rsvpEnabled} /></div>
             : <p className="reply-private-note">{labels.privateLink}</p>}
         </section>
 
