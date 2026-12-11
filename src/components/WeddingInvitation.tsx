@@ -229,6 +229,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
   const [locale, setLocale] = useState<LocaleKey>("EN");
   const [opened, setOpened] = useState(false);
   const [revealing, setRevealing] = useState(false);
+  const [prepared, setPrepared] = useState(false);
   const [rsvpOpen, setRsvpOpen] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const musicRef = useRef<HTMLAudioElement | null>(null);
@@ -334,8 +335,9 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
   }, [opened, rsvpOpen]);
 
   useEffect(() => {
-    if (!musicPath) return;
+    if (!musicPath || !opened) return;
     const audio = new Audio(musicPath);
+    audio.preload = "none";
     audio.loop = true;
     audio.volume = 0.45;
     musicRef.current = audio;
@@ -343,8 +345,9 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
       audio.pause();
       musicRef.current = null;
     };
-  }, [musicPath]);
+  }, [musicPath, opened]);
 
+  const prepareInvitation = useCallback(() => setPrepared(true), []);
   const revealInvitation = useCallback(() => setRevealing(true), []);
 
   const openInvitation = useCallback(() => {
@@ -377,14 +380,14 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
 
   return (
     <main className="wedding-site" style={{ "--rose": wedding.accentColor, "--wedding-accent": wedding.accentColor } as React.CSSProperties}>
-      {!opened && <InvitationFilm locale={locale} wedding={wedding} opening onReveal={revealInvitation} onComplete={openInvitation} label={labels.open} />}
+      {!opened && <InvitationFilm locale={locale} wedding={wedding} opening onPrepare={prepareInvitation} onReveal={revealInvitation} onComplete={openInvitation} label={labels.open} />}
       <InvitationDialog locale={locale} open={rsvpOpen} onClose={() => setRsvpOpen(false)} title={copy.rsvpTitle}>
         <p>{dateLabel}{firstEvent ? " · " + firstEvent.venueName : ""}</p>
         <p>{copy.rsvpIntro}</p>
         {wedding.rsvpDeadline && <p className="rsvp-deadline">{labels.deadline} {formatDate(wedding.rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")}</p>}
         {guest && inviteToken ? guest.rsvpEnabled ? <RSVPForm locale={locale} token={inviteToken} guest={guest} /> : <p className="reply-closed">{labels.rsvpClosed}</p> : <p>{labels.privateLink}</p>}
       </InvitationDialog>
-      <div className={opened || revealing ? "invitation-content invitation-content-open" : "invitation-content"} aria-hidden={!opened} inert={!opened}>
+      {(prepared || opened || revealing) && <div className={opened || revealing ? "invitation-content invitation-content-open" : "invitation-content"} aria-hidden={!opened} inert={!opened}>
         <header className="site-header">
           <a href="#home" className="brand-lockup" aria-label="Back to the invitation cover">
             <FiHeart className="brand-mark" aria-hidden />
@@ -571,7 +574,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           {guest?.rsvpEnabled !== false && <button className="button" onClick={() => setRsvpOpen(true)}>{guest?.status !== "PENDING" && guest ? (locale === "SI" ? "පිළිතුර බලන්න / වෙනස් කරන්න" : "View / update RSVP") : labels.reply}</button>}
           <a className="footer-back" href="#home" aria-label="Back to top"><FiArrowUp /></a>
         </footer>
-      </div>
+      </div>}
       {opened && <PetalWeather />}
       {opened && guest?.rsvpEnabled !== false && <button className="floating-rsvp" onClick={() => setRsvpOpen(true)}><FiHeart aria-hidden />{labels.reply}</button>}
     </main>

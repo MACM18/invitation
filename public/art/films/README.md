@@ -35,8 +35,28 @@ Generate the mobile derivative with:
 ffmpeg -i public/art/films/hero-portrait.mp4 -vf scale=540:960 -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -movflags +faststart -an public/art/films/hero-portrait-mobile.mp4
 ```
 
-The envelope downloads no video until clicked. Hero video mounts during the
-opening crossfade and plays only while visible. Save-data, reported slow
-connections (3G or below), and reduced-motion use the matching still image.
-An opening playback error falls back to the poster; a 14-second deadline and
-the always-visible skip control prevent a stalled film blocking the invitation.
+## Opening sequence
+
+The opening roses use a responsive transparent WebP with preload. The blurred
+placeholder is intentionally disabled so it cannot paint an opaque box behind
+the transparent floral cutout. A short illustrated loading screen appears until
+the rose art, opening poster and opening film, plus the hero poster, are ready.
+The app explicitly downloads the short opening film while the loading screen is
+visible, then assigns it to the video element after the bytes are cached. This
+avoids browsers that defer background video preloads. The next hero poster is
+also warmed; the longer hero loop loads when the invitation is revealed.
+The click primes playback and draws two separate rose-gold strokes outward from
+the wax seal toward the envelope's upper corners. There is no center stroke.
+Small roses and sage leaves bloom along both paths as they draw. When the strokes
+reach the corners, the flap opens and the entrance film begins.
+The letter-to-film sequence completes within ten seconds. No second envelope or
+door overlay is added. The invitation begins loading after the opening media is
+ready, then fades in during the film transition. An 18-second asset timeout uses
+the still poster so the loading screen cannot remain blocked.
+
+Reduced-motion skips the entrance; save-data uses a brief poster transition.
+Reported slow connections suppress only the looping hero, not the clicked entrance.
+Uploaded opening-video failures retry the bundled film. Blocked playback offers
+a play button; eight seconds without progress triggers a poster fallback. Hero
+video plays only while visible.
+Background music is prepared only after the invitation opens.
