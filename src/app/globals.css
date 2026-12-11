@@ -666,6 +666,77 @@ button { color: inherit; }
 .film-skip { border: 0; border-bottom: 1px solid currentColor; color: inherit; background: #321823b8; padding: 8px 16px; cursor: pointer; font-size: 15px; }
 .film-control { position: absolute; right: 24px; bottom: 24px; z-index: 4; border: 1px solid #fff8; border-radius: 50%; background: #30131b99; color: white; width: 48px; height: 48px; cursor: pointer; display: grid; place-items: center; }
 .hero-film .film-control { pointer-events: auto; }
+
+/* Guest-shared photos are presented as a keepsake album with a tactile page turn. */
+.hero-gallery-link { display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0 14px; padding: 9px 15px; border: 1px solid rgba(255,248,237,.62); border-radius: 999px; color: #fff8ed; font-size: 13px; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.hero-gallery-link:hover { transform: translateY(-2px); border-color: #fff8ed; background: rgba(255,248,237,.14); }
+.hero-gallery-link svg { font-size: 15px; }
+.wedding-album-section { max-width: 1160px; }
+.wedding-album-heading { margin: 0 auto 36px; text-align: center; }
+.wedding-album-heading > p:last-child { margin: 13px auto 0; color: #817677; font-size: 15px; }
+.album-stage { width: min(100%, 980px); margin: 0 auto; perspective: 1800px; }
+.album-book { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 20px; border: 1px solid #ddcbb7; border-radius: 5px; background: linear-gradient(135deg, #6d253c, #9d5060 48%, #6b233b); box-shadow: 0 26px 60px rgba(69,35,37,.2), inset 0 0 0 4px rgba(255,240,220,.15); transform: rotateX(1.5deg); transform-style: preserve-3d; }
+.album-book-cover { position: absolute; z-index: 0; inset: 9px; border: 1px solid rgba(248,224,193,.38); pointer-events: none; }
+.album-spine { position: absolute; z-index: 5; top: 10px; bottom: 10px; left: 50%; width: 20px; transform: translateX(-50%); background: linear-gradient(90deg, #4e1a30, #a25968 42%, #6d283f 56%, #48172c); box-shadow: 1px 0 3px #42172b, -1px 0 3px #42172b; }
+.album-spine span { position: absolute; top: 10%; bottom: 10%; left: 50%; width: 1px; background: rgba(248,220,184,.42); }
+.album-page { position: relative; z-index: 1; display: flex; min-width: 0; min-height: clamp(250px, 53vw, 570px); flex-direction: column; justify-content: center; margin: 0; padding: clamp(14px, 3vw, 31px); background: #fffaf2; }
+.album-page-left { border-radius: 2px 0 0 2px; box-shadow: inset -14px 0 21px -22px #5b3541; transform: rotateY(1deg); transform-origin: right center; }
+.album-page-right { border-radius: 0 2px 2px 0; box-shadow: inset 14px 0 21px -22px #5b3541; transform: rotateY(-1deg); transform-origin: left center; }
+.album-photo-frame { overflow: hidden; width: 100%; aspect-ratio: 4 / 3; border: 1px solid #e7d9ca; padding: 7px; background: #fff; box-shadow: 0 7px 18px rgba(69,43,38,.13); }
+.album-photo-frame img { display: block; width: 100%; height: 100%; object-fit: cover; background: #f4eee7; }
+.album-page figcaption { min-height: 35px; padding: 10px 4px 0; color: #76696a; font-family: var(--serif); font-size: clamp(12px, 1.3vw, 16px); font-style: italic; text-align: center; }
+.album-page-note { display: grid; flex: 1; place-content: center; justify-items: center; gap: 15px; color: #a14f5d; font-family: var(--serif); font-size: clamp(15px, 2vw, 23px); font-style: italic; }
+.album-page-note svg { font-size: 35px; stroke-width: 1.2; }
+.album-leaf-turn { position: absolute; z-index: 4; top: 20px; bottom: 20px; left: 50%; display: none; width: calc(50% - 20px); border: 1px solid rgba(139,96,77,.25); background: linear-gradient(90deg, #e6d7c7, #fffaf2 14%, #f1e2d2 100%); box-shadow: 0 4px 12px rgba(65,39,37,.17); backface-visibility: hidden; }
+.album-turn-next .album-leaf-turn { display: block; animation: album-turn-next .32s ease-in both; transform-origin: left center; }
+.album-turn-previous .album-leaf-turn { display: block; left: 20px; animation: album-turn-previous .32s ease-in both; transform-origin: right center; }
+.album-controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 22px; color: #75676a; font-size: 12px; letter-spacing: .15em; }
+.album-controls button { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #e4d2c6; border-radius: 50%; background: #fffaf5; color: #7b2b43; cursor: pointer; transition: transform .2s ease, background .2s ease; }
+.album-controls button:hover:not(:disabled) { transform: translateY(-2px); background: #f8e9e4; }
+.album-controls button:disabled { opacity: .35; cursor: default; }
+.album-controls svg { font-size: 17px; }
+.album-memory-count { margin: 17px 0 0; color: #928586; font-size: 12px; text-align: center; }
+.album-empty-state { display: grid; justify-items: center; gap: 9px; max-width: 570px; min-height: 230px; margin: 0 auto; padding: 28px; border: 1px solid #eddfd4; background: radial-gradient(ellipse at center, #fff8ed, #fff 72%); text-align: center; }
+.album-empty-emblem { display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid #e3c8bd; border-radius: 50%; color: #a34458; font-size: 21px; }
+.album-empty-state h3 { margin: 0; color: #49383d; font-family: var(--serif); font-size: 23px; font-weight: 400; }
+.album-empty-state p { margin: 0; color: #897e7d; font-size: 14px; }
+@keyframes album-turn-next { from { opacity: .93; transform: rotateY(0); } to { opacity: .85; transform: rotateY(-178deg); } }
+@keyframes album-turn-previous { from { opacity: .93; transform: rotateY(0); } to { opacity: .85; transform: rotateY(178deg); } }
+
+.guest-photo-views { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; padding-bottom: 9px; border-bottom: 1px solid #eee8e5; }
+.guest-photo-views button { padding: 7px 11px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #776c6c; cursor: pointer; font-size: 12px; }
+.guest-photo-views button.active { border-color: #ead8da; background: #fbf3f3; color: #772b42; font-weight: 600; }
+.guest-photo-views > span { margin-left: auto; color: #928788; font-size: 11px; }
+.photo-retention-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 10px; border: 1px solid #eee1d3; background: #fff8ef; color: #78644f; font-size: 11px; line-height: 1.5; }
+.photo-retention-note svg { flex: 0 0 auto; margin-top: 1px; color: #9a6936; }
+.guest-photo-admin-card.is-hidden .guest-photo-admin-image img { filter: saturate(.55); }
+.guest-photo-admin-card.is-trashed { border-color: #ead8da; }
+.guest-photo-admin-card.is-trashed .guest-photo-admin-image img { filter: grayscale(.8); }
+.guest-photo-admin-details .photo-recovery-days { color: #9b4d5a; font-weight: 600; }
+.guest-photo-actions { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 10px 11px; }
+.guest-photo-actions button { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 6px; padding: 6px 9px; border: 1px solid #e9dfdc; border-radius: 4px; background: #fff; color: #5f5355; cursor: pointer; font-size: 11px; }
+.guest-photo-actions button:hover:not(:disabled) { border-color: #cda9ac; background: #fcf6f5; color: #782b43; }
+.guest-photo-actions button:disabled { opacity: .45; cursor: default; }
+.guest-photo-actions .photo-trash-action { margin-left: auto; color: #90505a; }
+
+@media (max-width: 700px) {
+  .hero-gallery-link { margin-left: 0; font-size: 12px; }
+  .wedding-album-heading { margin-bottom: 24px; }
+  .wedding-album-heading > p:last-child { font-size: 13px; }
+  .album-book { padding: 12px; }
+  .album-book-cover { inset: 5px; }
+  .album-spine { top: 6px; bottom: 6px; width: 12px; }
+  .album-page { min-height: clamp(190px, 68vw, 330px); padding: 10px; }
+  .album-photo-frame { padding: 4px; }
+  .album-page figcaption { min-height: 31px; padding-top: 7px; font-size: 11px; }
+  .album-leaf-turn { top: 12px; bottom: 12px; width: calc(50% - 12px); }
+  .album-turn-previous .album-leaf-turn { left: 12px; }
+  .album-controls { margin-top: 16px; }
+  .album-empty-state { min-height: 195px; padding: 23px 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .album-turn-next .album-leaf-turn, .album-turn-previous .album-leaf-turn { animation-duration: .01ms; }
+}
 .eyebrow, .countdown-label, .schedule-index, .schedule-date { font-size: 13px; }
 .story-section, .schedule-section, .gallery-section, .venue-section { padding-top: 80px; padding-bottom: 80px; }
 .section-heading h2, .venue-copy h2 { font-size: clamp(40px, 5vw, 72px); }

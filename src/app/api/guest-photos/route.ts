@@ -33,20 +33,15 @@ export async function POST(request: Request) {
   }
 
   let objectKey: string | null = null;
-  let stage = "invitation_lookup";
-  const referenceId = randomUUID();
   try {
     const { prisma } = await import("@/lib/prisma");
     const guest = await prisma.guestInvitation.findUnique({ where: { id: session.guestInvitationId }, select: { id: true, active: true } });
     if (!guest?.active) return NextResponse.json({ error: "This invitation link is no longer active." }, { status: 403 });
-    stage = "upload_limit_check";
     const uploadCount = await prisma.guestPhotoUpload.count({ where: { guestInvitationId: guest.id } });
     if (uploadCount >= MAX_UPLOADS_PER_INVITATION) return NextResponse.json({ error: "This invitation has reached its photo sharing limit." }, { status: 429 });
 
-    stage = "storage_configuration";
     const storage = getS3Storage();
     objectKey = `wedding/guest-photo/${randomUUID()}.${imageType.extension}`;
-    stage = "object_upload";
     await storage.client.send(new PutObjectCommand({
       Bucket: storage.bucket,
       Key: objectKey,
@@ -57,7 +52,6 @@ export async function POST(request: Request) {
     const originalName = file.name.split(/[\\/]/).pop()?.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 180) || `photo.${imageType.extension}`;
     const uploaderName = form?.get("uploaderName");
     const cleanUploaderName = typeof uploaderName === "string" ? uploaderName.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 80) || null : null;
-    stage = "database_record";
     const upload = await prisma.guestPhotoUpload.create({ data: {
       guestInvitationId: guest.id,
       uploaderName: cleanUploaderName,
@@ -67,28 +61,15 @@ export async function POST(request: Request) {
       fileSize: file.size,
       visitorSessionHash: session.visitorSessionHash,
     }, select: { id: true, originalName: true, fileSize: true, createdAt: true } });
-    return NextResponse.json({ ok: true, photo: upload }, { headers: { "x-upload-reference": referenceId } });
+    return NextResponse.json({ ok: true, photo: upload });
   } catch (error) {
     if (objectKey) {
       try {
         const storage = getS3Storage();
         await storage.client.send(new DeleteObjectCommand({ Bucket: storage.bucket, Key: objectKey }));
-      } catch (cleanupError) {
-        console.error("Guest photo upload cleanup failed.", {
-          referenceId,
-          error: cleanupError instanceof Error ? cleanupError.message : String(cleanupError),
-        });
-      }
+      } catch { /* Keep the original upload failure as the response. */ }
     }
-    console.error("Guest photo upload failed.", {
-      referenceId,
-      stage,
-      errorName: error instanceof Error ? error.name : "UnknownError",
-      error: error instanceof Error ? error.message : String(error),
-    });
-    return NextResponse.json(
-      { error: "The photo could not be saved. Please try again.", referenceId },
-      { status: 502, headers: { "x-upload-reference": referenceId } },
-    );
+    console.error("Guest photo upload failed.", error);
+    return NextResponse.json({ error: "The photo could not be saved. Please try again." }, { status: 502 });
   }
 }

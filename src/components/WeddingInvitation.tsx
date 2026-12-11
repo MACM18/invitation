@@ -5,13 +5,14 @@ import Image from "next/image";
 import type { GuestView, LocaleKey, WeddingPageData } from "@/lib/types";
 import { formatDate, formatTime } from "@/lib/time";
 import { mediaPath } from "@/lib/media";
-import { FiArrowUp, FiMusic, FiPause, FiMapPin } from "react-icons/fi";
+import { FiArrowUp, FiCamera, FiMusic, FiPause, FiMapPin } from "react-icons/fi";
 import { InvitationFilm } from "./InvitationFilm";
 import { GuestPhotoShare } from "./GuestPhotoShare";
 import { PetalWeather } from "./PetalWeather";
 import { RSVPForm } from "./GuestRSVP";
 import { formatDate as formatRsvpDate, formatTime as formatRsvpTime } from "@/lib/time";
 import { getEffectiveRsvpDeadline } from "@/lib/rsvp";
+import { WeddingAlbumGallery } from "./WeddingAlbumGallery";
 
 type Props = {
   wedding: WeddingPageData;
@@ -60,6 +61,7 @@ const ui = {
     moments: "Moments",
     details: "Details",
     reply: "RSVP",
+    gallery: "Gallery",
     deadline: "Replies and changes close",
     day: "A day to remember",
   },
@@ -86,6 +88,7 @@ const ui = {
     moments: "මතකයන්",
     details: "විස්තර",
     reply: "පිළිතුර",
+    gallery: "ඡායාරූප",
     deadline: "පිළිතුරු සහ වෙනස්කම් අවසන් වන්නේ",
     day: "මතකයේ රැඳෙන දිනයක්",
   },
@@ -284,6 +287,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
           <nav className="site-nav" aria-label="Invitation sections">
             <a href="#home">{labels.home}</a>
             <a href="#moments">{labels.moments}</a>
+            <a href="#gallery">{labels.gallery}</a>
             <a href="#details">{labels.details}</a>
             <a href="#reply">{labels.reply}</a>
           </nav>
@@ -317,6 +321,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
               <span className="scroll-dot" aria-hidden="true" />
               {locale === "SI" ? "පහළට යන්න" : "Scroll to discover"}
             </a>
+            <a href="#gallery" className="hero-gallery-link"><FiCamera aria-hidden />{labels.gallery}</a>
           </div>
         </section>
 
@@ -410,24 +415,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
           {copy.dressCode && <p className="dress-code"><WeddingHeart className="tiny-heart" sizes="19px" />{labels.dress}: {copy.dressCode}</p>}
         </section>
 
-        {galleryImages.length > 0 && (
-          <section className="gallery-section reveal-section" id="gallery" data-reveal>
-            <div className="section-heading">
-              <p className="eyebrow"><span className="eyebrow-dot" />{labels.moments}</p>
-              <h2>{copy.galleryTitle}</h2>
-            </div>
-            <div className="gallery-grid">
-              {galleryImages.map((image, index) => (
-                <figure className={"gallery-image gallery-image-" + (index % 3)} data-reveal key={image.id}>
-                  <Image src={mediaPath(image.objectKey)} alt={locale === "SI" ? image.altSi : image.altEn} width={900} height={1100} sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 30vw" quality={92} />
-                  {(locale === "SI" ? image.captionSi : image.captionEn) && (
-                    <figcaption>{locale === "SI" ? image.captionSi : image.captionEn}</figcaption>
-                  )}
-                </figure>
-              ))}
-            </div>
-          </section>
-        )}
+        <WeddingAlbumGallery images={galleryImages} title={copy.galleryTitle} locale={locale} />
 
         <section className="venue-section reveal-section" id="directions" data-reveal>
           <div className="venue-copy">

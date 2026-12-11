@@ -37,7 +37,7 @@ export default async function AdminPage() {
           rsvpUpdatedAt: true,
         },
       });
-      photoCount = await prisma.guestPhotoUpload.count();
+      photoCount = await prisma.guestPhotoUpload.count({ where: { hiddenAt: null, deletedAt: null } });
       guests = rows.map((guest) => ({
         ...guest,
         status: guest.status,

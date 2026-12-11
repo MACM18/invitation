@@ -674,7 +674,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
             </div>
           </section>
         ) : (
-          <GuestPhotoAdmin initialCount={photoCount} />
+          <GuestPhotoAdmin />
         )}
       </div>
     </main>

@@ -135,9 +135,13 @@ model GuestPhotoUpload {
   contentType        String
   fileSize           Int
   visitorSessionHash String
+  hiddenAt           DateTime?
+  deletedAt          DateTime?
   createdAt          DateTime        @default(now())
   guestInvitation    GuestInvitation @relation(fields: [guestInvitationId], references: [id], onDelete: Cascade)
 
   @@index([createdAt])
   @@index([guestInvitationId, createdAt])
+  @@index([hiddenAt, deletedAt, createdAt])
+  @@index([deletedAt])
 }
