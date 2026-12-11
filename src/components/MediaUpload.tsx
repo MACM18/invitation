@@ -10,25 +10,27 @@ export function MediaUpload({
 }: {
   type: "image" | "audio" | "video";
   onUploaded: (objectKey: string) => void;
-  videoRequirements?: { minWidth: number; minHeight: number; aspectRatio: number; aspectLabel: string };
+  videoRequirements?: { minWidth: number; minHeight: number; aspectRatio: number; aspectLabel: string; minAverageBitrateMbps: number };
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  function readVideoDimensions(file: File) {
-    return new Promise<{ width: number; height: number }>((resolve, reject) => {
+  function readVideoMetadata(file: File) {
+    return new Promise<{ width: number; height: number; duration: number }>((resolve, reject) => {
       const video = document.createElement("video");
       const objectUrl = URL.createObjectURL(file);
       const cleanup = () => {
+        video.onloadedmetadata = null;
+        video.onerror = null;
         URL.revokeObjectURL(objectUrl);
         video.removeAttribute("src");
         video.load();
       };
       video.preload = "metadata";
       video.onloadedmetadata = () => {
-        const dimensions = { width: video.videoWidth, height: video.videoHeight };
+        const metadata = { width: video.videoWidth, height: video.videoHeight, duration: video.duration };
         cleanup();
-        resolve(dimensions);
+        resolve(metadata);
       };
       video.onerror = () => {
         cleanup();
@@ -47,10 +49,14 @@ export function MediaUpload({
     form.set("type", type);
     try {
       if (type === "video" && videoRequirements) {
-        const dimensions = await readVideoDimensions(file);
-        const aspectRatio = dimensions.width / dimensions.height;
-        if (dimensions.width < videoRequirements.minWidth || dimensions.height < videoRequirements.minHeight || Math.abs(aspectRatio - videoRequirements.aspectRatio) > 0.02) {
+        const metadata = await readVideoMetadata(file);
+        const aspectRatio = metadata.width / metadata.height;
+        if (metadata.width < videoRequirements.minWidth || metadata.height < videoRequirements.minHeight || Math.abs(aspectRatio - videoRequirements.aspectRatio) > 0.02) {
           throw new Error(`Choose a ${videoRequirements.aspectLabel} video at least ${videoRequirements.minWidth}×${videoRequirements.minHeight}.`);
+        }
+        const averageBitrateMbps = file.size * 8 / metadata.duration / 1_000_000;
+        if (!Number.isFinite(averageBitrateMbps) || averageBitrateMbps < videoRequirements.minAverageBitrateMbps) {
+          throw new Error(`Choose a video averaging at least ${videoRequirements.minAverageBitrateMbps} Mbps to preserve desktop quality.`);
         }
       }
       form.set("file", type === "image" ? await optimizeImageUpload(file) : file);
