@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { FiHeart, FiDownload, FiPlus, FiTrash2 } from "react-icons/fi";
+import { FiHeart, FiDownload, FiPlus, FiTrash2, FiCopy } from "react-icons/fi";
 import Link from "next/link";
 import type { GuestView, LocaleKey, WeddingCopy, WeddingPageData, WeddingSchedule } from "@/lib/types";
 import { dateTimeInput } from "@/lib/time";
@@ -24,6 +24,16 @@ type Props = {
   databaseReady: boolean;
   photoCount: number;
 };
+
+async function copyInvitationLink(link: string) {
+  try {
+    await navigator.clipboard.writeText(link);
+    return true;
+  } catch {
+    window.prompt("Copy this private RSVP invitation link:", link);
+    return false;
+  }
+}
 
 const copyFields: { key: keyof WeddingCopy; label: string; multiline?: boolean }[] = [
   { key: "brideName", label: "Bride's name" },
@@ -204,6 +214,12 @@ function GuestRow({ guest, onChanged }: { guest: AdminGuest; onChanged: () => vo
     }
   }
 
+  async function copyIssuedLink() {
+    if (!issuedLink) return;
+    const copied = await copyInvitationLink(issuedLink);
+    setNotice(copied ? "Private RSVP link copied." : "Copy the link from the dialog.");
+  }
+
   return (
     <article className={guest.active ? "guest-admin-card" : "guest-admin-card guest-admin-disabled"}>
       <div className="guest-admin-top">
@@ -239,9 +255,10 @@ function GuestRow({ guest, onChanged }: { guest: AdminGuest; onChanged: () => vo
       {issuedLink && (
         <div className="issued-link-panel">
           <label className="admin-field">
-            <span>Copy this private link. It is shown only once.</span>
+            <span>Private RSVP link. Issuing another link will disable this one.</span>
             <input readOnly value={issuedLink} onFocus={(event) => event.currentTarget.select()} />
           </label>
+          <button className="admin-primary-button compact-button" type="button" onClick={() => void copyIssuedLink()}><FiCopy aria-hidden />Copy link</button>
           <a className="admin-primary-button compact-button" href={whatsappUrl} target="_blank" rel="noreferrer">Open WhatsApp</a>
         </div>
       )}
@@ -261,6 +278,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
   const [createGuest, setCreateGuest] = useState({ guestName: "", phone: "", maxGuests: 1 });
   const [createdLink, setCreatedLink] = useState("");
   const [createdWhatsapp, setCreatedWhatsapp] = useState("");
+  const [createdLinkNotice, setCreatedLinkNotice] = useState("");
   const [guestError, setGuestError] = useState("");
   const [guestBusy, setGuestBusy] = useState(false);
   const [form, setForm] = useState<WeddingPageData>(() => ({
@@ -349,6 +367,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
     setGuestBusy(true);
     setGuestError("");
     setCreatedLink("");
+    setCreatedLinkNotice("");
     try {
       const response = await fetch("/api/admin/guests", {
         method: "POST",
@@ -366,6 +385,12 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
     } finally {
       setGuestBusy(false);
     }
+  }
+
+  async function copyCreatedLink() {
+    if (!createdLink) return;
+    const copied = await copyInvitationLink(createdLink);
+    setCreatedLinkNotice(copied ? "Private RSVP link copied." : "Copy the link from the dialog.");
   }
 
   async function signOut() {
@@ -584,7 +609,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                 <button className="admin-primary-button" disabled={guestBusy || !databaseReady}>{guestBusy ? "Adding…" : "Add guest"}</button>
               </div>
               {guestError && <p className="admin-error" role="alert">{guestError}</p>}
-              {createdLink && <div className="issued-link-panel new-guest-link"><label className="admin-field"><span>Copy this private link. It is shown only once.</span><input readOnly value={createdLink} onFocus={(event) => event.currentTarget.select()} /></label><a className="admin-primary-button compact-button" href={createdWhatsapp} target="_blank" rel="noreferrer">Open WhatsApp</a></div>}
+              {createdLink && <div className="issued-link-panel new-guest-link"><label className="admin-field"><span>Private RSVP invitation link</span><input readOnly value={createdLink} onFocus={(event) => event.currentTarget.select()} /></label><button className="admin-primary-button compact-button" type="button" onClick={() => void copyCreatedLink()}><FiCopy aria-hidden />Copy link</button><a className="admin-primary-button compact-button" href={createdWhatsapp} target="_blank" rel="noreferrer">Open WhatsApp</a>{createdLinkNotice && <span className="admin-status-message" role="status">{createdLinkNotice}</span>}</div>}
             </form>
             <div className="guest-list-heading"><h3>Guest responses <span>{guests.length}</span></h3><p>Reply counts update when a guest submits their RSVP.</p></div>
             <div className="guest-list">
