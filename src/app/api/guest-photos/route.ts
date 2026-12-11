@@ -5,13 +5,11 @@ import { cookies } from "next/headers";
 import { getS3Storage } from "@/lib/s3-storage";
 import { GUEST_PHOTO_COOKIE, verifyGuestPhotoSession } from "@/lib/guest-photo-session";
 import { isSameOrigin } from "@/lib/session";
+import { getUploadImageType, matchesUploadImageSignature } from "@/lib/upload-image-type";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const imageTypes: Record<string, { extension: string; matches: (bytes: Buffer) => boolean }> = {
-  "image/webp": { extension: "webp", matches: (bytes) => bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP" },
-};
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_UPLOADS_PER_INVITATION = 50;
 
@@ -25,11 +23,11 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "Choose a photo to upload." }, { status: 400 });
-  const imageType = imageTypes[file.type];
-  if (!imageType) return NextResponse.json({ error: "Choose a photo. It is converted to high-quality WebP on your device before upload." }, { status: 400 });
+  const imageType = getUploadImageType(file.type);
+  if (!imageType) return NextResponse.json({ error: "Choose a JPG, PNG, or WebP photo. It is optimized on your device before upload." }, { status: 400 });
   if (file.size <= 0 || file.size > MAX_FILE_BYTES) return NextResponse.json({ error: "Each photo must be smaller than 10 MB." }, { status: 413 });
   const bytes = Buffer.from(await file.arrayBuffer());
-  if (!imageType.matches(bytes.subarray(0, 16))) return NextResponse.json({ error: "The photo file could not be verified. Choose a valid image." }, { status: 400 });
+  if (!matchesUploadImageSignature(file.type, bytes.subarray(0, 16))) return NextResponse.json({ error: "The photo file could not be verified. Choose a valid image." }, { status: 400 });
   if (!process.env.DATABASE_URL || !process.env.S3_ENDPOINT || !process.env.S3_BUCKET || !process.env.S3_ACCESS_KEY_ID || !process.env.S3_SECRET_ACCESS_KEY) {
     return NextResponse.json({ error: "Photo sharing is not available yet." }, { status: 503 });
   }

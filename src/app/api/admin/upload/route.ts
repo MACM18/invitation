@@ -4,8 +4,8 @@ import { NextResponse } from "next/server";
 import { isAdminAuthenticated, isSameOrigin } from "@/lib/session";
 import { mediaPath } from "@/lib/media";
 import { getS3Storage } from "@/lib/s3-storage";
+import { getUploadImageType, matchesUploadImageSignature } from "@/lib/upload-image-type";
 
-const imageTypes: Record<string, string> = { "image/webp": "webp" };
 const audioTypes: Record<string, string> = {
   "audio/mpeg": "mp3",
   "audio/mp4": "m4a",
@@ -26,8 +26,9 @@ export async function POST(request: Request) {
   const type = form?.get("type");
   if (type !== "audio" && type !== "image" && type !== "video") return NextResponse.json({ error: "Choose a supported media type." }, { status: 400 });
   if (!(file instanceof File)) return NextResponse.json({ error: "Choose a file to upload." }, { status: 400 });
-  const extension = (type === "video" ? { "video/mp4": "mp4" } : type === "audio" ? audioTypes : imageTypes)[file.type];
-  if (!extension) return NextResponse.json({ error: type === "video" ? "Choose an H.264 MP4 video." : type === "audio" ? "Choose an MP3, M4A, OGG, WAV, or AAC audio file." : "Choose a photo. It will be converted to high-quality WebP before upload." }, { status: 400 });
+  const imageType = type === "image" ? getUploadImageType(file.type) : undefined;
+  const extension = type === "video" ? (file.type === "video/mp4" ? "mp4" : undefined) : type === "audio" ? audioTypes[file.type] : imageType?.extension;
+  if (!extension) return NextResponse.json({ error: type === "video" ? "Choose an H.264 MP4 video." : type === "audio" ? "Choose an MP3, M4A, OGG, WAV, or AAC audio file." : "Choose a JPG, PNG, or WebP photo. It is optimized before upload." }, { status: 400 });
   const maxBytes = type === "video" ? 15 * 1024 * 1024 : type === "audio" ? 20 * 1024 * 1024 : 10 * 1024 * 1024;
   if (file.size <= 0 || file.size > maxBytes) return NextResponse.json({ error: "This file is empty or larger than the upload limit." }, { status: 413 });
 
@@ -38,9 +39,9 @@ export async function POST(request: Request) {
     }
   }
   if (type === "image") {
-    const header = Buffer.from(await file.slice(0, 12).arrayBuffer());
-    if (header.length < 12 || header.toString("ascii", 0, 4) !== "RIFF" || header.toString("ascii", 8, 12) !== "WEBP") {
-      return NextResponse.json({ error: "Photo conversion did not produce a valid WebP image. Try another browser or file." }, { status: 400 });
+    const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+    if (!matchesUploadImageSignature(file.type, header)) {
+      return NextResponse.json({ error: "Photo preparation did not produce a valid JPEG, PNG, or WebP image." }, { status: 400 });
     }
   }
 

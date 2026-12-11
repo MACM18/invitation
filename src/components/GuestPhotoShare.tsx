@@ -76,7 +76,7 @@ export function GuestPhotoShare({ token, guestName, locale }: { token: string; g
         <button className="guest-photo-button" type="button" onClick={() => inputRef.current?.click()} disabled={!ready || busy}>
           {busy ? <><FiUploadCloud aria-hidden />{si ? "බෙදාගනිමින්…" : "Sharing your photos…"}</> : <><FiCamera aria-hidden />{si ? "ඡායාරූප තෝරන්න" : "Choose photos to share"}</>}
         </button>
-        <small>{preparing ? (si ? "ආරක්ෂිත සම්බන්ධතාව සකසමින්…" : "Preparing your secure connection…") : si ? "JPG, PNG, WebP හෝ AVIF · ඉහළ ගුණාත්මක WebP ලෙස සකසයි · 40 MB දක්වා" : "JPG, PNG, WebP or AVIF · converted to high-quality WebP · up to 40 MB before compression · 50 photos per invitation"}</small>
+        <small>{preparing ? (si ? "ආරක්ෂිත සම්බන්ධතාව සකසමින්…" : "Preparing your secure connection…") : si ? "JPG, PNG, WebP හෝ AVIF · බෙදාගැනීමට පෙර ඡායාරූපය සකසයි · 40 MB දක්වා" : "JPG, PNG, WebP or AVIF · optimized on your device before sharing · up to 40 MB before compression · 50 photos per invitation"}</small>
         {status && <p className="guest-photo-status" role="status"><FiCheck aria-hidden />{status}</p>}
         {error && <p className="guest-photo-error" role="alert">{error}</p>}
         {!ready && !preparing && <button className="text-link" type="button" onClick={() => { setError(""); setPreparing(true); setAttempt(value => value + 1); }}>{si ? "නැවත උත්සාහ කරන්න" : "Try connecting again"}</button>}
