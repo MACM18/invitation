@@ -1596,6 +1596,26 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
   .admin-app .guest-photo-admin-details { padding: 8px; }
 }
 
+/* Venue directions and embedded map previews in each scheduled event card. */
+.schedule-map { margin-top: 22px; overflow: hidden; border: 1px solid #dcc8bc; background: #fff; }
+.schedule-map iframe { display: block; width: 100%; min-height: 200px; height: clamp(210px, 27vw, 280px); border: 0; background: #f3eee9; }
+.schedule-map-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; }
+.schedule-map-action { display: inline-flex; min-height: 42px; flex: 1 1 150px; align-items: center; justify-content: center; padding: 8px 12px; border: 1px solid #8a4652; border-radius: 2px; color: #70253b; font-size: 14px; font-weight: 600; text-align: center; text-decoration: none; transition: background .18s ease, color .18s ease, transform .18s ease; }
+.schedule-map-action:hover { transform: translateY(-1px); background: #f7e9e8; }
+.schedule-map-action-primary { background: #70253b; color: #fff8f1; }
+.schedule-map-action-primary:hover { background: #5e1d31; color: #fff; }
+.schedule-card-celebration .schedule-map { border-color: #ffffff50; }
+.schedule-card-celebration .schedule-map-action { border-color: #fff4e8; color: #fff4e8; }
+.schedule-card-celebration .schedule-map-action:hover { background: #ffffff20; }
+.schedule-card-celebration .schedule-map-action-primary { background: #fff4e8; color: #70253b; }
+.schedule-card-celebration .schedule-map-action-primary:hover { background: #fff; color: #5e1d31; }
+@media (max-width: 700px) {
+  .schedule-map { margin-top: 18px; }
+  .schedule-map iframe { height: 220px; }
+  .schedule-map-actions { padding: 8px; }
+  .schedule-map-action { min-height: 44px; flex-basis: 130px; padding: 8px; font-size: 13px; }
+}
+
 /* RSVP form: stronger hierarchy, generous controls, and a clearer reply action. */
 .rsvp-form { gap: 20px; color: #3e3032; }
 .rsvp-form .guest-name { margin-bottom: 2px; color: #70253b; font-size: 27px; }

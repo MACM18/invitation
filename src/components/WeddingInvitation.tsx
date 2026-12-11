@@ -25,6 +25,17 @@ function WeddingHeart({ className, sizes }: { className: string; sizes: string }
   return <Image src="/art/rose-heart.webp" className={className} width={1312} height={1199} sizes={sizes} alt="" aria-hidden="true" />;
 }
 
+function venueMapLinks(venueName: string, address: string, mapsUrl: string) {
+  const destination = [venueName, address].filter(Boolean).join(", ");
+  if (!destination) return null;
+  const query = encodeURIComponent(destination);
+  return {
+    embed: `https://maps.google.com/maps?q=${query}&output=embed`,
+    location: mapsUrl || `https://www.google.com/maps/search/?api=1&query=${query}`,
+    directions: `https://www.google.com/maps/dir/?api=1&destination=${query}`,
+  };
+}
+
 const ui = {
   EN: {
     open: "Open our invitation",
@@ -38,6 +49,7 @@ const ui = {
     story: "Our story",
     faith: "A blessing for our marriage",
     directions: "Open directions",
+    openLocation: "Open location",
     saveDate: "Save the date",
     dress: "Dress with us in mind",
     kindly: "Kindly reply",
@@ -63,6 +75,7 @@ const ui = {
     story: "අපගේ කතාව",
     faith: "අපගේ විවාහයට ආශීර්වාදයක්",
     directions: "මාර්ගය බලන්න",
+    openLocation: "ස්ථානය බලන්න",
     saveDate: "දිනය සුරකින්න",
     dress: "ඇඳුම් පිළිවෙත",
     kindly: "කරුණාකර පිළිතුරු දෙන්න",
@@ -370,6 +383,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
             <div className="schedule-path" aria-hidden="true"><span className="schedule-path-ink" /><span className="schedule-path-emblem"><WeddingHeart className="schedule-path-heart" sizes="21px" /></span></div>
             {wedding.schedule.map((item, index) => {
               const itemCopy = item.translations[locale];
+              const mapLinks = venueMapLinks(item.venueName, item.address, item.mapsUrl);
               return (
                 <article className={`schedule-card ${index % 2 === 0 ? "schedule-card-ceremony" : "schedule-card-celebration"}`} data-reveal key={item.id}>
                   <div className="schedule-card-top">
@@ -382,7 +396,13 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
                   <p className="schedule-address">{item.address}</p>
                   {index === 0 && wedding.showFaithNote && copy.scriptureText && <figure className="ceremony-blessing"><blockquote>{copy.scriptureText}</blockquote><figcaption>{copy.scriptureReference}</figcaption></figure>}
                   {itemCopy.description && <p className="schedule-description">{itemCopy.description}</p>}
-                  {item.mapsUrl && <a className="text-link" href={item.mapsUrl} target="_blank" rel="noreferrer">{labels.directions}</a>}
+                  {mapLinks && <div className="schedule-map">
+                    <iframe src={mapLinks.embed} title={`${locale === "SI" ? "සිතියම" : "Map"} · ${item.venueName}`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+                    <div className="schedule-map-actions">
+                      <a className="schedule-map-action" href={mapLinks.location} target="_blank" rel="noopener noreferrer">{labels.openLocation}</a>
+                      <a className="schedule-map-action schedule-map-action-primary" href={mapLinks.directions} target="_blank" rel="noopener noreferrer">{labels.directions}</a>
+                    </div>
+                  </div>}
                 </article>
               );
             })}
