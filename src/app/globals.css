@@ -563,17 +563,20 @@ button { color: inherit; }
 .letter-window-video { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.025); transition: opacity .3s ease, transform .65s ease; pointer-events: none; }
 .letter-cover-film-visible .letter-window-video { opacity: 1; transform: none; }
 .letter-envelope-trace { position: absolute; z-index: 8; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; pointer-events: none; }
-.letter-envelope-trace path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.letter-trace-halo { stroke: #ffe8b7; stroke-width: 8; opacity: .62; filter: blur(3px); }
-.letter-trace-line { stroke: #f5d397; stroke-width: 2.1; filter: drop-shadow(0 0 5px #fff2cb); }
+.letter-envelope-trace path { stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.letter-trace-halo, .letter-trace-stem, .letter-trace-branch, .letter-trace-tendril { fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.letter-trace-halo { stroke: #e2c784; stroke-width: 8; opacity: .48; filter: blur(3px); }
+.letter-trace-stem { stroke: #63764b; stroke-width: 2.4; filter: drop-shadow(0 0 3px #d5b66d88); }
+.letter-trace-branch { stroke: #697b50; stroke-width: 1.7; }
 .letter-trace-florals { opacity: 0; }
-.letter-trace-sprig { fill: none; stroke: #a64653; stroke-width: 1; }
-.letter-trace-sprig .letter-trace-leaf, .letter-trace-bud-leaf { fill: #889070; stroke: #e2c69f; stroke-width: .65; }
-.letter-trace-bloom { opacity: 0; }
-.letter-trace-rose { fill: #a52f48; stroke: #f2c77d; stroke-width: .65; filter: drop-shadow(0 1px 2px #4113238a); transform-box: fill-box; transform-origin: center; }
-.letter-trace-rose circle { fill: #e8bd83; stroke: none; }
-.letter-trace-bud { opacity: 0; }
-.letter-trace-tendril { fill: none; stroke: #c78b78; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: .88; }
+.letter-trace-sprig { opacity: 0; transform-box: fill-box; transform-origin: 0 0; }
+.letter-trace-leaf { fill: #718657; stroke: #e2c79b; stroke-width: .85; }
+.letter-trace-flower { opacity: 0; filter: drop-shadow(0 2px 3px #4e172e99); }
+.letter-flower-open { transform-box: fill-box; transform-origin: center; }
+.rose-petal { fill: #a82c43; stroke: #6d1d34; stroke-width: .8; }
+.rose-petal.petal-back { fill: #741b35; }
+.rose-center { fill: #e7bc73; stroke: #f7e0a8; stroke-width: .8; }
+.letter-trace-tendril { stroke: #a34f59; stroke-width: 1.35; opacity: .92; }
 .letter-reveal-light { position: absolute; z-index: 4; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; }
 .letter-reveal-light i { position: absolute; left: 50%; top: 50%; width: 11px; height: 21px; border-radius: 90% 10% 80% 20%; background: linear-gradient(145deg, #fff5d9, #d28b79); box-shadow: 0 0 18px #fff0c9; opacity: 0; }
 .letter-reveal-light i:nth-child(1) { --drift: -37vw; --rise: -30vh; --turn: -130deg; }
@@ -601,13 +604,20 @@ button { color: inherit; }
 .letter-envelope-opening .letter-wax-seal { animation: letter-seal-release .55s cubic-bezier(.2,.8,.2,1) 3.55s both; transition: none; }
 .letter-cover-started .letter-cover-florals { animation: letter-garden-echo 5.2s cubic-bezier(.2,.7,.2,1) both; }
 .letter-cover-started .letter-envelope-trace { opacity: 1; animation: letter-trace-fade .45s ease 4.65s both; }
-.letter-cover-started .letter-trace-halo, .letter-cover-started .letter-trace-line { animation: letter-seal-rays-draw 3.8s cubic-bezier(.42,0,.2,1) both; }
+.letter-cover-started .letter-trace-halo, .letter-cover-started .letter-trace-stem { animation: letter-seal-rays-draw 3.8s cubic-bezier(.42,0,.2,1) both; }
+.letter-cover-started .branch-one { animation: letter-seal-rays-draw .95s ease-out .55s both; }
+.letter-cover-started .branch-two { animation: letter-seal-rays-draw .95s ease-out 1.05s both; }
+.letter-cover-started .branch-three { animation: letter-seal-rays-draw .9s ease-out 1.55s both; }
 .letter-cover-started .letter-trace-florals { animation: letter-botanical-appear .3s ease-out .18s both; }
-.letter-cover-started .letter-trace-bloom:nth-child(1), .letter-cover-started .letter-trace-bloom:nth-child(4) { animation: letter-bloom-in .42s ease-out .45s both; }
-.letter-cover-started .letter-trace-bloom:nth-child(2), .letter-cover-started .letter-trace-bloom:nth-child(5) { animation: letter-bloom-in .42s ease-out .95s both; }
-.letter-cover-started .letter-trace-bloom:nth-child(3), .letter-cover-started .letter-trace-bloom:nth-child(6) { animation: letter-bloom-in .42s ease-out 1.45s both; }
-.letter-cover-started .letter-trace-bud { animation: letter-rose-open .55s cubic-bezier(.2,.8,.2,1) .85s both; }
-.letter-cover-started .letter-trace-tendril { animation: letter-seal-rays-draw 1.1s ease-out .9s both; }
+.letter-cover-started .sprig-one, .letter-cover-started .sprig-four { animation: letter-bloom-in .55s cubic-bezier(.2,.8,.2,1) .45s both; }
+.letter-cover-started .sprig-two, .letter-cover-started .sprig-five { animation: letter-bloom-in .55s cubic-bezier(.2,.8,.2,1) .95s both; }
+.letter-cover-started .sprig-three, .letter-cover-started .sprig-six { animation: letter-bloom-in .55s cubic-bezier(.2,.8,.2,1) 1.45s both; }
+.letter-cover-started .flower-one, .letter-cover-started .flower-two { animation: letter-bloom-in .75s cubic-bezier(.2,.8,.2,1) 1.2s both; }
+.letter-cover-started .flower-one .letter-flower-open, .letter-cover-started .flower-two .letter-flower-open { animation: letter-rose-open .75s cubic-bezier(.2,.8,.2,1) 1.2s both; }
+.letter-cover-started .flower-three, .letter-cover-started .flower-four { animation: letter-bloom-in .75s cubic-bezier(.2,.8,.2,1) 2.05s both; }
+.letter-cover-started .flower-three .letter-flower-open, .letter-cover-started .flower-four .letter-flower-open { animation: letter-rose-open .75s cubic-bezier(.2,.8,.2,1) 2.05s both; }
+.letter-cover-started .tendril-one { animation: letter-seal-rays-draw 1.1s ease-out 1.05s both; }
+.letter-cover-started .tendril-two { animation: letter-seal-rays-draw 1s ease-out 1.75s both; }
 .letter-cover-started .letter-reveal-light { animation: letter-light-bloom 1.5s ease-out 3.55s both; }
 .letter-cover-started .letter-reveal-light i { animation: letter-petal-burst 1.15s cubic-bezier(.16,.68,.35,1) 3.8s both; }
 .letter-cover-started .letter-cover-glow { opacity: 0; transition: opacity .8s ease 3.5s; }
