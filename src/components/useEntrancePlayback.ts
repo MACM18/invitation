@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 
 const LETTER_TRACE_AND_FLAP_MS = 4_950;
 const MAX_OPENING_SEQUENCE_MS = 9_600;
+const FALLBACK_COMPLETION_MS = 6_250;
 
 // Start the entrance film once, after the envelope animation has finished.
 export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion, src, onPrepare, onReveal, onComplete }: {
@@ -20,8 +21,10 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
   const [visible, setVisible] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [paused, setPaused] = useState(false);
   const startedRef = useRef(false);
   const startTime = useRef(0);
+  const hiddenAt = useRef<number | null>(null);
   const introReady = useRef(false);
   const prepared = useRef(false);
   const finishing = useRef(false);
@@ -49,7 +52,7 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
   }, [onPrepare]);
 
   const done = useCallback(() => {
-    if (finishing.current) return;
+    if (finishing.current || (startedRef.current && document.hidden)) return;
     finishing.current = true;
     clearPlaybackTimers();
     videoRef.current?.pause();
@@ -65,11 +68,13 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
     fallingBack.current = true;
     clearPlaybackTimers();
     videoRef.current?.pause();
+    requestedVideo.current = null;
     setBlocked(false);
-    setVisible(true);
+    // A playback failure should finish the letter choreography cleanly; never
+    // substitute a still gate image for the entrance film.
+    setVisible(false);
     prepare();
-    // Keep the envelope's opening legible even if loading fails immediately.
-    watchdog.current = setTimeout(done, Math.max(0, LETTER_TRACE_AND_FLAP_MS - (performance.now() - startTime.current)) + 900);
+    watchdog.current = setTimeout(done, Math.max(0, FALLBACK_COMPLETION_MS - (performance.now() - startTime.current)));
   }, [clearPlaybackTimers, done, prepare, videoRef]);
 
   const watchProgress = useCallback(() => {
@@ -78,7 +83,7 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
   }, [fallback]);
 
   const play = useCallback(() => {
-    if (finishing.current || fallingBack.current) return;
+    if (finishing.current || fallingBack.current || document.hidden) return;
     const video = videoRef.current;
     if (!video) { fallback(); return; }
     if (requestedVideo.current === video) return;
@@ -116,6 +121,7 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
   const onPlaying = () => {
     const video = videoRef.current;
     if (!video || !startedRef.current || finishing.current || fallingBack.current) return;
+    if (document.hidden) { video.pause(); return; }
     if (!introReady.current) return;
     setVisible(true);
     setBlocked(false);
@@ -133,12 +139,54 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
   };
 
   useEffect(() => {
+    const handleVisibility = () => {
+      const now = performance.now();
+      if (document.hidden) {
+        if (!startedRef.current || finishing.current || hiddenAt.current !== null) return;
+        hiddenAt.current = now;
+        clearPlaybackTimers();
+        requestedVideo.current = null;
+        videoRef.current?.pause();
+        setPaused(true);
+        return;
+      }
+
+      if (hiddenAt.current === null) return;
+      startTime.current += now - hiddenAt.current;
+      hiddenAt.current = null;
+      setPaused(false);
+      if (!startedRef.current || finishing.current) return;
+
+      const elapsed = now - startTime.current;
+      if (fallingBack.current) {
+        watchdog.current = setTimeout(done, Math.max(0, FALLBACK_COMPLETION_MS - elapsed));
+        return;
+      }
+
+      deadline.current = setTimeout(done, Math.max(0, MAX_OPENING_SEQUENCE_MS - elapsed));
+      if (introReady.current) {
+        if (videoRef.current?.ended) { done(); return; }
+        play();
+      } else {
+        introTimer.current = setTimeout(() => {
+          introReady.current = true;
+          lastTime.current = 0;
+          play();
+        }, Math.max(0, LETTER_TRACE_AND_FLAP_MS - elapsed));
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, [clearPlaybackTimers, done, play, videoRef]);
+
+  useEffect(() => {
     if (previousSrc.current !== src) {
       previousSrc.current = src;
       requestedVideo.current = null;
       playAttempt.current += 1;
     }
-    if (!enabled || !startedRef.current || finishing.current || fallingBack.current) return;
+    if (!enabled || !startedRef.current || finishing.current || fallingBack.current || document.hidden) return;
     if (!canPlay) fallback();
     // Source changes may need a new element, but must never start the clip
     // before the envelope has finished opening.
@@ -150,5 +198,5 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
     if (exitTimer.current) clearTimeout(exitTimer.current);
   }, [clearPlaybackTimers]);
 
-  return { started, visible, blocked, leaving, open, play, done, fallback, onPlaying, onTimeUpdate, startedRef };
+  return { started, visible, blocked, leaving, paused, open, play, done, fallback, onPlaying, onTimeUpdate, startedRef };
 }
