@@ -1816,14 +1816,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 .wedding-site .vow-content .eyebrow, .wedding-site .vow-date { color: #795a68; }
 .wedding-site .vow-curtain { border-color: #ba8a99; background: linear-gradient(115deg, #a36378, #c98d9e 47%, #97566e); box-shadow: inset 0 0 0 14px #ffffff1e, inset 0 0 0 16px #f0d6d9a8, inset 0 0 0 27px #a9697c77, inset 0 0 0 28px #fff1ed88, 0 24px 60px #7c536740; }
 
-/* A scroll-led arrival: a still illustrated wedding stage gently moves into the invitation. */
+/* A scroll-led arrival: one portrait film, followed by the invitation on its final frame. */
 .wedding-site .couple-scroll-scene {
   --hero-reveal: 0;
-  --stage-progress: 0;
-  --stage-scale: 1;
-  --couple-scale: .96;
-  --couple-lift: 14px;
-  --stage-blur: 0px;
   position: relative;
   display: block;
   width: 100%;
@@ -1832,7 +1827,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
   margin: 0;
   padding: 0;
   color: #293946;
-  background: #edf5f7;
+  background: #e8f2f6;
   text-align: center;
 }
 .wedding-site .couple-scroll-scene::before,
@@ -1846,65 +1841,22 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
   height: 100svh;
   overflow: hidden;
   place-items: center;
-  background: #edf5f7;
+  background: #e8f2f6;
 }
-.couple-stage-art {
+.couple-film-frame {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  transform: scale(var(--stage-scale));
-  transform-origin: center 58%;
-  filter: blur(var(--stage-blur));
-  will-change: transform, filter;
-}
-.couple-stage-sky {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 50%, #ffffff 0, #fffdfb 23%, #f9f0ee 57%, transparent 80%),
-    linear-gradient(145deg, #e6f2f6 0%, #fff8f5 48%, #e9f2f5 100%);
-}
-.couple-stage-arch-frame {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: min(100vw, 150svh);
-  aspect-ratio: 3 / 2;
-  max-height: 100%;
-  transform: translateX(-50%);
-}
-.couple-stage-arch { object-fit: contain; object-position: center bottom; }
-.couple-stage-couple {
-  position: absolute;
-  z-index: 1;
-  bottom: clamp(58px, 9.5svh, 116px);
-  left: 50%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: min(82vw, 820px);
-  height: min(68svh, 730px);
-  transform: translate3d(-50%, var(--couple-lift), 0) scale(var(--couple-scale));
-  transform-origin: center bottom;
-  will-change: transform;
-}
-.couple-stage-couple img {
-  position: relative;
-  inset: auto;
-  display: block;
-  width: auto;
+  width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  filter: drop-shadow(0 14px 20px #573d3d1c);
+  overflow: hidden;
+  background: #e8f2f6;
 }
-.couple-stage-bride { max-width: 58%; animation: couple-stage-breathe 7.2s ease-in-out infinite; }
-.couple-stage-groom { z-index: 1; max-width: 40%; margin-left: clamp(-48px, -3vw, -20px); animation: couple-stage-breathe 8s ease-in-out -2.2s infinite; }
-@keyframes couple-stage-breathe {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
-}
-.couple-stage-wash {
+.couple-film-frame video,
+.couple-film-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; filter: blur(var(--film-blur, 0px)); transform: scale(1.04); }
+.couple-film-frame video { z-index: 1; }
+.couple-film-last { z-index: 1; }
+.couple-reduced-poster { z-index: 2; display: none; }
+.couple-film-wash {
   position: absolute;
   z-index: 2;
   inset: 0;
@@ -1912,7 +1864,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
   opacity: var(--hero-reveal);
   pointer-events: none;
 }
-.couple-stage-copy {
+.couple-film-copy {
   position: relative;
   z-index: 3;
   width: min(900px, 94vw);
@@ -1922,56 +1874,55 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
   transform: translateY(calc((1 - var(--hero-reveal)) * 35px));
   pointer-events: none;
 }
-.couple-copy-visible .couple-stage-copy { pointer-events: auto; }
-.wedding-site .couple-stage-copy .hero-copy { width: min(780px, 100%); padding: 30px 10px; color: #293946; }
-.wedding-site .couple-stage-copy .hero-name,
-.wedding-site .couple-stage-copy .name-ampersand { opacity: 1; transform: none; animation: none; }
-.wedding-site .couple-stage-copy .hero-family,
-.wedding-site .couple-stage-copy .hero-invitation,
-.wedding-site .couple-stage-copy .hero-date,
-.wedding-site .couple-stage-copy .hero-scroll { color: #425767; }
-.wedding-site .couple-stage-copy .eyebrow,
-.wedding-site .couple-stage-copy .personal-greeting { color: #845b6a; }
-.wedding-site .couple-stage-copy .name-ampersand { color: var(--rose); }
-.couple-stage-cue {
+.couple-copy-visible .couple-film-copy { pointer-events: auto; }
+.wedding-site .couple-film-copy .hero-copy { width: min(780px, 100%); padding: 30px 10px; color: #293946; }
+.wedding-site .couple-film-copy .hero-name,
+.wedding-site .couple-film-copy .name-ampersand { opacity: 1; transform: none; animation: none; }
+.wedding-site .couple-film-copy .hero-family,
+.wedding-site .couple-film-copy .hero-invitation,
+.wedding-site .couple-film-copy .hero-date,
+.wedding-site .couple-film-copy .hero-scroll { color: #425767; }
+.wedding-site .couple-film-copy .eyebrow,
+.wedding-site .couple-film-copy .personal-greeting { color: #845b6a; }
+.wedding-site .couple-film-copy .name-ampersand { color: var(--rose); }
+.couple-film-cue {
   position: absolute;
   z-index: 3;
   bottom: max(22px, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #754759;
+  color: #fff;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: .08em;
-  text-shadow: 0 1px 8px #fff;
+  text-shadow: 0 2px 10px #24313c;
   opacity: calc(1 - var(--hero-reveal));
   pointer-events: none;
 }
-.couple-stage-cue span { width: 17px; height: 27px; border: 1.5px solid currentColor; border-radius: 10px; }
-.couple-stage-cue span::after { display: block; width: 3px; height: 6px; margin: 5px auto; border-radius: 3px; background: currentColor; content: ""; animation: scroll-down 1.5s ease-in-out infinite; }
+.couple-film-cue span { width: 17px; height: 27px; border: 1.5px solid currentColor; border-radius: 10px; }
+.couple-film-cue span::after { display: block; width: 3px; height: 6px; margin: 5px auto; border-radius: 3px; background: currentColor; content: ""; animation: scroll-down 1.5s ease-in-out infinite; }
 .wedding-site .site-header { position: sticky; top: 0; z-index: 12; max-width: none; }
+@media (min-width: 701px) {
+  .couple-film-frame video,
+  .couple-film-frame img { object-position: center center; }
+}
 @media (max-width: 700px) {
   .wedding-site .couple-scroll-scene { height: 265svh; }
-  .couple-stage-arch-frame { width: 100vw; }
-  .couple-stage-couple { bottom: clamp(18px, 2.6svh, 26px); width: min(94vw, 500px); height: min(48svh, 450px); }
-  .couple-stage-bride { max-width: 62%; }
-  .couple-stage-groom { max-width: 39%; margin-left: clamp(-22px, -4vw, -8px); }
-  .wedding-site .couple-stage-copy .hero-copy { padding: 20px 22px; }
-  .wedding-site .couple-stage-copy .hero-copy h1 { font-size: clamp(50px, 15vw, 76px); }
-  .wedding-site .couple-stage-copy .hero-family,
-  .wedding-site .couple-stage-copy .hero-invitation { margin: 12px auto; font-size: 15px; }
-  .wedding-site .couple-stage-copy .hero-date { margin-top: 18px; font-size: 14px; }
-  .wedding-site .couple-stage-copy .hero-scroll { margin-top: 18px; }
+  .wedding-site .couple-film-copy .hero-copy { padding: 20px 22px; }
+  .wedding-site .couple-film-copy .hero-copy h1 { font-size: clamp(50px, 15vw, 76px); }
+  .wedding-site .couple-film-copy .hero-family,
+  .wedding-site .couple-film-copy .hero-invitation { margin: 12px auto; font-size: 15px; }
+  .wedding-site .couple-film-copy .hero-date { margin-top: 18px; font-size: 14px; }
+  .wedding-site .couple-film-copy .hero-scroll { margin-top: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wedding-site .couple-scroll-scene { height: 100svh; }
-  .couple-stage-cue { display: none; }
-  .couple-stage-copy { opacity: 1; transform: none; pointer-events: auto; }
-  .couple-stage-wash { opacity: 1; }
-  .couple-stage-art { filter: none; transform: none; }
-  .couple-stage-couple { transform: translateX(-50%); }
-  .couple-stage-couple img { animation: none; }
+  .couple-film-cue { display: none; }
+  .couple-film-copy { opacity: 1; transform: none; pointer-events: auto; }
+  .couple-film-wash { opacity: 1; }
+  .couple-film-frame video { display: none; }
+  .couple-reduced-poster { display: block; }
 }
 .wedding-site .vow-curtain-right { background: linear-gradient(245deg, #a36378, #c98d9e 47%, #97566e); }
 .wedding-site .countdown-section { border-block: 1px solid #d9e8ee; background: radial-gradient(ellipse at 50% 0, #fff 0 25%, #eff8fc 80%, #e7f2f8); color: #293946; }

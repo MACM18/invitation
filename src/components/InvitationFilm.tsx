@@ -12,7 +12,7 @@ export function InvitationFilm({ wedding, locale = "EN", onComplete, onReveal, o
   wedding: WeddingPageData; locale?: "EN" | "SI"; onComplete?: () => void; onReveal?: () => void; onPrepare?: () => void; label?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const stagePrefetchKey = useRef("");
+  const couplePrefetchKey = useRef("");
   const [portrait, setPortrait] = useState(true);
   const [configured, setConfigured] = useState(false);
   const [artworkReady, setArtworkReady] = useState(false);
@@ -28,7 +28,8 @@ export function InvitationFilm({ wedding, locale = "EN", onComplete, onReveal, o
   const customVideo = mediaPath(wedding[`opening${orientation}VideoKey`]);
   const src = (!useBundled && customVideo) || bundledVideo;
   const poster = mediaPath(wedding[`opening${orientation}PosterKey`]) || `/art/films/opening-${orientation.toLowerCase()}.webp`;
-  const stageArtwork = mediaPath(wedding[`couple${orientation}PosterKey`]) || "/art/story/wedding-stage.webp";
+  const nextPoster = mediaPath(wedding[`couple${orientation}PosterKey`]) || "/art/films/new-couple-first.webp";
+  const nextVideo = mediaPath(wedding[`couple${orientation}VideoKey`]) || `/api/films/new-couple-${portrait ? "mobile" : "desktop"}`;
   const mediaKey = src;
   const markMediaReady = useCallback((key: string, media: string) => setLoadedMedia((previous) => ({ ...previous, [`${key}:${media}`]: true })), []);
   const openingVideoBytesReady = Boolean(loadedMedia[`${mediaKey}:opening-bytes`]);
@@ -101,16 +102,27 @@ export function InvitationFilm({ wedding, locale = "EN", onComplete, onReveal, o
 
   useEffect(() => {
     if (!configured || !entranceMediaReady || (portrait && (!started || !openingFilmReady))) return;
-    const stageAssets = [stageArtwork, "/art/story/bride-standing.webp", "/art/story/groom-standing.webp"];
-    const key = JSON.stringify(stageAssets);
-    if (stagePrefetchKey.current === key) return;
-    stagePrefetchKey.current = key;
-    for (const src of stageAssets) {
-      const image = new window.Image();
-      image.fetchPriority = "low";
-      image.src = src;
-    }
-  }, [configured, entranceMediaReady, openingFilmReady, portrait, stageArtwork, started]);
+    const key = JSON.stringify([nextPoster, nextVideo]);
+    if (couplePrefetchKey.current === key) return;
+    couplePrefetchKey.current = key;
+
+    const image = new window.Image();
+    image.fetchPriority = "low";
+    image.src = nextPoster;
+
+    void fetch(nextVideo, { cache: "force-cache", credentials: "same-origin" })
+      .then(async (response) => {
+        if (!response.ok) return;
+        if (!response.body) { await response.arrayBuffer(); return; }
+        const reader = response.body.getReader();
+        try {
+          while (!(await reader.read()).done) { /* consume to populate the browser cache */ }
+        } finally {
+          reader.releaseLock();
+        }
+      })
+      .catch(() => { /* the couple video can load normally when its section appears */ });
+  }, [configured, entranceMediaReady, nextPoster, nextVideo, openingFilmReady, portrait, started]);
 
   useEffect(() => {
     if (!configured || portrait || entranceMediaReady) return;
