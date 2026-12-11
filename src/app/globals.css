@@ -559,20 +559,12 @@ button { color: inherit; }
 .letter-envelope:focus-visible { outline: 3px solid #a64b5a; outline-offset: 10px; border-radius: 9px; }
 .letter-envelope:disabled { cursor: default; }
 .letter-envelope-back { position: absolute; z-index: 2; inset: 0; border: 1px solid #b17a69; border-radius: 5px; background: linear-gradient(145deg, #9f4250, #712739 65%, #581d30); box-shadow: 0 28px 70px #4914253d; transition: opacity .5s ease, transform .6s ease; }
-.letter-envelope-insert { position: absolute; z-index: 3; inset: 4% 12% auto; height: 78%; display: grid; justify-items: center; align-content: center; gap: 12px; border: 1px solid #d5b18d; border-radius: 3px; background: linear-gradient(145deg, #fffaf0, #f0dfce); box-shadow: 0 5px 20px #38162230, inset 0 0 0 5px #fff9ee; transform: translateY(49%) scale(.92); opacity: .95; }
-.letter-insert-monogram { color: #872e43; font-family: var(--font-display, Georgia, serif); font-size: clamp(30px, 5vw, 48px); line-height: 1; }
-.letter-insert-monogram i { padding: 0 5px; color: #bd8b61; font-size: .62em; font-weight: 400; }
-.letter-insert-rule { width: 38%; height: 1px; background: linear-gradient(90deg, transparent, #bd8b61, transparent); }
-.letter-insert-rose { position: relative; width: 15px; height: 15px; border: 1px solid #a74855; border-radius: 70% 30% 70% 30%; transform: rotate(45deg); }
-.letter-insert-rose::before, .letter-insert-rose::after { position: absolute; content: ""; inset: 2px; border: 1px solid #a74855; border-radius: inherit; }
-.letter-insert-rose::after { inset: 5px; background: #a74855; }
 .letter-envelope-pocket { position: absolute; z-index: 4; inset: 0; background: linear-gradient(135deg, #bd6266, #873445 62%, #682336); clip-path: polygon(0 0, 50% 57%, 100% 0, 100% 100%, 0 100%); filter: drop-shadow(0 -2px 1px #e5c6a6); transform-origin: 50% 100%; transition: transform .8s cubic-bezier(.2,.7,.2,1), opacity .6s ease; }
 .letter-envelope-flap { position: absolute; z-index: 6; inset: 0 0 auto; height: 66%; border: 1px solid #cf9d7d; background: linear-gradient(150deg, #bd6064, #8c3443 78%); clip-path: polygon(0 0, 100% 0, 50% 78%); transform-origin: 50% 0; transition: transform 1s cubic-bezier(.25,.72,.2,1); backface-visibility: hidden; }
 .letter-wax-seal { position: absolute; z-index: 7; top: 53%; left: 50%; display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid #edc7a1; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #c96670, #8b263c 74%); color: #f8dfc5; box-shadow: 0 4px 15px #44152355, inset 0 0 0 3px #ffffff1c; transform: translate(-50%, -50%); transition: transform .7s cubic-bezier(.2,.8,.2,1), opacity .45s ease; }
 .letter-wax-seal svg { width: 21px; height: 21px; }
 .letter-envelope:hover:not(:disabled) .letter-wax-seal { box-shadow: 0 0 0 7px #bd526522, 0 4px 18px #44152355, inset 0 0 0 3px #ffffff1c; }
 .letter-envelope-opening { animation: letter-envelope-open 1.15s cubic-bezier(.2,.75,.2,1) both; }
-.letter-envelope-opening .letter-envelope-insert { animation: letter-insert-rise .95s cubic-bezier(.18,.78,.25,1) .42s both; }
 .letter-envelope-opening .letter-envelope-flap { transform: rotateX(178deg); }
 .letter-envelope-opening .letter-envelope-pocket { opacity: .18; transform: translateY(20%) rotateX(-38deg); }
 .letter-envelope-opening .letter-wax-seal { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(28deg); }
@@ -590,10 +582,9 @@ button { color: inherit; }
 .letter-cover-started .letter-cover-glow { opacity: 0; transition: opacity .45s ease; }
 .letter-cover-started .letter-envelope { animation: letter-envelope-disappear .65s ease 1s both; }
 .letter-cover-started .letter-opening-prompt { opacity: 0; transition: opacity .2s ease; }
-.letter-opening-prompt { margin: 0; color: #784453; font-size: 14px; letter-spacing: .035em; }
+.letter-opening-prompt { margin: 0; color: #5d2636; font-size: 15px; font-weight: 500; letter-spacing: .035em; text-shadow: 0 1px 0 #fff9f0; }
 @keyframes letter-glow-breathe { to { opacity: .66; transform: scale(1.035); } }
 @keyframes letter-envelope-open { 42% { transform: translateY(-8px) scale(1.035); } 100% { transform: translateY(-8px) scale(1.035); } }
-@keyframes letter-insert-rise { to { opacity: 1; transform: translateY(-31%) scale(1.04); } }
 @keyframes letter-envelope-disappear { to { opacity: 0; transform: translateY(-12px) scale(.94); } }
 @keyframes letter-shutter-left { to { transform: translateX(-104%) rotateY(-68deg); opacity: .25; } }
 @keyframes letter-shutter-right { to { transform: translateX(104%) rotateY(68deg); opacity: .25; } }

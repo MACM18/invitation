@@ -132,11 +132,6 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
           aria-expanded={started}
         >
           <span className="letter-envelope-back" />
-          <span className="letter-envelope-insert" aria-hidden="true">
-            <span className="letter-insert-monogram">{couple.brideName.trim().slice(0, 1)}<i>&amp;</i>{couple.groomName.trim().slice(0, 1)}</span>
-            <span className="letter-insert-rule" />
-            <span className="letter-insert-rose" />
-          </span>
           <span className="letter-envelope-pocket" />
           <span className="letter-envelope-flap" />
           <span className="letter-wax-seal"><FiHeart aria-hidden /></span>
