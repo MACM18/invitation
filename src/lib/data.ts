@@ -124,6 +124,7 @@ export async function getGuestByToken(token: string): Promise<GuestView | null> 
     id: guest.id,
     guestName: guest.guestName,
     maxGuests: guest.maxGuests,
+    rsvpEnabled: guest.rsvpEnabled,
     status: guest.status,
     attendingCount: guest.attendingCount,
     message: guest.message ?? "",

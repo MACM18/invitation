@@ -91,10 +91,10 @@ export function PetalWeather() {
       }
     }
 
-    function spawn(seed = false) {
+    function spawn() {
       const sprite = sprites[Math.floor(Math.random() * sprites.length)];
       const x = Math.random() * Math.max(1, width - sprite.width);
-      const petal = { sprite, x, y: seed ? Math.random() * height * .65 : -sprite.height, speed: height / (13 + Math.random() * 7), phase: Math.random() * Math.PI * 2, sway: 3 + Math.random() * 5 };
+      const petal = { sprite, x, y: -sprite.height, speed: height / (13 + Math.random() * 7), phase: Math.random() * Math.PI * 2, sway: 3 + Math.random() * 5 };
       petals.push(petal);
     }
 
@@ -170,14 +170,6 @@ export function PetalWeather() {
       previousScroll = window.scrollY;
     };
     resize();
-    // Start with a sparse bed touching the physical bottom edge.
-    for (let i = 0; i < Math.ceil(width / 22); i++) {
-      spawn();
-      const petal = petals.pop()!;
-      const x = Math.round(petal.x);
-      settle(petal, x, landingY(petal.sprite, x));
-    }
-    if (!motion.matches) for (let i = 0; i < 7; i++) spawn(true);
     syncMotion();
     const observer = new ResizeObserver(resize);
     observer.observe(layer);

@@ -20,6 +20,7 @@ export async function POST(request: Request) {
     const { prisma } = await import("@/lib/prisma");
     const guest = await prisma.guestInvitation.findUnique({ where: { tokenHash: hashInvitationToken(parsed.data.token) } });
     if (!guest || !guest.active) return NextResponse.json({ error: "This invitation link is no longer active." }, { status: 404 });
+    if (!guest.rsvpEnabled) return NextResponse.json({ error: "RSVPs are currently closed for this invitation." }, { status: 403 });
     const wedding = await prisma.wedding.findUnique({ where: { id: "main" }, select: { rsvpDeadline: true } });
     if (wedding?.rsvpDeadline && wedding.rsvpDeadline.getTime() < Date.now()) {
       return NextResponse.json({ error: "The RSVP deadline has passed. Please contact the couple directly." }, { status: 410 });

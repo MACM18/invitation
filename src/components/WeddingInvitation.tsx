@@ -43,6 +43,7 @@ const ui = {
     saving: "Sending...",
     success: "Your reply has been received. Thank you.",
     privateLink: "Your personal invitation link contains your RSVP. Please open the link sent to you to reply.",
+    rsvpClosed: "RSVPs are currently closed. Please contact the couple if your plans have changed.",
     notResponded: "Your reply has not been recorded yet.",
     accepted: "You have joyfully accepted.",
     declined: "You have let us know you cannot attend.",
@@ -80,6 +81,7 @@ const ui = {
     saving: "යවමින්...",
     success: "ඔබගේ පිළිතුර ලැබුණි. ස්තුතියි.",
     privateLink: "ඔබගේ පුද්ගලික ආරාධනා සබැඳියෙන් පිළිතුරු දෙන්න.",
+    rsvpClosed: "පිළිතුරු භාරගැනීම දැනට අවසන්. ඔබගේ සැලසුම් වෙනස් වී ඇත්නම් යුවළ අමතන්න.",
     notResponded: "ඔබගේ පිළිතුර තවම සටහන් කර නැත.",
     accepted: "ඔබ සතුටින් පැමිණෙන බව පිළිගෙන ඇත.",
     declined: "ඔබට පැමිණිය නොහැකි බව අපට දන්වා ඇත.",
@@ -348,7 +350,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
   const openInvitation = useCallback(() => {
     window.scrollTo(0, 0);
     setOpened(true);
-    if (guest && inviteToken && guest.status === "PENDING") {
+    if (guest && guest.rsvpEnabled && inviteToken && guest.status === "PENDING") {
       const key = "invitation-rsvp:" + guest.id;
       try {
         if (sessionStorage.getItem(key)) return;
@@ -380,7 +382,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
         <p>{dateLabel}{firstEvent ? " · " + firstEvent.venueName : ""}</p>
         <p>{copy.rsvpIntro}</p>
         {wedding.rsvpDeadline && <p className="rsvp-deadline">{labels.deadline} {formatDate(wedding.rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")}</p>}
-        {guest && inviteToken ? <RSVPForm locale={locale} token={inviteToken} guest={guest} /> : <p>{labels.privateLink}</p>}
+        {guest && inviteToken ? guest.rsvpEnabled ? <RSVPForm locale={locale} token={inviteToken} guest={guest} /> : <p className="reply-closed">{labels.rsvpClosed}</p> : <p>{labels.privateLink}</p>}
       </InvitationDialog>
       <div className={opened || revealing ? "invitation-content invitation-content-open" : "invitation-content"} aria-hidden={!opened} inert={!opened}>
         <header className="site-header">
@@ -427,6 +429,18 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           </div>
         </section>
 
+        <section className="countdown-section reveal-section" data-reveal>
+          <div className="countdown-inner">
+            <div className="countdown-heading">
+              <p className="eyebrow">{labels.countdown}</p>
+              <h2>{labels.day}</h2>
+              <div className="countdown-date">{dateLabel}</div>
+            </div>
+            <Countdown target={weddingDate} locale={locale} />
+            <a className="countdown-calendar" href="/api/calendar">{labels.saveDate}</a>
+          </div>
+        </section>
+
         {copy.storyBody && (
           <section className="story-section reveal-section" id="moments" data-reveal>
             <div className="section-heading">
@@ -436,7 +450,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <div className="story-scene">
               <div className="story-canvas" aria-hidden="true">
                 <span className="story-canvas-glow" />
-                <Image className="story-couple-photo" src={mediaPath(wedding.heroImageKey) || "/art/films/hero-landscape.webp"} alt="" width={600} height={800} unoptimized />
+                <Image className="story-couple-photo" src={mediaPath(wedding.heroImageKey) || "/art/films/hero-landscape.webp"} alt="" width={600} height={800} sizes="(max-width: 700px) 48vw, 300px" quality={92} />
                 <div className="story-arch-stage">
                   <Image className="story-rose-wing story-rose-wing-left" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 650px) 86vw, 500px" alt="" />
                   <Image className="story-rose-wing story-rose-wing-right" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 650px) 86vw, 500px" alt="" />
@@ -463,13 +477,6 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <div className="vow-curtain vow-curtain-left" aria-hidden="true"><span className="vow-curtain-rose" /></div>
             <div className="vow-curtain vow-curtain-right" aria-hidden="true"><span className="vow-curtain-rose" /></div>
           </div>
-        </section>
-
-        <section className="countdown-section reveal-section" data-reveal>
-          <p className="eyebrow">{labels.countdown}</p>
-          <div className="countdown-date">{dateLabel}</div>
-          <Countdown target={weddingDate} locale={locale} />
-          <a className="text-link" href="/api/calendar">{labels.saveDate}</a>
         </section>
 
         <section className="schedule-section reveal-section" id="details" data-reveal>
@@ -512,7 +519,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <div className="gallery-grid">
               {galleryImages.map((image, index) => (
                 <figure className={"gallery-image gallery-image-" + (index % 3)} data-reveal key={image.id}>
-                  <Image src={mediaPath(image.objectKey)} alt={locale === "SI" ? image.altSi : image.altEn} width={900} height={1100} unoptimized />
+                  <Image src={mediaPath(image.objectKey)} alt={locale === "SI" ? image.altSi : image.altEn} width={900} height={1100} sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 30vw" quality={92} />
                   {(locale === "SI" ? image.captionSi : image.captionEn) && (
                     <figcaption>{locale === "SI" ? image.captionSi : image.captionEn}</figcaption>
                   )}
@@ -552,7 +559,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           <h2 id="reply-title">{copy.rsvpTitle}</h2>
           <p>{copy.rsvpIntro}</p>
           {wedding.rsvpDeadline && <p className="reply-deadline">{labels.deadline} {formatDate(wedding.rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")}</p>}
-          <button className="button" onClick={() => setRsvpOpen(true)}>{labels.reply}</button>
+          {guest?.rsvpEnabled === false ? <p className="reply-closed">{labels.rsvpClosed}</p> : <button className="button" onClick={() => setRsvpOpen(true)}>{labels.reply}</button>}
         </section>
 
         {opened && guest && inviteToken && <GuestPhotoShare token={inviteToken} guestName={guest.guestName} locale={locale} />}
@@ -561,12 +568,12 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           <p className="eyebrow">{locale === "SI" ? "ආදරයෙන්" : "With love"}</p>
           <p className="footer-names">{copy.brideName} <span>&</span> {copy.groomName}</p>
           <p className="footer-closing">{copy.closingLine}</p>
-          <button className="button" onClick={() => setRsvpOpen(true)}>{guest?.status !== "PENDING" && guest ? (locale === "SI" ? "පිළිතුර බලන්න / වෙනස් කරන්න" : "View / update RSVP") : labels.reply}</button>
+          {guest?.rsvpEnabled !== false && <button className="button" onClick={() => setRsvpOpen(true)}>{guest?.status !== "PENDING" && guest ? (locale === "SI" ? "පිළිතුර බලන්න / වෙනස් කරන්න" : "View / update RSVP") : labels.reply}</button>}
           <a className="footer-back" href="#home" aria-label="Back to top"><FiArrowUp /></a>
         </footer>
       </div>
       {opened && <PetalWeather />}
-      {opened && <button className="floating-rsvp" onClick={() => setRsvpOpen(true)}><FiHeart aria-hidden />{labels.reply}</button>}
+      {opened && guest?.rsvpEnabled !== false && <button className="floating-rsvp" onClick={() => setRsvpOpen(true)}><FiHeart aria-hidden />{labels.reply}</button>}
     </main>
   );
 }

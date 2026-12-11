@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FiCamera, FiCheck, FiUploadCloud } from "react-icons/fi";
+import { optimizeImageUpload } from "@/lib/optimize-browser-image";
 
 export function GuestPhotoShare({ token, guestName, locale }: { token: string; guestName: string; locale: "EN" | "SI" }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -38,21 +39,22 @@ export function GuestPhotoShare({ token, guestName, locale }: { token: string; g
     let uploaded = 0;
     const failures: string[] = [];
     for (const file of Array.from(files)) {
-      if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size <= 0 || file.size > 10 * 1024 * 1024) {
-        failures.push(si ? "JPG, PNG, WebP හෝ AVIF ඡායාරූපයක් තෝරන්න (10 MB දක්වා)." : `${file.name}: choose a JPG, PNG, WebP or AVIF photo up to 10 MB.`);
+      if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size <= 0 || file.size > 40 * 1024 * 1024) {
+        failures.push(si ? "JPG, PNG, WebP හෝ AVIF ඡායාරූපයක් තෝරන්න (40 MB දක්වා)." : `${file.name}: choose a JPG, PNG, WebP or AVIF photo up to 40 MB.`);
         continue;
       }
-      const form = new FormData();
-      form.set("file", file);
-      if (uploaderName.trim()) form.set("uploaderName", uploaderName.trim());
       try {
+        const optimized = await optimizeImageUpload(file);
+        const form = new FormData();
+        form.set("file", optimized);
+        if (uploaderName.trim()) form.set("uploaderName", uploaderName.trim());
         const response = await fetch("/api/guest-photos", { method: "POST", body: form });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "Upload failed.");
         uploaded += 1;
         setStatus(si ? `ඡායාරූප ${uploaded}ක් බෙදා ගත්තා.` : `${uploaded} ${uploaded === 1 ? "photo" : "photos"} shared.`);
       } catch (reason) {
-        failures.push(reason instanceof Error ? reason.message : file.name);
+        failures.push(reason instanceof Error ? `${file.name}: ${reason.message}` : file.name);
       }
     }
     if (failures.length) setError(failures[0] + (failures.length > 1 ? ` (+${failures.length - 1})` : ""));
@@ -74,7 +76,7 @@ export function GuestPhotoShare({ token, guestName, locale }: { token: string; g
         <button className="guest-photo-button" type="button" onClick={() => inputRef.current?.click()} disabled={!ready || busy}>
           {busy ? <><FiUploadCloud aria-hidden />{si ? "බෙදාගනිමින්…" : "Sharing your photos…"}</> : <><FiCamera aria-hidden />{si ? "ඡායාරූප තෝරන්න" : "Choose photos to share"}</>}
         </button>
-        <small>{preparing ? (si ? "ආරක්ෂිත සම්බන්ධතාව සකසමින්…" : "Preparing your secure connection…") : si ? "JPG, PNG, WebP හෝ AVIF · එක් ඡායාරූපයකට 10 MB දක්වා" : "JPG, PNG, WebP or AVIF · up to 10 MB each · 50 photos per invitation"}</small>
+        <small>{preparing ? (si ? "ආරක්ෂිත සම්බන්ධතාව සකසමින්…" : "Preparing your secure connection…") : si ? "JPG, PNG, WebP හෝ AVIF · ඉහළ ගුණාත්මක WebP ලෙස සකසයි · 40 MB දක්වා" : "JPG, PNG, WebP or AVIF · converted to high-quality WebP · up to 40 MB before compression · 50 photos per invitation"}</small>
         {status && <p className="guest-photo-status" role="status"><FiCheck aria-hidden />{status}</p>}
         {error && <p className="guest-photo-error" role="alert">{error}</p>}
         {!ready && !preparing && <button className="text-link" type="button" onClick={() => { setError(""); setPreparing(true); setAttempt(value => value + 1); }}>{si ? "නැවත උත්සාහ කරන්න" : "Try connecting again"}</button>}

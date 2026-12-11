@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { optimizeImageUpload } from "@/lib/optimize-browser-image";
 
 export function MediaUpload({
   type,
@@ -18,9 +19,9 @@ export function MediaUpload({
     setBusy(true);
     setError("");
     const form = new FormData();
-    form.set("file", file);
     form.set("type", type);
     try {
+      form.set("file", type === "image" ? await optimizeImageUpload(file) : file);
       const response = await fetch("/api/admin/upload", { method: "POST", body: form });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Upload failed.");

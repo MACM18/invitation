@@ -33,6 +33,7 @@ export async function GET() {
         phone: true,
         maxGuests: true,
         active: true,
+        rsvpEnabled: true,
         status: true,
         attendingCount: true,
         message: true,
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
       couple?.groomName ?? "",
       guest.phone,
     );
-    return NextResponse.json({ guest: { id: guest.id, guestName: guest.guestName, phone: guest.phone, maxGuests: guest.maxGuests, active: true, status: guest.status, attendingCount: null, message: "" }, ...invitation });
+    return NextResponse.json({ guest: { id: guest.id, guestName: guest.guestName, phone: guest.phone, maxGuests: guest.maxGuests, active: true, rsvpEnabled: true, status: guest.status, attendingCount: null, message: "" }, ...invitation });
   } catch (error) {
     console.error("Failed to create guest invitation.", error);
     return NextResponse.json({ error: "The guest invitation could not be created." }, { status: 500 });

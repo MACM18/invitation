@@ -112,6 +112,7 @@ model GuestInvitation {
   maxGuests        Int          @default(1)
   tokenHash        String      @unique
   active           Boolean     @default(true)
+  rsvpEnabled      Boolean     @default(true)
   status           RsvpStatus  @default(PENDING)
   attendingCount   Int?
   message          String?

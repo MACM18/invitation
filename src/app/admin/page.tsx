@@ -30,6 +30,7 @@ export default async function AdminPage() {
           phone: true,
           maxGuests: true,
           active: true,
+          rsvpEnabled: true,
           status: true,
           attendingCount: true,
           message: true,

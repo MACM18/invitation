@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { FiHeart, FiDownload, FiPlus } from "react-icons/fi";
+import { FiHeart, FiDownload, FiPlus, FiTrash2 } from "react-icons/fi";
 import Link from "next/link";
 import type { GuestView, LocaleKey, WeddingCopy, WeddingPageData, WeddingSchedule } from "@/lib/types";
 import { dateTimeInput } from "@/lib/time";
@@ -112,6 +112,42 @@ function GuestRow({ guest, onChanged }: { guest: AdminGuest; onChanged: () => vo
   const [issuedLink, setIssuedLink] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
 
+  async function setRsvpEnabled(rsvpEnabled: boolean) {
+    setBusy(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/guests/" + guest.id, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ rsvpEnabled }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not update RSVP access.");
+      setNotice(rsvpEnabled ? "RSVP is enabled for this guest." : "RSVP is disabled for this guest.");
+      onChanged();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not update RSVP access.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteGuest() {
+    if (!window.confirm(`Delete ${guest.guestName} and their RSVP and uploaded photos? This cannot be undone.`)) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/admin/guests/" + guest.id, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not delete guest.");
+      onChanged();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not delete guest.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function updateGuest() {
     setBusy(true);
     setNotice("");
@@ -197,6 +233,8 @@ function GuestRow({ guest, onChanged }: { guest: AdminGuest; onChanged: () => vo
         <button className="admin-inline-button" type="button" onClick={updateGuest} disabled={busy}>Save guest</button>
         <button className="admin-inline-button" type="button" onClick={issueLink} disabled={busy || !guest.active}>Issue new link</button>
         <button className="admin-text-button" type="button" onClick={() => changeActive(!guest.active)} disabled={busy}>{guest.active ? "Disable link" : "Restore link"}</button>
+        <label className="guest-rsvp-toggle"><input type="checkbox" checked={guest.rsvpEnabled} onChange={(event) => void setRsvpEnabled(event.target.checked)} disabled={busy || !guest.active} /><span>Allow RSVP</span></label>
+        <button className="admin-text-button danger-text" type="button" onClick={() => void deleteGuest()} disabled={busy}><FiTrash2 aria-hidden /> Delete guest</button>
       </div>
       {issuedLink && (
         <div className="issued-link-panel">
@@ -215,6 +253,7 @@ function GuestRow({ guest, onChanged }: { guest: AdminGuest; onChanged: () => vo
 export function AdminEditor({ wedding, guests: initialGuests, email, databaseReady, photoCount }: Props) {
   const router = useRouter();
   const [section, setSection] = useState<"content" | "guests" | "photos">("content");
+  const [activeEditorSection, setActiveEditorSection] = useState("invitation-editor");
   const [locale, setLocale] = useState<LocaleKey>("EN");
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
@@ -236,6 +275,18 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
   const legacyMediaNeedsUpload = form.heroImageNeedsUpload || form.musicNeedsUpload || form.gallery.some((image) => image.needsUpload);
   const galleryMediaMissing = form.gallery.some((image) => !isMediaObjectKey(image.objectKey, "image"));
   const mediaNeedsAttention = legacyMediaNeedsUpload || galleryMediaMissing;
+
+  useEffect(() => {
+    const ids = ["invitation-editor", "schedule-editor", "gallery-editor"];
+    const targets = ids.map((id) => document.getElementById(id)).filter((node): node is HTMLElement => Boolean(node));
+    if (!targets.length) return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActiveEditorSection(visible.target.id);
+    }, { rootMargin: "-18% 0px -62% 0px", threshold: [0, 0.15, 0.35] });
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [section]);
 
   function updateCopy(key: keyof WeddingCopy, value: string) {
     setForm((current) => ({
@@ -373,9 +424,9 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
           <div className="admin-editor-layout">
             <aside className="admin-editor-sidebar">
               <p className="admin-kicker">Edit sections</p>
-              <button className="sidebar-current"><span>01</span> Invitation details</button>
-              <button onClick={() => document.getElementById("schedule-editor")?.scrollIntoView({ behavior: "smooth", block: "start" })}><span>02</span> Wedding schedule</button>
-              <button onClick={() => document.getElementById("gallery-editor")?.scrollIntoView({ behavior: "smooth", block: "start" })}><span>03</span> Photos & music</button>
+              <button className={activeEditorSection === "invitation-editor" ? "sidebar-current" : "sidebar-nav-item"} aria-current={activeEditorSection === "invitation-editor" ? "location" : undefined} onClick={() => document.getElementById("invitation-editor")?.scrollIntoView({ behavior: "smooth", block: "start" })}><span>01</span> Invitation details</button>
+              <button className={activeEditorSection === "schedule-editor" ? "sidebar-current" : "sidebar-nav-item"} aria-current={activeEditorSection === "schedule-editor" ? "location" : undefined} onClick={() => document.getElementById("schedule-editor")?.scrollIntoView({ behavior: "smooth", block: "start" })}><span>02</span> Wedding schedule</button>
+              <button className={activeEditorSection === "gallery-editor" ? "sidebar-current" : "sidebar-nav-item"} aria-current={activeEditorSection === "gallery-editor" ? "location" : undefined} onClick={() => document.getElementById("gallery-editor")?.scrollIntoView({ behavior: "smooth", block: "start" })}><span>03</span> Photos & music</button>
               <div className="admin-sidebar-tip"><FiHeart aria-hidden /><p>Changes go live when you save. Preview your invitation before sharing.</p></div>
             </aside>
 
@@ -391,7 +442,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                 </div>
               </div>
 
-              <div className="admin-panel">
+              <div className="admin-panel" id="invitation-editor">
                 <div className="admin-panel-heading"><span>01</span><div><h3>Words for your day</h3><p>These details appear on the public invitation.</p></div></div>
                 <div className="admin-field-grid">
                   {copyFields.map(({ key, label, multiline }) => (
@@ -433,7 +484,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
 
               <div className="admin-panel" id="gallery-editor">
                 <div className="admin-panel-heading"><span>03</span><div><h3>Photos & music</h3><p>Uploads stay in your private bucket and guests load them through this invitation.</p></div></div>
-                <div className="admin-field-grid"><label className="admin-field admin-field-wide"><span><input type="checkbox" checked={form.showFaithNote} onChange={(event) => setForm((current) => ({ ...current, showFaithNote: event.target.checked }))} /> Show scripture with ceremony details</span></label>
+                <div className="admin-field-grid"><label className="admin-field admin-field-wide admin-checkbox-field"><span><input type="checkbox" checked={form.showFaithNote} onChange={(event) => setForm((current) => ({ ...current, showFaithNote: event.target.checked }))} /> Show scripture with ceremony details</span></label>
                   {(["opening", "hero"] as const).flatMap((scene) => (["Portrait", "Landscape"] as const).map((orientation) => {
                     const videoKey = `${scene}${orientation}VideoKey` as const;
                     const posterKey = `${scene}${orientation}PosterKey` as const;
@@ -443,7 +494,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                       <video style={{ width: "100%", maxHeight: 240 }} controls preload="none" src={mediaPath(form[videoKey]) || `/art/films/${scene}-${orientation.toLowerCase()}.mp4`} poster={mediaPath(form[posterKey]) || `/art/films/${scene}-${orientation.toLowerCase()}.webp`} />
                       <div className="upload-row"><MediaUpload type="video" onUploaded={(key) => setForm((current) => ({ ...current, [videoKey]: key }))} />
                       {form[videoKey] && <button type="button" onClick={() => setForm((current) => ({ ...current, [videoKey]: "" }))}>Use default film</button>}</div>
-                      {form[posterKey] && <Image src={mediaPath(form[posterKey])} width={180} height={120} alt="Film poster" unoptimized style={{ objectFit: "contain" }} />}
+                      {form[posterKey] && <Image src={mediaPath(form[posterKey])} width={180} height={120} alt="Film poster" sizes="180px" quality={92} style={{ objectFit: "contain" }} />}
                       <div className="upload-row"><MediaUpload type="image" onUploaded={(key) => setForm((current) => ({ ...current, [posterKey]: key }))} />
                       {form[posterKey] && <button type="button" onClick={() => setForm((current) => ({ ...current, [posterKey]: "" }))}>Use default poster</button>}</div>
                     </div>;
@@ -459,7 +510,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                   <div className="admin-field admin-field-wide">
                     <span>Cover photo</span>
                     <div className="admin-media-control">
-                      {mediaPath(form.heroImageKey) ? <div className="admin-media-preview"><Image src={mediaPath(form.heroImageKey)} alt="Cover photo preview" width={180} height={130} unoptimized /></div> : <small>No cover photo uploaded.</small>}
+                      {mediaPath(form.heroImageKey) ? <div className="admin-media-preview"><Image src={mediaPath(form.heroImageKey)} alt="Cover photo preview" width={180} height={130} sizes="180px" quality={92} /></div> : <small>No cover photo uploaded.</small>}
                       <div className="upload-row">
                         <MediaUpload type="image" onUploaded={(objectKey) => setForm((current) => ({ ...current, heroImageKey: objectKey, heroImageNeedsUpload: false }))} />
                         {(form.heroImageKey || form.heroImageNeedsUpload) && <button className="admin-text-button danger-text" type="button" onClick={() => setForm((current) => ({ ...current, heroImageKey: "", heroImageNeedsUpload: false }))}>Remove photo</button>}
@@ -487,7 +538,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                 <div className="admin-gallery-list">
                   {form.gallery.map((image, index) => (
                     <article className="admin-gallery-row" key={image.id}>
-                      <div className="gallery-thumb">{mediaPath(image.objectKey) && <Image src={mediaPath(image.objectKey)} alt="" width={100} height={100} unoptimized />}</div>
+                      <div className="gallery-thumb">{mediaPath(image.objectKey) && <Image src={mediaPath(image.objectKey)} alt="" width={100} height={100} sizes="100px" quality={92} />}</div>
                       <div className="admin-gallery-fields">
                         <div className="admin-field-grid">
                           <div className="admin-field admin-field-wide"><span>Private S3 image</span><div className="upload-row"><MediaUpload type="image" onUploaded={(objectKey) => setForm((current) => ({ ...current, gallery: current.gallery.map((item, itemIndex) => itemIndex === index ? { ...item, objectKey, needsUpload: false } : item) }))} />{image.needsUpload && <small className="admin-error">Upload this image again.</small>}</div></div>

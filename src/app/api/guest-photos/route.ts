@@ -10,10 +10,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const imageTypes: Record<string, { extension: string; matches: (bytes: Buffer) => boolean }> = {
-  "image/jpeg": { extension: "jpg", matches: (bytes) => bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff },
-  "image/png": { extension: "png", matches: (bytes) => bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) },
   "image/webp": { extension: "webp", matches: (bytes) => bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP" },
-  "image/avif": { extension: "avif", matches: (bytes) => bytes.length >= 12 && bytes.toString("ascii", 4, 8) === "ftyp" && ["avif", "avis"].includes(bytes.toString("ascii", 8, 12)) },
 };
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_UPLOADS_PER_INVITATION = 50;
@@ -29,7 +26,7 @@ export async function POST(request: Request) {
   const file = form?.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "Choose a photo to upload." }, { status: 400 });
   const imageType = imageTypes[file.type];
-  if (!imageType) return NextResponse.json({ error: "Choose a JPG, PNG, WebP, or AVIF photo." }, { status: 400 });
+  if (!imageType) return NextResponse.json({ error: "Choose a photo. It is converted to high-quality WebP on your device before upload." }, { status: 400 });
   if (file.size <= 0 || file.size > MAX_FILE_BYTES) return NextResponse.json({ error: "Each photo must be smaller than 10 MB." }, { status: 413 });
   const bytes = Buffer.from(await file.arrayBuffer());
   if (!imageType.matches(bytes.subarray(0, 16))) return NextResponse.json({ error: "The photo file could not be verified. Choose a valid image." }, { status: 400 });

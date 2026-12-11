@@ -102,7 +102,11 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
         onEnded={done}
         onError={() => setFailed(true)}
       />}
+      <div className="letter-shutters" aria-hidden="true"><span /><span /></div>
       <div className="letter-window-frame" aria-hidden="true" />
+      <div className="letter-reveal-light" aria-hidden="true">
+        <i /><i /><i /><i /><i /><i /><i /><i />
+      </div>
       <div className="letter-cover-glow" aria-hidden="true" />
       <div className="letter-cover-content">
         <button
@@ -114,12 +118,16 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
           aria-expanded={started}
         >
           <span className="letter-envelope-back" />
+          <span className="letter-envelope-insert" aria-hidden="true">
+            <span className="letter-insert-monogram">{couple.brideName.trim().slice(0, 1)}<i>&amp;</i>{couple.groomName.trim().slice(0, 1)}</span>
+            <span className="letter-insert-rule" />
+            <span className="letter-insert-rose" />
+          </span>
           <span className="letter-envelope-pocket" />
           <span className="letter-envelope-flap" />
           <span className="letter-wax-seal"><FiHeart aria-hidden /></span>
         </button>
         {!started && <p className="letter-opening-prompt">{locale === "SI" ? "ආරාධනා පත්‍රය විවෘත කරන්න" : "Tap the letter to open"}</p>}
-        <button className="letter-skip" type="button" onClick={done}>{locale === "SI" ? "ආරාධනය වෙත යන්න" : "Skip to invitation"}</button>
       </div>
     </div>;
   }
