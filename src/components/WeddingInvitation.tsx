@@ -474,8 +474,8 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
               <h2>{copy.brideName} <span>&</span> {copy.groomName}</h2>
               <p className="vow-date">{dateLabel}</p>
             </div>
-            <div className="vow-curtain vow-curtain-left" aria-hidden="true"><span className="vow-curtain-rose" /></div>
-            <div className="vow-curtain vow-curtain-right" aria-hidden="true"><span className="vow-curtain-rose" /></div>
+            <div className="vow-curtain vow-curtain-left" aria-hidden="true"><span className="vow-curtain-rose" /><span className="vow-door-handle" /></div>
+            <div className="vow-curtain vow-curtain-right" aria-hidden="true"><span className="vow-curtain-rose" /><span className="vow-door-handle" /></div>
           </div>
         </section>
 
