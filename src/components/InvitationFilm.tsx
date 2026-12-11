@@ -104,6 +104,20 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
       />}
       <div className="letter-shutters" aria-hidden="true"><span /><span /></div>
       <div className="letter-window-frame" aria-hidden="true" />
+      <svg className="letter-threadwork" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g className="letter-thread-main">
+          <path d="M600 450 C574 403 533 392 496 363 C445 324 433 282 456 247 C479 213 524 224 538 258 C551 289 523 318 493 309" />
+          <path transform="translate(1200 0) scale(-1 1)" d="M600 450 C574 403 533 392 496 363 C445 324 433 282 456 247 C479 213 524 224 538 258 C551 289 523 318 493 309" />
+          <path d="M600 450 C572 496 531 510 481 529 C424 550 391 591 402 633 C413 675 456 690 478 659 C497 632 477 604 449 607" />
+          <path transform="translate(1200 0) scale(-1 1)" d="M600 450 C572 496 531 510 481 529 C424 550 391 591 402 633 C413 675 456 690 478 659 C497 632 477 604 449 607" />
+        </g>
+        <g className="letter-thread-leaves">
+          <path d="M496 363 C470 334 447 337 435 343 C441 366 461 379 496 363Z" />
+          <path d="M481 529 C451 505 429 513 416 523 C429 545 451 550 481 529Z" />
+          <path transform="translate(1200 0) scale(-1 1)" d="M496 363 C470 334 447 337 435 343 C441 366 461 379 496 363Z" />
+          <path transform="translate(1200 0) scale(-1 1)" d="M481 529 C451 505 429 513 416 523 C429 545 451 550 481 529Z" />
+        </g>
+      </svg>
       <div className="letter-reveal-light" aria-hidden="true">
         <i /><i /><i /><i /><i /><i /><i /><i />
       </div>

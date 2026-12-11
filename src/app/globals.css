@@ -540,6 +540,9 @@ button { color: inherit; }
 .letter-shutters span::after { position: absolute; content: ""; left: 50%; top: 50%; width: min(34vw, 350px); aspect-ratio: 1; border: 1px solid #e4bf8d55; border-radius: 50%; background: radial-gradient(ellipse at center, #f4d9b314 0 10%, transparent 10.5% 24%, #f4d9b314 24.5% 25%, transparent 25.5% 45%, #f4d9b314 45.5% 46%, transparent 46.5%); transform: translate(-50%, -50%) rotate(45deg); }
 .letter-window-frame { position: absolute; z-index: 3; top: 44%; left: 50%; width: min(230px, 56vw); height: clamp(190px, 32vh, 285px); border: 2px solid #ebc69b; border-radius: 50% 50% 0 0; background: linear-gradient(90deg, transparent calc(50% - 1px), #e8c59a99 50%, transparent calc(50% + 1px)), linear-gradient(0deg, transparent calc(50% - 1px), #e8c59a99 50%, transparent calc(50% + 1px)); box-shadow: 0 0 0 8px #fff3df44, inset 0 0 0 7px #fff5e344; opacity: 0; transform: translate(-50%, -50%) scale(.18); pointer-events: none; }
 .letter-window-frame::before { position: absolute; inset: 9px; border: 1px solid #fae5c588; border-radius: inherit; content: ""; }
+.letter-threadwork { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; pointer-events: none; }
+.letter-threadwork path { fill: none; stroke: #f1d1a0; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 900; stroke-dashoffset: 900; filter: drop-shadow(0 0 5px #f7dbaa88); }
+.letter-thread-leaves path { stroke: #e9bd83; stroke-width: 1.1; }
 .letter-reveal-light { position: absolute; z-index: 4; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; }
 .letter-reveal-light i { position: absolute; left: 50%; top: 50%; width: 11px; height: 21px; border-radius: 90% 10% 80% 20%; background: linear-gradient(145deg, #fff5d9, #d28b79); box-shadow: 0 0 18px #fff0c9; opacity: 0; }
 .letter-reveal-light i:nth-child(1) { --drift: -37vw; --rise: -30vh; --turn: -130deg; }
@@ -575,6 +578,10 @@ button { color: inherit; }
 .letter-envelope-opening .letter-wax-seal { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(28deg); }
 .letter-cover-started .letter-window-video { animation: letter-window-reveal 1.75s cubic-bezier(.64,.02,.18,1) .12s both; }
 .letter-cover-started .letter-window-frame { animation: letter-window-frame-expand 1.75s cubic-bezier(.64,.02,.18,1) .12s both; }
+.letter-cover-started .letter-threadwork { animation: letter-threadwork-fade 2.4s ease-out .28s both; }
+.letter-cover-started .letter-thread-main path { animation: letter-thread-draw 1.7s cubic-bezier(.2,.72,.2,1) .32s both; }
+.letter-cover-started .letter-thread-main path:nth-child(n + 3) { animation-delay: .55s; }
+.letter-cover-started .letter-thread-leaves path { animation: letter-thread-draw .9s ease-out .9s both; }
 .letter-cover-started .letter-shutters { visibility: visible; }
 .letter-cover-started .letter-shutters span { animation: letter-shutter-left 1.35s cubic-bezier(.65,.02,.2,1) .16s both; }
 .letter-cover-started .letter-shutters span + span { animation-name: letter-shutter-right; }
@@ -592,6 +599,8 @@ button { color: inherit; }
 @keyframes letter-shutter-right { to { transform: translateX(104%) rotateY(68deg); opacity: .25; } }
 @keyframes letter-light-bloom { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes letter-petal-burst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.35) rotate(0); } 16% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--drift)), calc(-50% + var(--rise))) scale(.45) rotate(var(--turn)); } }
+@keyframes letter-threadwork-fade { 0% { opacity: 0; } 15%, 66% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes letter-thread-draw { to { stroke-dashoffset: 0; } }
 @keyframes letter-window-reveal { 0% { opacity: 0; clip-path: ellipse(0% 0% at 50% 44%); } 18% { opacity: 1; clip-path: ellipse(12% 14% at 50% 44%); } 100% { opacity: 1; clip-path: ellipse(140% 130% at 50% 44%); } }
 @keyframes letter-window-frame-expand { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.18); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(.32); } 78% { opacity: .8; transform: translate(-50%, -50%) scale(5.5); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(10); } }
 .film-entry { position: relative; display: grid; justify-items: center; gap: 24px; padding: 24px; text-align: center; }
@@ -985,7 +994,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 }
 @media (prefers-reduced-motion: reduce) {
   .invitation-content, .letter-envelope *, .letter-window-video, .letter-window-frame { transition: none; animation: none !important; }
-  .letter-shutters, .letter-reveal-light { visibility: hidden; animation: none !important; }
+  .letter-shutters, .letter-reveal-light, .letter-threadwork { visibility: hidden; animation: none !important; }
 }
 
 /* Admin dashboard readability */
