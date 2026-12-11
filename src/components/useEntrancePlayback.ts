@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
 const LETTER_TRACE_AND_FLAP_MS = 4_950;
-const MAX_OPENING_SEQUENCE_MS = 9_600;
+const MAX_OPENING_SEQUENCE_MS = 16_000;
 const FALLBACK_COMPLETION_MS = 6_250;
 
 // Start the entrance film once, after the envelope animation has finished.

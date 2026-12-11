@@ -491,7 +491,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                     return <div className="admin-field admin-field-wide" key={videoKey}>
                       <strong>{scene === "opening" ? "Opening film" : "Garden loop"} — {orientation === "Portrait" ? "Mobile (9:16)" : "Desktop (16:9)"}</strong>
                       <small>Silent H.264 MP4, up to 15 MB. Upload a matching poster for slow connections and reduced motion.</small>
-                      <video style={{ width: "100%", maxHeight: 240 }} controls preload="none" src={mediaPath(form[videoKey]) || `/art/films/${scene}-${orientation.toLowerCase()}.mp4`} poster={mediaPath(form[posterKey]) || `/art/films/${scene}-${orientation.toLowerCase()}.webp`} />
+                      <video style={{ width: "100%", maxHeight: 240 }} controls preload="none" src={mediaPath(form[videoKey]) || `/art/films/new/${scene}-${orientation.toLowerCase()}.mp4`} poster={mediaPath(form[posterKey]) || `/art/films/${scene}-${orientation.toLowerCase()}.webp`} />
                       <div className="upload-row"><MediaUpload type="video" onUploaded={(key) => setForm((current) => ({ ...current, [videoKey]: key }))} />
                       {form[videoKey] && <button type="button" onClick={() => setForm((current) => ({ ...current, [videoKey]: "" }))}>Use default film</button>}</div>
                       {form[posterKey] && <Image src={mediaPath(form[posterKey])} width={180} height={120} alt="Film poster" sizes="180px" quality={92} style={{ objectFit: "contain" }} />}
