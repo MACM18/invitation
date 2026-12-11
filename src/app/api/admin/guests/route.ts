@@ -4,6 +4,7 @@ import { isAdminAuthenticated, isSameOrigin } from "@/lib/session";
 import { createInvitationToken, hashInvitationToken } from "@/lib/tokens";
 import { getPublicSiteUrl } from "@/lib/public-site-url";
 import { toWhatsAppNumber } from "@/lib/whatsapp-phone";
+import { buildInvitationWhatsAppMessage } from "@/lib/whatsapp-message";
 
 const createGuestSchema = z.object({
   guestName: z.string().trim().min(1).max(160),
@@ -13,7 +14,7 @@ const createGuestSchema = z.object({
 
 function shareUrl(base: string, token: string, guestName: string, brideName: string, groomName: string, phone?: string | null) {
   const link = new URL("/i/" + token, base).toString();
-  const message = "Dear " + guestName + ", " + groomName + " and " + brideName + " warmly invite you to celebrate their wedding. Please reply here: " + link;
+  const message = buildInvitationWhatsAppMessage({ guestName, groomName, brideName, link });
   const digits = toWhatsAppNumber(phone);
   const wa = new URL("https://wa.me/" + digits);
   wa.searchParams.set("text", message);
