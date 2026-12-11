@@ -104,7 +104,6 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
 
   const open = () => {
     if (startedRef.current || finishing.current) return;
-    if (reducedMotion) { done(); return; }
     startedRef.current = true;
     startTime.current = performance.now();
     setStarted(true);
@@ -115,7 +114,7 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
       introReady.current = true;
       lastTime.current = 0;
       play();
-    }, LETTER_TRACE_AND_FLAP_MS);
+    }, reducedMotion ? 0 : LETTER_TRACE_AND_FLAP_MS);
   };
 
   const onPlaying = () => {

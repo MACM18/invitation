@@ -18,7 +18,6 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
   const [loadedMedia, setLoadedMedia] = useState<Record<string, boolean>>({});
   const [downloadProgress, setDownloadProgress] = useState<Record<string, number>>({});
   const [loadingScreenDismissed, setLoadingScreenDismissed] = useState(false);
-  const [still, setStill] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [paused, setPaused] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -30,13 +29,13 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
   const src = (!useBundled && customVideo) || bundledVideo;
   const poster = mediaPath(wedding[`${prefix}${orientation}PosterKey`]) || `/art/films/${prefix}-${orientation.toLowerCase()}.webp`;
   const heroPoster = mediaPath(wedding[`${"hero"}${orientation}PosterKey`]) || `/art/films/hero-${orientation.toLowerCase()}.webp`;
-  const mediaKey = JSON.stringify([src, heroPoster, still]);
+  const mediaKey = JSON.stringify([src, heroPoster]);
   const markMediaReady = useCallback((key: string, media: string) => setLoadedMedia((previous) => ({ ...previous, [`${key}:${media}`]: true })), []);
   const heroPosterReady = Boolean(loadedMedia[`${mediaKey}:hero-poster`]);
   const openingVideoBytesReady = Boolean(loadedMedia[`${mediaKey}:opening-bytes`]);
   const openingFilmReady = Boolean(loadedMedia[`${mediaKey}:opening-film`]);
-  const entranceMediaReady = configured && artworkReady && heroPosterReady && (still || failed || (openingVideoBytesReady && openingFilmReady));
-  const entrance = useEntrancePlayback({ videoRef: ref, enabled: opening, canPlay: configured && !still && !failed && openingVideoBytesReady && openingFilmReady, reducedMotion, src, onPrepare, onReveal, onComplete });
+  const entranceMediaReady = configured && artworkReady && heroPosterReady && (failed || (openingVideoBytesReady && openingFilmReady));
+  const entrance = useEntrancePlayback({ videoRef: ref, enabled: opening, canPlay: configured && !failed && openingVideoBytesReady && openingFilmReady, reducedMotion, src, onPrepare, onReveal, onComplete });
   const { started, leaving, paused: entrancePaused } = entrance;
 
   function mediaFailed() {
@@ -50,18 +49,15 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
   useEffect(() => {
     const query = matchMedia("(max-width: 700px)");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean; effectiveType?: string } }).connection;
     const update = () => {
       if (!opening || !entrance.startedRef.current) setPortrait(query.matches);
       setConfigured(true);
       setReducedMotion(motion.matches);
-      setStill(motion.matches || Boolean(connection?.saveData) || (!opening && ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "")));
     };
     update();
     query.addEventListener("change", update);
     motion.addEventListener("change", update);
-    connection?.addEventListener("change", update);
-    return () => { connection?.removeEventListener("change", update); query.removeEventListener("change", update); motion.removeEventListener("change", update); };
+    return () => { query.removeEventListener("change", update); motion.removeEventListener("change", update); };
   }, [opening, entrance.startedRef]);
 
   useEffect(() => {
@@ -78,7 +74,6 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
     };
     warmImage(heroPoster, "hero-poster");
 
-    if (still) return;
     const controller = new AbortController();
     const warmVideo = async (url: string, media: string) => {
       try {
@@ -108,7 +103,7 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
     };
     void warmVideo(src, "opening-bytes");
     return () => controller.abort();
-  }, [configured, heroPoster, markMediaReady, opening, mediaKey, src, still]);
+  }, [configured, heroPoster, markMediaReady, opening, mediaKey, src]);
 
   useEffect(() => {
     if (entranceMediaReady) onPrepare?.();
@@ -122,7 +117,7 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
 
   useEffect(() => {
     const video = ref.current;
-    if (!video || opening || !active || still || failed) return;
+    if (!video || opening || !active || failed) return;
     let visible = false;
     const sync = () => {
       if (visible && !document.hidden && !paused) void video.play().catch(() => setPaused(true));
@@ -132,11 +127,11 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
     observer.observe(video);
     document.addEventListener("visibilitychange", sync);
     return () => { observer.disconnect(); document.removeEventListener("visibilitychange", sync); video.pause(); };
-  }, [active, opening, paused, still, src, failed]);
+  }, [active, opening, paused, src, failed]);
 
   if (opening) {
     const couple = wedding.translations[locale];
-    const openingFilmProgress = still || failed ? 1 : downloadProgress[`${mediaKey}:opening-bytes`] || Number(openingVideoBytesReady || openingFilmReady);
+    const openingFilmProgress = failed ? 1 : downloadProgress[`${mediaKey}:opening-bytes`] || Number(openingVideoBytesReady || openingFilmReady);
     const loadingProgress = Math.round(Number(artworkReady) * 20 + openingFilmProgress * 65 + Number(heroPosterReady) * 15);
 
     return <div className={`film-cover letter-cover${started ? " letter-cover-started" : ""}${entrance.visible ? " letter-cover-film-visible" : ""}${entrancePaused ? " letter-cover-paused" : ""}${leaving ? " film-leaving" : ""}`}>
@@ -144,7 +139,7 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
         <Image className="letter-cover-art" src={openingRoses} alt="" preload unoptimized
           sizes="(max-width: 1028px) 105vw, 1080px" onLoad={() => setArtworkReady(true)} onError={() => setArtworkReady(true)} />
       </div>
-      {configured && !still && !failed && <video
+      {configured && !failed && <video
         className="letter-window-video"
         ref={ref}
         src={openingVideoBytesReady ? src : undefined}
@@ -257,8 +252,8 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
 
   return <div className="hero-film">
     <div className="film-scenery" style={poster ? { backgroundImage: `url("${poster}")` } : undefined} />
-    {src && !still && !failed && active && <video key={src} ref={ref} src={src} poster={poster || undefined} muted playsInline loop preload="none" aria-hidden="true"
+    {src && !failed && active && <video key={src} ref={ref} src={src} poster={poster || undefined} autoPlay muted playsInline loop preload="auto" aria-hidden="true"
       onError={mediaFailed} />}
-    {src && !still && !failed && active && <button className="film-control" onClick={() => setPaused(!paused)} aria-label={paused ? "Play garden film" : "Pause garden film"}>{paused ? <FiPlay /> : <FiPause />}</button>}
+    {src && !failed && active && <button className="film-control" onClick={() => setPaused(!paused)} aria-label={paused ? "Play garden film" : "Pause garden film"}>{paused ? <FiPlay /> : <FiPause />}</button>}
   </div>;
 }
