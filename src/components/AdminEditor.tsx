@@ -551,8 +551,8 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                     const defaultVideo = scene === "couple" ? `/api/films/new-couple-${orientation === "Portrait" ? "mobile" : "desktop"}` : `/api/films/opening-${orientation === "Portrait" ? "portrait-mobile" : "landscape"}`;
                     const defaultPoster = scene === "couple" ? "/art/films/new-couple-first.webp" : `/art/films/opening-${orientation.toLowerCase()}.webp`;
                     return <div className="admin-field admin-field-wide" key={videoKey}>
-                      <strong>{scene === "opening" ? "Opening film" : "Couple scroll film"} — {orientation === "Portrait" ? "Mobile portrait" : "Desktop full-screen crop"}</strong>
-                      <small>{scene === "couple" ? "This film follows the envelope and moves with scrolling. Desktop fills the screen and crops the top and bottom of portrait footage." : "This film plays when the envelope opens."} Silent H.264 MP4, up to 15 MB.</small>
+                      <strong>{scene === "opening" ? "Opening film" : "Couple scroll film"} — {orientation === "Portrait" ? "Mobile portrait" : "Desktop landscape (16:9)"}</strong>
+                      <small>{scene === "couple" ? `This film follows the envelope and moves with scrolling. ${orientation === "Landscape" ? "Use a 1920×1080 (16:9) landscape source for a crisp desktop frame." : "Use a portrait source framed for mobile screens."}` : "This film plays when the envelope opens."} Silent H.264 MP4, up to 15 MB.</small>
                       <video style={{ width: "100%", maxHeight: 240 }} controls preload="none" src={mediaPath(form[videoKey]) || defaultVideo} poster={mediaPath(form[posterKey]) || defaultPoster} />
                       <div className="upload-row"><MediaUpload type="video" onUploaded={(key) => setForm((current) => ({ ...current, [videoKey]: key }))} />
                       {form[videoKey] && <button type="button" onClick={() => setForm((current) => ({ ...current, [videoKey]: "" }))}>Use default film</button>}</div>

@@ -174,11 +174,10 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
     const showStaticScenes = () => {
       scene?.style.setProperty("--scene-progress", "1");
       const stageWidth = scene?.querySelector<HTMLElement>(".story-canvas")?.clientWidth ?? 540;
-      const travel = Math.min(96, Math.round(stageWidth * 0.16));
-      scene?.style.setProperty("--climber-travel", `${travel}px`);
-      scene?.style.setProperty("--climber-travel-reverse", `${-travel}px`);
-      scene?.style.setProperty("--climber-rise", "-70px");
-      scene?.style.setProperty("--climber-opacity", "1");
+      const travel = Math.min(stageWidth < 520 ? 20 : 34, Math.round(stageWidth * (stageWidth < 520 ? 0.06 : 0.075)));
+      scene?.style.setProperty("--character-travel-bride", `${travel}px`);
+      scene?.style.setProperty("--character-travel-groom", `${-travel}px`);
+      scene?.style.setProperty("--character-opacity", "1");
       scene?.style.setProperty("--story-shift", "0px");
       vows?.style.setProperty("--vow-progress", "1");
       vows?.style.setProperty("--vow-reveal", "1");
@@ -196,11 +195,10 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
         const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.82 - bounds.top) / distance));
         scene.style.setProperty("--scene-progress", progress.toFixed(3));
         const stageWidth = scene.querySelector<HTMLElement>(".story-canvas")?.clientWidth ?? 540;
-        const travel = Math.round(progress * Math.min(96, stageWidth * 0.16));
-        scene.style.setProperty("--climber-travel", `${travel}px`);
-        scene.style.setProperty("--climber-travel-reverse", `${-travel}px`);
-        scene.style.setProperty("--climber-rise", `${Math.round(80 - progress * 150)}px`);
-        scene.style.setProperty("--climber-opacity", Math.min(1, Math.max(0, (progress - 0.04) / 0.32)).toFixed(3));
+        const travel = Math.round(progress * Math.min(stageWidth < 520 ? 20 : 34, stageWidth * (stageWidth < 520 ? 0.06 : 0.075)));
+        scene.style.setProperty("--character-travel-bride", `${travel}px`);
+        scene.style.setProperty("--character-travel-groom", `${-travel}px`);
+        scene.style.setProperty("--character-opacity", Math.min(1, Math.max(0, (progress - 0.04) / 0.32)).toFixed(3));
         scene.style.setProperty("--story-shift", `${Math.round((1 - progress) * 32)}px`);
       }
       if (vows) {
@@ -356,11 +354,11 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
                 <span className="story-canvas-glow" />
                 <div className="story-stage-world">
                   <Image className="story-stage-art" src="/art/story/wedding-stage.webp" alt="" width={1200} height={800} sizes="(max-width: 700px) 92vw, 520px" />
-                  <div className="story-climber story-climber-bride">
-                    <Image className="story-climber-art story-bride-art" src="/art/story/bride-climbing.webp" alt="" width={640} height={640} sizes="(max-width: 700px) 36vw, 190px" />
+                  <div className="story-character story-character-bride">
+                    <Image className="story-character-art story-bride-art" src="/art/story/bride-standing.webp" alt="" width={744} height={1258} sizes="(max-width: 700px) 54vw, 220px" />
                   </div>
-                  <div className="story-climber story-climber-groom">
-                    <Image className="story-climber-art story-groom-art" src="/art/story/groom-climbing.webp" alt="" width={600} height={900} sizes="(max-width: 700px) 26vw, 140px" />
+                  <div className="story-character story-character-groom">
+                    <Image className="story-character-art story-groom-art" src="/art/story/groom-standing.webp" alt="" width={500} height={1553} sizes="(max-width: 700px) 38vw, 160px" />
                   </div>
                 </div>
               </div>
