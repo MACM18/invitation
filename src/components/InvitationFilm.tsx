@@ -12,6 +12,7 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
   wedding: WeddingPageData; locale?: "EN" | "SI"; opening?: boolean; active?: boolean; onComplete?: () => void; onReveal?: () => void; onPrepare?: () => void; label?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const heroPrefetchKey = useRef("");
   const [portrait, setPortrait] = useState(true);
   const [configured, setConfigured] = useState(false);
   const [artworkReady, setArtworkReady] = useState(false);
@@ -33,23 +34,26 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
   const customVideo = mediaPath(wedding[`${prefix}${orientation}VideoKey`]);
   const src = (!useBundled && customVideo) || bundledVideo;
   const poster = mediaPath(wedding[`${prefix}${orientation}PosterKey`]) || `/art/films/${prefix}-${orientation.toLowerCase()}.webp`;
-  const heroPoster = mediaPath(wedding[`${"hero"}${orientation}PosterKey`]) || `/art/films/hero-${orientation.toLowerCase()}.webp`;
-  const mediaKey = JSON.stringify([src, heroPoster]);
+  const heroPoster = mediaPath(wedding[`hero${orientation}PosterKey`]) || `/art/films/hero-${orientation.toLowerCase()}.webp`;
+  const heroVideo = mediaPath(wedding[`hero${orientation}VideoKey`]) || `/api/films/${portrait ? "hero-portrait-mobile-pingpong" : "hero-landscape-pingpong"}`;
+  const mediaKey = src;
   const markMediaReady = useCallback((key: string, media: string) => setLoadedMedia((previous) => ({ ...previous, [`${key}:${media}`]: true })), []);
-  const heroPosterReady = Boolean(loadedMedia[`${mediaKey}:hero-poster`]);
   const openingVideoBytesReady = Boolean(loadedMedia[`${mediaKey}:opening-bytes`]);
   const openingFilmReady = Boolean(loadedMedia[`${mediaKey}:opening-film`]);
-  const entranceMediaReady = configured && artworkReady && heroPosterReady && (failed || (openingVideoBytesReady && openingFilmReady));
-  const entrance = useEntrancePlayback({ videoRef: ref, enabled: opening, canPlay: configured && !failed && openingVideoBytesReady && openingFilmReady, reducedMotion, src, onPrepare, onReveal, onComplete });
+  const [openingPosterVisible, setOpeningPosterVisible] = useState(false);
+  const showOpeningPoster = useCallback(() => setOpeningPosterVisible(true), []);
+  const entranceMediaReady = configured && artworkReady && (failed || (openingVideoBytesReady && openingFilmReady));
+  const entrance = useEntrancePlayback({ videoRef: ref, enabled: opening, canPlay: configured && !failed && openingVideoBytesReady && openingFilmReady, reducedMotion, src, onPrepare, onReveal, onComplete, onFallback: showOpeningPoster });
   const { started, leaving, paused: entrancePaused } = entrance;
 
-  function mediaFailed() {
+  const mediaFailed = useCallback(() => {
     if (customVideo && !useBundled) setUseBundled(true);
     else {
       setFailed(true);
+      if (opening) setOpeningPosterVisible(true);
       if (opening) entrance.fallback();
     }
-  }
+  }, [customVideo, entrance.fallback, opening, useBundled]);
 
   useEffect(() => {
     const query = matchMedia("(max-width: 700px)");
@@ -68,16 +72,6 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
   useEffect(() => {
     if (!opening || !configured) return;
     const currentKey = mediaKey;
-
-    const warmImage = (url: string, media: string) => {
-      const image = new window.Image();
-      const ready = () => markMediaReady(currentKey, media);
-      image.onload = ready;
-      image.onerror = ready;
-      image.src = url;
-      if (image.complete) ready();
-    };
-    warmImage(heroPoster, "hero-poster");
 
     const controller = new AbortController();
     const warmVideo = async (url: string, media: string) => {
@@ -108,7 +102,37 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
     };
     void warmVideo(src, "opening-bytes");
     return () => controller.abort();
-  }, [configured, heroPoster, markMediaReady, opening, mediaKey, src]);
+  }, [configured, markMediaReady, opening, mediaKey, src]);
+
+  useEffect(() => {
+    if (!opening || !configured || !entranceMediaReady) return;
+    const key = JSON.stringify([heroPoster, heroVideo]);
+    if (heroPrefetchKey.current === key) return;
+    heroPrefetchKey.current = key;
+
+    const image = new window.Image();
+    image.fetchPriority = "low";
+    image.src = heroPoster;
+
+    void fetch(heroVideo, { cache: "force-cache", credentials: "same-origin" })
+      .then(async (response) => {
+        if (!response.ok) return;
+        if (!response.body) { await response.arrayBuffer(); return; }
+        const reader = response.body.getReader();
+        try {
+          while (!(await reader.read()).done) { /* consume to populate the browser cache */ }
+        } finally {
+          reader.releaseLock();
+        }
+      })
+      .catch(() => { /* the hero video can load normally when its section appears */ });
+  }, [configured, entranceMediaReady, heroPoster, heroVideo, opening]);
+
+  useEffect(() => {
+    if (!opening || !configured || entranceMediaReady) return;
+    const timer = window.setTimeout(mediaFailed, 30_000);
+    return () => window.clearTimeout(timer);
+  }, [configured, entranceMediaReady, mediaFailed, opening]);
 
   useEffect(() => {
     if (entranceMediaReady) onPrepare?.();
@@ -136,10 +160,10 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
 
   if (opening) {
     const couple = wedding.translations[locale];
-    const openingFilmProgress = failed ? 1 : downloadProgress[`${mediaKey}:opening-bytes`] || Number(openingVideoBytesReady || openingFilmReady);
-    const loadingProgress = Math.round(Number(artworkReady) * 20 + openingFilmProgress * 65 + Number(heroPosterReady) * 15);
+    const openingFilmProgress = failed ? 1 : Math.max(downloadProgress[`${mediaKey}:opening-bytes`] || 0, Number(openingVideoBytesReady || openingFilmReady));
+    const loadingProgress = Math.round(Number(artworkReady) * 30 + openingFilmProgress * 70);
 
-    return <div className={`film-cover letter-cover${started ? " letter-cover-started" : ""}${entrance.visible ? " letter-cover-film-visible" : ""}${entrancePaused ? " letter-cover-paused" : ""}${leaving ? " film-leaving" : ""}`}>
+    return <div className={`film-cover letter-cover${started ? " letter-cover-started" : ""}${entrance.visible ? " letter-cover-film-visible" : ""}${openingPosterVisible ? " letter-cover-poster-visible" : ""}${entrancePaused ? " letter-cover-paused" : ""}${leaving ? " film-leaving" : ""}`}>
       <div className="letter-cover-florals" aria-hidden="true">
         <Image className="letter-cover-art" src={openingRoses} alt="" preload unoptimized
           sizes="(max-width: 1028px) 105vw, 1080px" onLoad={() => setArtworkReady(true)} onError={() => setArtworkReady(true)} />
@@ -158,6 +182,7 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
         onEnded={entrance.done}
         onError={mediaFailed}
       />}
+      {openingPosterVisible && <Image className="letter-window-poster" src={poster} alt="" fill unoptimized sizes="100vw" />}
       {(!entranceMediaReady || !loadingScreenDismissed) && <div className={`letter-loading-screen${entranceMediaReady ? " is-complete" : ""}`} role="status" aria-live="polite" aria-label={locale === "SI" ? "ආරාධනය සූදානම් කරමින්" : "Preparing your invitation"}>
         <div className="letter-loading-wash" aria-hidden="true" />
         <div className="letter-loading-bloom" aria-hidden="true">

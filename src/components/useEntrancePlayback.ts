@@ -7,7 +7,7 @@ const MAX_OPENING_SEQUENCE_MS = 16_000;
 const FALLBACK_COMPLETION_MS = 6_250;
 
 // Start the entrance film once, after the envelope animation has finished.
-export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion, src, onPrepare, onReveal, onComplete }: {
+export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion, src, onPrepare, onReveal, onComplete, onFallback }: {
   videoRef: RefObject<HTMLVideoElement | null>;
   enabled: boolean;
   canPlay: boolean;
@@ -16,6 +16,7 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
   onPrepare?: () => void;
   onReveal?: () => void;
   onComplete?: () => void;
+  onFallback?: () => void;
 }) {
   const [started, setStarted] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -70,12 +71,11 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
     videoRef.current?.pause();
     requestedVideo.current = null;
     setBlocked(false);
-    // A playback failure should finish the letter choreography cleanly; never
-    // substitute a still gate image for the entrance film.
     setVisible(false);
+    onFallback?.();
     prepare();
     watchdog.current = setTimeout(done, Math.max(0, FALLBACK_COMPLETION_MS - (performance.now() - startTime.current)));
-  }, [clearPlaybackTimers, done, prepare, videoRef]);
+  }, [clearPlaybackTimers, done, onFallback, prepare, videoRef]);
 
   const watchProgress = useCallback(() => {
     if (watchdog.current) clearTimeout(watchdog.current);

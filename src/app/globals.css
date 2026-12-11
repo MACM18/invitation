@@ -565,6 +565,8 @@ button { color: inherit; }
 .letter-loading-caption { color: #7a5b5b; font-size: 12px; letter-spacing: .06em; }
 .letter-window-video { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.025); transition: opacity .3s ease, transform .65s ease; pointer-events: none; }
 .letter-cover-film-visible .letter-window-video { opacity: 1; transform: none; }
+.letter-window-poster { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+.letter-cover-poster-visible .letter-window-poster { opacity: 1; }
 .letter-envelope-trace { position: absolute; z-index: 8; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; pointer-events: none; }
 .letter-envelope-trace path { stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .letter-trace-halo, .letter-trace-stem, .letter-trace-stem-highlight, .letter-trace-branch, .letter-trace-tendril { fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; }
