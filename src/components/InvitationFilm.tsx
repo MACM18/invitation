@@ -37,8 +37,8 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
   const openingVideoBytesReady = Boolean(loadedMedia[`${mediaKey}:opening-bytes`]);
   const openingFilmReady = Boolean(loadedMedia[`${mediaKey}:opening-film`]);
   const preloadTimedOut = Boolean(loadedMedia[`${mediaKey}:timeout`]);
-  const entranceMediaReady = configured && artworkReady && openingPosterReady && heroPosterReady && (still || preloadTimedOut || openingVideoBytesReady);
-  const entrance = useEntrancePlayback({ videoRef: ref, enabled: opening, canPlay: configured && !still && !failed && !preloadTimedOut, reducedMotion, src, onPrepare, onReveal, onComplete });
+  const entranceMediaReady = configured && artworkReady && openingPosterReady && heroPosterReady && (still || preloadTimedOut || (openingVideoBytesReady && openingFilmReady));
+  const entrance = useEntrancePlayback({ videoRef: ref, enabled: opening, canPlay: configured && !still && !failed && !preloadTimedOut && openingVideoBytesReady, reducedMotion, src, onPrepare, onReveal, onComplete });
   const { started, leaving } = entrance;
 
   function mediaFailed() {
@@ -120,6 +120,12 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
   }, [entranceMediaReady, onPrepare]);
 
   useEffect(() => {
+    if (!opening || !openingVideoBytesReady || openingFilmReady || preloadTimedOut) return;
+    const timer = window.setTimeout(() => markMediaReady(mediaKey, "timeout"), 4000);
+    return () => window.clearTimeout(timer);
+  }, [markMediaReady, mediaKey, opening, openingFilmReady, openingVideoBytesReady, preloadTimedOut]);
+
+  useEffect(() => {
     if (!entranceMediaReady) return;
     const timer = window.setTimeout(() => setLoadingScreenDismissed(true), 500);
     return () => window.clearTimeout(timer);
@@ -159,7 +165,7 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
         playsInline
         preload="auto"
         aria-hidden="true"
-        onCanPlayThrough={() => markMediaReady(mediaKey, "opening-film")}
+        onCanPlay={() => markMediaReady(mediaKey, "opening-film")}
         onPlaying={entrance.onPlaying}
         onTimeUpdate={entrance.onTimeUpdate}
         onEnded={entrance.done}

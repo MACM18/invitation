@@ -5,8 +5,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 const LETTER_TRACE_AND_FLAP_MS = 4_950;
 const MAX_OPENING_SEQUENCE_MS = 9_600;
 
-// The first play request belongs to the click. Hold its first frame while the
-// envelope opens, then play the entire entrance instead of hiding its beginning.
+// Start the entrance film once, after the envelope animation has finished.
 export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion, src, onPrepare, onReveal, onComplete }: {
   videoRef: RefObject<HTMLVideoElement | null>;
   enabled: boolean;
@@ -28,6 +27,9 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
   const finishing = useRef(false);
   const fallingBack = useRef(false);
   const lastTime = useRef(0);
+  const requestedVideo = useRef<HTMLVideoElement | null>(null);
+  const playAttempt = useRef(0);
+  const previousSrc = useRef(src);
   const introTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const watchdog = useRef<ReturnType<typeof setTimeout> | null>(null);
   const deadline = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -79,11 +81,16 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
     if (finishing.current || fallingBack.current) return;
     const video = videoRef.current;
     if (!video) { fallback(); return; }
+    if (requestedVideo.current === video) return;
+    requestedVideo.current = video;
+    const attempt = ++playAttempt.current;
     video.muted = true;
     void video.play().catch((error: unknown) => {
+      if (attempt !== playAttempt.current) return;
       if (finishing.current || fallingBack.current) return;
       const name = (error as { name?: string }).name;
-      // Pausing the primed first frame or changing a failed source can abort play.
+      if (requestedVideo.current === video) requestedVideo.current = null;
+      // Changing a failed source can abort playback on the old video element.
       if (name === "AbortError") return;
       if (name === "NotAllowedError") setBlocked(true);
       else fallback();
@@ -101,19 +108,15 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
     deadline.current = setTimeout(done, MAX_OPENING_SEQUENCE_MS);
     introTimer.current = setTimeout(() => {
       introReady.current = true;
+      lastTime.current = 0;
       play();
     }, LETTER_TRACE_AND_FLAP_MS);
-    play();
   };
 
   const onPlaying = () => {
     const video = videoRef.current;
     if (!video || !startedRef.current || finishing.current || fallingBack.current) return;
-    if (!introReady.current) {
-      video.pause();
-      video.currentTime = 0;
-      return;
-    }
+    if (!introReady.current) return;
     setVisible(true);
     setBlocked(false);
     watchProgress();
@@ -130,9 +133,16 @@ export function useEntrancePlayback({ videoRef, enabled, canPlay, reducedMotion,
   };
 
   useEffect(() => {
+    if (previousSrc.current !== src) {
+      previousSrc.current = src;
+      requestedVideo.current = null;
+      playAttempt.current += 1;
+    }
     if (!enabled || !startedRef.current || finishing.current || fallingBack.current) return;
     if (!canPlay) fallback();
-    else play();
+    // Source changes may need a new element, but must never start the clip
+    // before the envelope has finished opening.
+    else if (introReady.current) play();
   }, [canPlay, enabled, fallback, play, src]);
 
   useEffect(() => () => {

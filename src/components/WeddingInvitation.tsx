@@ -552,6 +552,8 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <Image className="venue-rose-arch" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 650px) 85vw, 420px" alt="" />
             <FiHeart className="venue-cross" />
             {firstEvent && <span className="venue-reveal-name">{firstEvent.venueName}</span>}
+            <span className="venue-curtain venue-curtain-left" />
+            <span className="venue-curtain venue-curtain-right" />
             <span className="venue-door venue-door-left"><span className="venue-door-handle"><FiHeart /></span></span>
             <span className="venue-door venue-door-right"><span className="venue-door-handle"><FiHeart /></span></span>
           </div>

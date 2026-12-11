@@ -51,7 +51,8 @@ Small roses and sage leaves bloom along both paths as they draw. When the stroke
 reach the corners, the flap opens and the entrance film begins.
 The letter-to-film sequence completes within ten seconds. No second envelope or
 door overlay is added. The invitation begins loading after the opening media is
-ready, then fades in during the film transition. An 18-second asset timeout uses
+ready, then fades in during the film transition. The opening video must be ready
+to play before the envelope becomes clickable. Download or decode timeouts use
 the still poster so the loading screen cannot remain blocked.
 
 Reduced-motion skips the entrance; save-data uses a brief poster transition.

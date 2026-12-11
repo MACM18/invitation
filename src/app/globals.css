@@ -313,6 +313,7 @@ button { color: inherit; }
 .venue-door-right { right: 0; transform: rotateY(calc(var(--venue-progress) * 92deg)); transform-origin: right center; }
 .venue-door-right .venue-door-handle { left: 12%; }
 .venue-door-handle svg { width: 15px !important; height: 15px !important; }
+.venue-curtain { display: none; }
 
 .rsvp-section { position: relative; display: grid; grid-template-columns: 1fr .85fr; align-items: center; gap: 9%; max-width: 1080px; margin: 0 auto; padding: 92px 8vw 110px; border-top: 1px solid #f2eeee; }
 .rsvp-section::before { position: absolute; right: -40px; bottom: -34px; width: 260px; height: 155px; background: url('/art/rose-garland.webp') center / contain no-repeat; content: ""; opacity: .56; pointer-events: none; }
@@ -479,7 +480,12 @@ button { color: inherit; }
   .gallery-image img { height: 220px; }
   .venue-section { grid-template-columns: 1fr; gap: 34px; padding: 65px 27px 76px; }
   .venue-copy { padding-right: 0; }
-  .venue-art { min-height: 280px; }
+  .venue-art { min-height: clamp(360px, 112vw, 470px); perspective: none; }
+  .venue-art::after { display: none; }
+  .venue-curtain { position: absolute; z-index: 3; top: 0; bottom: 0; display: block; width: 52%; background: repeating-linear-gradient(90deg, transparent 0 8%, rgba(255, 224, 206, .11) 9%, transparent 13% 20%), linear-gradient(90deg, #5c2032 0%, #803447 24%, #a4505c 50%, #783044 82%, #4f1d2d 100%); box-shadow: inset -14px 0 24px #42182855, 0 8px 24px #682d3b33; transform: scaleX(calc(1 - var(--venue-progress))); }
+  .venue-curtain-left { left: 0; transform-origin: left center; }
+  .venue-curtain-right { right: 0; transform-origin: right center; background-image: repeating-linear-gradient(90deg, transparent 0 8%, rgba(255, 224, 206, .11) 9%, transparent 13% 20%), linear-gradient(270deg, #5c2032 0%, #803447 24%, #a4505c 50%, #783044 82%, #4f1d2d 100%); box-shadow: inset 14px 0 24px #42182855, 0 8px 24px #682d3b33; }
+  .venue-door { display: none; }
   .rsvp-section { grid-template-columns: 1fr; gap: 33px; padding: 72px 24px 78px; }
   .rsvp-section::before { width: 145px; height: 125px; right: -32px; bottom: -12px; }
   .rsvp-panel { padding: 22px 20px; }
