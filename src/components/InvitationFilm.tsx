@@ -181,7 +181,7 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
           type="button"
           onClick={entrance.open}
           disabled={started || !entranceMediaReady}
-          aria-label={`${label}: ${couple.brideName} and ${couple.groomName}`}
+          aria-label={`${label}: ${couple.groomName} and ${couple.brideName}`}
           aria-expanded={started}
         >
           <span className="letter-envelope-back" />

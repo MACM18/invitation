@@ -13,7 +13,7 @@ const createGuestSchema = z.object({
 
 function shareUrl(base: string, token: string, guestName: string, brideName: string, groomName: string, phone?: string | null) {
   const link = new URL("/i/" + token, base).toString();
-  const message = "Dear " + guestName + ", " + brideName + " and " + groomName + " warmly invite you to celebrate their wedding. Please reply here: " + link;
+  const message = "Dear " + guestName + ", " + groomName + " and " + brideName + " warmly invite you to celebrate their wedding. Please reply here: " + link;
   const digits = toWhatsAppNumber(phone);
   const wa = new URL("https://wa.me/" + digits);
   wa.searchParams.set("text", message);

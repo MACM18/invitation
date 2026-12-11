@@ -391,7 +391,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
         <header className="site-header">
           <a href="#home" className="brand-lockup" aria-label="Back to the invitation cover">
             <FiHeart className="brand-mark" aria-hidden />
-            <span>{copy.brideName} <i>&</i> {copy.groomName}</span>
+            <span>{copy.groomName} <i>&</i> {copy.brideName}</span>
           </a>
           <nav className="site-nav" aria-label="Invitation sections">
             <a href="#home">{labels.home}</a>
@@ -417,7 +417,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           <div className="hero-copy" data-reveal>
             <p className="eyebrow"><span className="eyebrow-dot" />{labels.together}</p>
             {guest && <p className="personal-greeting">{locale === "SI" ? "ආදරණීය" : "Dear"} {guest.guestName}</p>}
-            <h1><span className="hero-name hero-name-first">{copy.brideName}</span><span className="name-ampersand">&</span><span className="hero-name hero-name-last">{copy.groomName}</span></h1>
+            <h1><span className="hero-name hero-name-first">{copy.groomName}</span><span className="name-ampersand">&</span><span className="hero-name hero-name-last">{copy.brideName}</span></h1>
             <p className="hero-family">{copy.familyLine}</p>
             <p className="hero-invitation">{copy.invitationLine}</p>
             <div className="hero-date">
@@ -476,7 +476,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <div className="vow-content">
               <FiHeart className="vow-emblem" aria-hidden />
               <p className="eyebrow">{locale === "SI" ? "අප ආදරය කරන අය සමඟ" : "Together, with everyone we love"}</p>
-              <h2>{copy.brideName} <span>&</span> {copy.groomName}</h2>
+              <h2>{copy.groomName} <span>&</span> {copy.brideName}</h2>
               <p className="vow-date">{dateLabel}</p>
             </div>
             <div className="vow-curtain vow-curtain-left" aria-hidden="true"><span className="vow-curtain-rose" /><span className="vow-door-handle" /></div>
@@ -573,7 +573,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
 
         <footer className="site-footer">
           <p className="eyebrow">{locale === "SI" ? "ආදරයෙන්" : "With love"}</p>
-          <p className="footer-names">{copy.brideName} <span>&</span> {copy.groomName}</p>
+          <p className="footer-names">{copy.groomName} <span>&</span> {copy.brideName}</p>
           <p className="footer-closing">{copy.closingLine}</p>
           {guest?.rsvpEnabled !== false && <button className="button" onClick={() => setRsvpOpen(true)}>{guest?.status !== "PENDING" && guest ? (locale === "SI" ? "පිළිතුර බලන්න / වෙනස් කරන්න" : "View / update RSVP") : labels.reply}</button>}
           <a className="footer-back" href="#home" aria-label="Back to top"><FiArrowUp /></a>

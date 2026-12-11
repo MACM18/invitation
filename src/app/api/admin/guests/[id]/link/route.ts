@@ -23,7 +23,7 @@ export async function POST(request: Request, context: RouteContext) {
       select: { brideName: true, groomName: true },
     });
     const link = new URL("/i/" + token, siteUrl).toString();
-    const message = "Dear " + existing.guestName + ", " + (couple?.brideName ?? "the couple") + " and " + (couple?.groomName ?? "") + " warmly invite you to celebrate their wedding. Please reply here: " + link;
+    const message = "Dear " + existing.guestName + ", " + (couple?.groomName ?? "the couple") + " and " + (couple?.brideName ?? "") + " warmly invite you to celebrate their wedding. Please reply here: " + link;
     const whatsapp = new URL("https://wa.me/" + toWhatsAppNumber(existing.phone));
     whatsapp.searchParams.set("text", message);
     return NextResponse.json({ link, whatsappUrl: whatsapp.toString() });
