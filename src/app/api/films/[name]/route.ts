@@ -13,13 +13,15 @@ const filmNames = new Set([
   "opening-landscape",
   "hero-portrait",
   "hero-landscape",
+  "hero-landscape-pingpong",
+  "hero-portrait-mobile-pingpong",
 ]);
 
 async function getFilm(context: RouteContext) {
   const { name } = await context.params;
   if (!filmNames.has(name)) return null;
 
-  const filePath = path.join(process.cwd(), "public", "art", "films", "new", `${name}.mp4`);
+  const filePath = path.join(process.cwd(), "public", "art", "films", `${name}.mp4`);
   try {
     return { filePath, metadata: await stat(filePath) };
   } catch {
