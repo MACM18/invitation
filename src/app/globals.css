@@ -525,7 +525,6 @@ button { color: inherit; }
 .wedding-site { background: #fff9f3; font-size: 18px; --ink: #401d28; --muted: #71545c; }
 .wedding-site svg { flex-shrink: 0; }
 .site-header { background: #fff9f3; }
-.site-nav button { border: 0; background: none; cursor: pointer; font-size: inherit; }
 .site-nav, .header-actions, .language-button { font-size: 14px; }
 .brand-mark { width: 22px; height: 22px; }
 .hero-section { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr; max-width: none; place-items: center; min-height: 92svh; padding: 70px 24px; color: #fff8ed; text-align: center; }
@@ -695,16 +694,7 @@ button { color: inherit; }
 .site-footer .footer-back { z-index: 3; }
 .petal-weather { position: fixed; z-index: 8; inset: 0; overflow: hidden; pointer-events: none; }
 .petal-pile-canvas, .petal-fall-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.floating-rsvp { position: fixed; bottom: 20px; right: 20px; z-index: 10; display: flex; align-items: center; gap: 10px; border: 1px solid #d6ad8b; border-radius: 40px; padding: 14px 24px; background: #70253b; color: #fff4e8; box-shadow: 0 6px 24px #401d2833; cursor: pointer; }
-.invitation-dialog { border: 1px solid #d5b799; border-radius: 6px; padding: clamp(24px, 5vw, 48px); width: min(620px, calc(100% - 24px)); max-height: 90svh; overflow: auto; background: #fffaf3; color: #401d28; }
-.invitation-dialog::backdrop { background: #27101ecc; backdrop-filter: blur(8px); }
-.invitation-dialog h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 5vw, 48px); line-height: 1.2; margin: 12px 0; }
-.invitation-dialog p, .invitation-dialog label, .invitation-dialog legend, .invitation-dialog input, .invitation-dialog textarea { font-size: 16px; }
-.invitation-dialog .rsvp-form { margin-top: 24px; }
-.dialog-close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: transparent; cursor: pointer; }
-.explore-first { display: block; margin: 18px auto 0; border: 0; background: none; text-decoration: underline; cursor: pointer; padding: 12px; }
-.invitation-dialog .button { font-size: 17px; }
-.invitation-dialog .field-help, .invitation-dialog .form-feedback, .rsvp-deadline { font-size: 14px; }
+.rsvp-deadline { font-size: 14px; }
 .stepper button { display: grid; place-items: center; }
 button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offset: 5px; }
 @media(max-width: 700px) {
@@ -747,7 +737,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 @keyframes film-cover-arrive { from { opacity: 0; } to { opacity: 1; } }
 @media(prefers-reduced-motion: reduce) { .film-cover { animation: none; } }
 @media(prefers-reduced-motion: reduce) { .letter-cover-glow, .letter-envelope, .letter-loading-ornament, .letter-loading-ornament circle:first-child { animation: none; } }
-.site-nav a, .site-nav button { font-size: 14px; }
+.site-nav a { font-size: 14px; }
 .film-cover .film-scenery { background-size: cover; }
 .film-cover.film-leaving { animation: film-cover-leave .4s ease both; pointer-events: none; }
 @keyframes film-cover-leave { to { opacity: 0; transform: scale(1.025); } }
@@ -757,7 +747,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 .gallery-image figcaption { font-size: 14px; }
 @media(prefers-reduced-motion: reduce) { .film-cover.film-leaving { animation: none; } }
 .story-arch-stage { opacity: 1; transform: none; }
-.invitation-dialog .eyebrow { padding-right: 30px; font-size: 13px; line-height: 1.8; }
 /* Admin workspace */
 .admin-app { min-height: 100vh; background: #fcfbfb; }
 .admin-header {
@@ -1037,7 +1026,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 .guest-photo-button { font-size: 16px; }
 .guest-photo-copy > small { font-size: 13px; color: #66545a; }
 .guest-photo-art { border-radius: 48% 48% 6px 6px; background: linear-gradient(#fff4ea99, #fff4eacc), url('/art/rose-story-arch.webp') center / cover; }
-.floating-rsvp { bottom: max(20px, env(safe-area-inset-bottom)); }
+.reply-rsvp-panel { width: min(100%, 680px); margin: 32px auto 0; padding: clamp(20px, 4vw, 38px); border: 1px solid #e9d1d1; background: #fffdfb; box-shadow: 0 18px 50px #70253b12; text-align: left; }
+.reply-rsvp-panel .guest-name { text-align: center; font: italic 24px/1.4 var(--serif); color: #70253b; }
+.reply-private-note { margin: 32px auto 0 !important; color: #765d60 !important; font-size: 15px !important; }
+.site-footer a.button { display: inline-flex; justify-content: center; text-decoration: none; }
 @media (max-width: 700px) {
   .hero-film .film-control { top: 66px; }
   .schedule-card-ceremony { padding-top: 52px; border-radius: 80px 80px 6px 6px; }

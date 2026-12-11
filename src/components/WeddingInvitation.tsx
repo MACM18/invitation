@@ -7,7 +7,6 @@ import { formatDate, formatTime } from "@/lib/time";
 import { mediaPath } from "@/lib/media";
 import { FiHeart, FiArrowUp, FiMinus, FiPlus, FiMusic, FiPause, FiMapPin, FiCheckCircle } from "react-icons/fi";
 import { InvitationFilm } from "./InvitationFilm";
-import { InvitationDialog } from "./InvitationDialog";
 import { GuestPhotoShare } from "./GuestPhotoShare";
 import { PetalWeather } from "./PetalWeather";
 
@@ -230,7 +229,6 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
   const [opened, setOpened] = useState(false);
   const [revealing, setRevealing] = useState(false);
   const [prepared, setPrepared] = useState(false);
-  const [rsvpOpen, setRsvpOpen] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const musicRef = useRef<HTMLAudioElement | null>(null);
 
@@ -328,11 +326,11 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
-    if (!opened || rsvpOpen) document.body.style.overflow = "hidden";
+    if (!opened) document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [opened, rsvpOpen]);
+  }, [opened]);
 
   useEffect(() => {
     if (!musicPath || !opened) return;
@@ -353,15 +351,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
   const openInvitation = useCallback(() => {
     window.scrollTo(0, 0);
     setOpened(true);
-    if (guest && guest.rsvpEnabled && inviteToken && guest.status === "PENDING") {
-      const key = "invitation-rsvp:" + guest.id;
-      try {
-        if (sessionStorage.getItem(key)) return;
-        sessionStorage.setItem(key, "shown");
-      } catch { /* RSVP remains available when storage is disabled. */ }
-      setRsvpOpen(true);
-    }
-  }, [guest, inviteToken]);
+  }, []);
 
   async function toggleMusic() {
     if (!musicRef.current) return;
@@ -381,12 +371,6 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
   return (
     <main className="wedding-site" style={{ "--rose": wedding.accentColor, "--wedding-accent": wedding.accentColor } as React.CSSProperties}>
       {!opened && <InvitationFilm locale={locale} wedding={wedding} opening onPrepare={prepareInvitation} onReveal={revealInvitation} onComplete={openInvitation} label={labels.open} />}
-      <InvitationDialog locale={locale} open={rsvpOpen} onClose={() => setRsvpOpen(false)} title={copy.rsvpTitle}>
-        <p>{dateLabel}{firstEvent ? " · " + firstEvent.venueName : ""}</p>
-        <p>{copy.rsvpIntro}</p>
-        {wedding.rsvpDeadline && <p className="rsvp-deadline">{labels.deadline} {formatDate(wedding.rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")}</p>}
-        {guest && inviteToken ? guest.rsvpEnabled ? <RSVPForm locale={locale} token={inviteToken} guest={guest} /> : <p className="reply-closed">{labels.rsvpClosed}</p> : <p>{labels.privateLink}</p>}
-      </InvitationDialog>
       {(prepared || opened || revealing) && <div className={opened || revealing ? "invitation-content invitation-content-open" : "invitation-content"} aria-hidden={!opened} inert={!opened}>
         <header className="site-header">
           <a href="#home" className="brand-lockup" aria-label="Back to the invitation cover">
@@ -397,7 +381,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
             <a href="#home">{labels.home}</a>
             <a href="#moments">{labels.moments}</a>
             <a href="#details">{labels.details}</a>
-            <button onClick={() => setRsvpOpen(true)}>{labels.reply}</button>
+            <a href="#reply">{labels.reply}</a>
           </nav>
           <div className="header-actions">
             {musicPath && (
@@ -566,7 +550,11 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           <h2 id="reply-title">{copy.rsvpTitle}</h2>
           <p>{copy.rsvpIntro}</p>
           {wedding.rsvpDeadline && <p className="reply-deadline">{labels.deadline} {formatDate(wedding.rsvpDeadline, wedding.timezone, locale === "SI" ? "si" : "en")}</p>}
-          {guest?.rsvpEnabled === false ? <p className="reply-closed">{labels.rsvpClosed}</p> : <button className="button" onClick={() => setRsvpOpen(true)}>{labels.reply}</button>}
+          {guest && inviteToken
+            ? guest.rsvpEnabled
+              ? <div className="reply-rsvp-panel"><RSVPForm locale={locale} token={inviteToken} guest={guest} /></div>
+              : <p className="reply-closed">{labels.rsvpClosed}</p>
+            : <p className="reply-private-note">{labels.privateLink}</p>}
         </section>
 
         {opened && guest && inviteToken && <GuestPhotoShare token={inviteToken} guestName={guest.guestName} locale={locale} />}
@@ -575,12 +563,11 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
           <p className="eyebrow">{locale === "SI" ? "ආදරයෙන්" : "With love"}</p>
           <p className="footer-names">{copy.groomName} <span>&</span> {copy.brideName}</p>
           <p className="footer-closing">{copy.closingLine}</p>
-          {guest?.rsvpEnabled !== false && <button className="button" onClick={() => setRsvpOpen(true)}>{guest?.status !== "PENDING" && guest ? (locale === "SI" ? "පිළිතුර බලන්න / වෙනස් කරන්න" : "View / update RSVP") : labels.reply}</button>}
+          {guest?.rsvpEnabled !== false && <a className="button" href="#reply">{guest && guest.status !== "PENDING" ? (locale === "SI" ? "පිළිතුර බලන්න / වෙනස් කරන්න" : "View / update RSVP") : labels.reply}</a>}
           <a className="footer-back" href="#home" aria-label="Back to top"><FiArrowUp /></a>
         </footer>
       </div>}
       {opened && <PetalWeather />}
-      {opened && guest?.rsvpEnabled !== false && <button className="floating-rsvp" onClick={() => setRsvpOpen(true)}><FiHeart aria-hidden />{labels.reply}</button>}
     </main>
   );
 }
