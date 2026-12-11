@@ -1595,3 +1595,63 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
   .admin-app .guest-photo-admin-grid { gap: 8px; }
   .admin-app .guest-photo-admin-details { padding: 8px; }
 }
+
+/* Give RSVP management and guest photo uploads dedicated two-column workspaces. */
+.admin-app .rsvp-dashboard-layout,
+.admin-app .guest-photo-admin-layout { display: grid; grid-template-columns: minmax(300px, 0.78fr) minmax(0, 1.7fr); align-items: start; gap: 18px; }
+.admin-app .rsvp-dashboard-sidebar,
+.admin-app .rsvp-dashboard-reservations,
+.admin-app .guest-photo-admin-sidebar,
+.admin-app .guest-photo-admin-content { min-width: 0; }
+.admin-app .rsvp-dashboard-sidebar { display: grid; align-content: start; gap: 10px; }
+.admin-app .rsvp-dashboard-sidebar .guest-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 0; }
+.admin-app .rsvp-dashboard-sidebar .guest-overview article,
+.admin-app .rsvp-dashboard-sidebar .guest-overview .guest-export { min-height: 78px; padding: 9px 10px; }
+.admin-app .rsvp-dashboard-sidebar .guest-overview article > span { font-size: 11px; }
+.admin-app .rsvp-dashboard-sidebar .guest-overview article strong { font-size: 25px; }
+.admin-app .rsvp-dashboard-sidebar .guest-overview article small,
+.admin-app .rsvp-dashboard-sidebar .guest-overview .guest-export small { font-size: 9px; }
+.admin-app .rsvp-dashboard-sidebar .guest-overview .guest-export { padding-left: 36px; }
+.admin-app .rsvp-dashboard-sidebar .guest-overview .guest-export > span { left: 10px; font-size: 15px; }
+.admin-app .rsvp-dashboard-sidebar .guest-overview .guest-export strong { font-size: 12px; }
+.admin-app .rsvp-dashboard-sidebar .rsvp-response-summary { grid-template-columns: 1fr; gap: 8px; margin: 0; padding: 10px 12px; }
+.admin-app .rsvp-dashboard-sidebar .rsvp-response-summary strong { font-size: 23px; }
+.admin-app .rsvp-dashboard-sidebar .add-guest-form { margin: 0; padding: 13px; }
+.admin-app .rsvp-dashboard-sidebar .add-guest-form .admin-panel-heading { margin-bottom: 9px; }
+.admin-app .rsvp-dashboard-sidebar .add-guest-fields { grid-template-columns: 1fr; gap: 8px; }
+.admin-app .rsvp-dashboard-sidebar .add-guest-fields .admin-primary-button { justify-self: start; }
+.admin-app .rsvp-dashboard-reservations { padding: 13px; border: 1px solid #e8e2df; border-radius: 7px; background: #fff; }
+.admin-app .rsvp-dashboard-reservations .guest-management-heading { margin-bottom: 10px; }
+.admin-app .rsvp-dashboard-reservations .guest-list-toolbar { align-items: center; }
+.admin-app .rsvp-dashboard-reservations .guest-list { gap: 7px; }
+.admin-app .guest-photo-admin-layout { grid-template-columns: minmax(230px, 0.65fr) minmax(0, 1.8fr); }
+.admin-app .guest-photo-admin-sidebar { padding: 14px; border: 1px solid #eee4d5; border-top: 3px solid #b07e48; border-radius: 7px; background: #fffdf9; }
+.admin-app .guest-photo-admin-sidebar .guest-management-heading { align-items: start; gap: 10px; flex-direction: column; margin-bottom: 12px; }
+.admin-app .guest-photo-admin-sidebar .guest-photo-admin-summary { min-height: 60px; margin: 0; padding: 10px 12px; }
+.admin-app .guest-photo-admin-content { min-height: 180px; padding: 13px; border: 1px solid #e8e2df; border-radius: 7px; background: #fff; }
+.admin-app .guest-photo-admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.admin-app .guest-photo-admin-image { aspect-ratio: 4 / 3; }
+
+@media (max-width: 850px) {
+  .admin-app .rsvp-dashboard-layout,
+  .admin-app .guest-photo-admin-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .admin-app .rsvp-dashboard-sidebar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .admin-app .rsvp-dashboard-sidebar .guest-overview { grid-column: 1 / -1; }
+  .admin-app .rsvp-dashboard-sidebar .rsvp-response-summary,
+  .admin-app .rsvp-dashboard-sidebar .add-guest-form { align-self: stretch; }
+  .admin-app .guest-photo-admin-sidebar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+  .admin-app .guest-photo-admin-sidebar .guest-management-heading { margin: 0; }
+  .admin-app .guest-photo-admin-sidebar .guest-photo-admin-summary { min-width: 150px; }
+}
+
+@media (max-width: 600px) {
+  .admin-app .rsvp-dashboard-layout,
+  .admin-app .guest-photo-admin-layout { gap: 9px; }
+  .admin-app .rsvp-dashboard-sidebar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .admin-app .rsvp-dashboard-sidebar .guest-overview { grid-column: auto; }
+  .admin-app .rsvp-dashboard-reservations,
+  .admin-app .guest-photo-admin-content { padding: 10px; }
+  .admin-app .guest-photo-admin-sidebar { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 11px; }
+  .admin-app .guest-photo-admin-sidebar .guest-photo-admin-summary { min-width: 0; }
+  .admin-app .guest-photo-admin-grid { grid-template-columns: minmax(0, 1fr); }
+}

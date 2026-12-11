@@ -626,45 +626,51 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
           </div>
         ) : section === "guests" ? (
           <section className="guest-management">
-            <div className="guest-overview">
-              <article className="metric-invitations"><span>Invitations sent</span><strong>{activeInvitations}</strong><small>{guests.length - activeInvitations} paused · {guests.length} total</small></article>
-              <article className="metric-attending"><span>Guests attending</span><strong>{attending}</strong><small>{accepted} {accepted === 1 ? "invitation accepted" : "invitations accepted"}</small></article>
-              <article className="metric-pending"><span>Awaiting reply</span><strong>{pending}</strong><small>active invitations still open</small></article>
-              <article className="metric-maybe"><span>Still deciding</span><strong>{maybe}</strong><small>{maybe === 1 ? "maybe response" : "maybe responses"}</small></article>
-              <article className="metric-declined"><span>Unable to attend</span><strong>{declined}</strong><small>{declined === 1 ? "invitation declined" : "invitations declined"}</small></article>
-              <a className="guest-export" href="/api/admin/export"><FiDownload aria-hidden /><strong>Download RSVPs</strong><small>Full guest response list</small></a>
-            </div>
-            <div className="rsvp-response-summary">
-              <div><strong>{responseRate}%</strong><span>of RSVP-enabled invitations have replied</span><small>{rsvpEnabledInvitations ? `${answeredActive} of ${rsvpEnabledInvitations} answered` : "No active RSVP links yet"}</small></div>
-              <div className="rsvp-response-track" role="progressbar" aria-label="RSVP response rate" aria-valuemin={0} aria-valuemax={100} aria-valuenow={responseRate}><span style={{ width: `${responseRate}%` }} /></div>
-            </div>
-            <div className="guest-management-heading">
-              <div><h2>Guest reservations</h2><p>Find each guest or family, review their reply, and manage their private RSVP link.</p></div>
-            </div>
-            <form className="add-guest-form" onSubmit={addGuest}>
-              <div className="admin-panel-heading"><FiPlus aria-hidden /><div><h3>Add an invitation</h3><p>A new link is created once; copy it or share through WhatsApp.</p></div></div>
-              <div className="add-guest-fields">
-                <label className="admin-field"><span>Guest name / family</span><input required value={createGuest.guestName} onChange={(event) => setCreateGuest((current) => ({ ...current, guestName: event.target.value }))} placeholder="e.g. The Silva family" /></label>
-                <label className="admin-field"><span>WhatsApp number</span><input type="tel" value={createGuest.phone} onChange={(event) => setCreateGuest((current) => ({ ...current, phone: event.target.value }))} placeholder="+94 77 123 4567" /></label>
-                <label className="admin-field"><span>Guest limit</span><input type="number" min={1} max={20} required value={createGuest.maxGuests} onChange={(event) => setCreateGuest((current) => ({ ...current, maxGuests: Math.max(1, Math.min(20, Number(event.target.value) || 1)) }))} /></label>
-                <button className="admin-primary-button" disabled={guestBusy || !databaseReady}>{guestBusy ? "Adding…" : "Add guest"}</button>
+            <div className="rsvp-dashboard-layout">
+              <aside className="rsvp-dashboard-sidebar">
+                <div className="guest-overview">
+                  <article className="metric-invitations"><span>Invitations sent</span><strong>{activeInvitations}</strong><small>{guests.length - activeInvitations} paused · {guests.length} total</small></article>
+                  <article className="metric-attending"><span>Guests attending</span><strong>{attending}</strong><small>{accepted} {accepted === 1 ? "invitation accepted" : "invitations accepted"}</small></article>
+                  <article className="metric-pending"><span>Awaiting reply</span><strong>{pending}</strong><small>active invitations still open</small></article>
+                  <article className="metric-maybe"><span>Still deciding</span><strong>{maybe}</strong><small>{maybe === 1 ? "maybe response" : "maybe responses"}</small></article>
+                  <article className="metric-declined"><span>Unable to attend</span><strong>{declined}</strong><small>{declined === 1 ? "invitation declined" : "invitations declined"}</small></article>
+                  <a className="guest-export" href="/api/admin/export"><FiDownload aria-hidden /><strong>Download RSVPs</strong><small>Full guest response list</small></a>
+                </div>
+                <div className="rsvp-response-summary">
+                  <div><strong>{responseRate}%</strong><span>of RSVP-enabled invitations have replied</span><small>{rsvpEnabledInvitations ? `${answeredActive} of ${rsvpEnabledInvitations} answered` : "No active RSVP links yet"}</small></div>
+                  <div className="rsvp-response-track" role="progressbar" aria-label="RSVP response rate" aria-valuemin={0} aria-valuemax={100} aria-valuenow={responseRate}><span style={{ width: `${responseRate}%` }} /></div>
+                </div>
+                <form className="add-guest-form" onSubmit={addGuest}>
+                  <div className="admin-panel-heading"><FiPlus aria-hidden /><div><h3>Add an invitation</h3><p>A new link is created once; copy it or share through WhatsApp.</p></div></div>
+                  <div className="add-guest-fields">
+                    <label className="admin-field"><span>Guest name / family</span><input required value={createGuest.guestName} onChange={(event) => setCreateGuest((current) => ({ ...current, guestName: event.target.value }))} placeholder="e.g. The Silva family" /></label>
+                    <label className="admin-field"><span>WhatsApp number</span><input type="tel" value={createGuest.phone} onChange={(event) => setCreateGuest((current) => ({ ...current, phone: event.target.value }))} placeholder="+94 77 123 4567" /></label>
+                    <label className="admin-field"><span>Guest limit</span><input type="number" min={1} max={20} required value={createGuest.maxGuests} onChange={(event) => setCreateGuest((current) => ({ ...current, maxGuests: Math.max(1, Math.min(20, Number(event.target.value) || 1)) }))} /></label>
+                    <button className="admin-primary-button" disabled={guestBusy || !databaseReady}>{guestBusy ? "Adding…" : "Add guest"}</button>
+                  </div>
+                  {guestError && <p className="admin-error" role="alert">{guestError}</p>}
+                  {createdLink && <div className="issued-link-panel new-guest-link"><label className="admin-field"><span>Private RSVP invitation link</span><input readOnly value={createdLink} onFocus={(event) => event.currentTarget.select()} /></label><button className="admin-primary-button compact-button" type="button" onClick={() => void copyCreatedLink()}><FiCopy aria-hidden />Copy link</button><a className="admin-primary-button compact-button" href={createdWhatsapp} target="_blank" rel="noreferrer">Open WhatsApp</a>{createdLinkNotice && <span className="admin-status-message" role="status">{createdLinkNotice}</span>}</div>}
+                </form>
+              </aside>
+              <div className="rsvp-dashboard-reservations">
+                <div className="guest-management-heading">
+                  <div><h2>Guest reservations</h2><p>Find each guest or family, review their reply, and manage their private RSVP link.</p></div>
+                </div>
+                <div className="guest-list-toolbar">
+                  <div className="guest-list-heading"><h3>Reservations <span>{visibleGuests.length}</span></h3><p>Showing {visibleGuests.length} of {guests.length} invitations</p></div>
+                  <label className="guest-search"><FiSearch aria-hidden /><input aria-label="Search guests by name or phone" value={guestSearch} onChange={(event) => setGuestSearch(event.target.value)} placeholder="Search name or phone" /></label>
+                </div>
+                <div className="guest-filter-list" role="group" aria-label="Filter guest reservations">
+                  {guestFilterOptions.map((filter) => <button key={filter.key} type="button" className={`guest-filter filter-${filter.key}${guestFilter === filter.key ? " selected" : ""}`} aria-pressed={guestFilter === filter.key} onClick={() => setGuestFilter(filter.key)}>{filter.label}<span>{filter.count}</span></button>)}
+                </div>
+                <div className="guest-list">
+                  {guests.length === 0 ? (
+                    <div className="guest-empty"><FiHeart aria-hidden /><h3>Your guest list begins here</h3><p>Add a name above to create the first private invitation link.</p></div>
+                  ) : visibleGuests.length ? visibleGuests.map((guest) => <GuestRow key={guest.id} guest={guest} onChanged={reloadGuests} />) : (
+                    <div className="guest-empty guest-empty-filter"><FiSearch aria-hidden /><h3>No matching invitations</h3><p>Try another search or select a different RSVP status.</p></div>
+                  )}
+                </div>
               </div>
-              {guestError && <p className="admin-error" role="alert">{guestError}</p>}
-              {createdLink && <div className="issued-link-panel new-guest-link"><label className="admin-field"><span>Private RSVP invitation link</span><input readOnly value={createdLink} onFocus={(event) => event.currentTarget.select()} /></label><button className="admin-primary-button compact-button" type="button" onClick={() => void copyCreatedLink()}><FiCopy aria-hidden />Copy link</button><a className="admin-primary-button compact-button" href={createdWhatsapp} target="_blank" rel="noreferrer">Open WhatsApp</a>{createdLinkNotice && <span className="admin-status-message" role="status">{createdLinkNotice}</span>}</div>}
-            </form>
-            <div className="guest-list-toolbar">
-              <div className="guest-list-heading"><h3>Reservations <span>{visibleGuests.length}</span></h3><p>Showing {visibleGuests.length} of {guests.length} invitations</p></div>
-              <label className="guest-search"><FiSearch aria-hidden /><input aria-label="Search guests by name or phone" value={guestSearch} onChange={(event) => setGuestSearch(event.target.value)} placeholder="Search name or phone" /></label>
-            </div>
-            <div className="guest-filter-list" role="group" aria-label="Filter guest reservations">
-              {guestFilterOptions.map((filter) => <button key={filter.key} type="button" className={`guest-filter filter-${filter.key}${guestFilter === filter.key ? " selected" : ""}`} aria-pressed={guestFilter === filter.key} onClick={() => setGuestFilter(filter.key)}>{filter.label}<span>{filter.count}</span></button>)}
-            </div>
-            <div className="guest-list">
-              {guests.length === 0 ? (
-                <div className="guest-empty"><FiHeart aria-hidden /><h3>Your guest list begins here</h3><p>Add a name above to create the first private invitation link.</p></div>
-              ) : visibleGuests.length ? visibleGuests.map((guest) => <GuestRow key={guest.id} guest={guest} onChanged={reloadGuests} />) : (
-                <div className="guest-empty guest-empty-filter"><FiSearch aria-hidden /><h3>No matching invitations</h3><p>Try another search or select a different RSVP status.</p></div>
-              )}
             </div>
           </section>
         ) : (
