@@ -564,18 +564,24 @@ button { color: inherit; }
 .letter-cover-film-visible .letter-window-video { opacity: 1; transform: none; }
 .letter-envelope-trace { position: absolute; z-index: 8; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; pointer-events: none; }
 .letter-envelope-trace path { stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.letter-trace-halo, .letter-trace-stem, .letter-trace-branch, .letter-trace-tendril { fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.letter-trace-halo, .letter-trace-stem, .letter-trace-stem-highlight, .letter-trace-branch, .letter-trace-tendril { fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .letter-trace-halo { stroke: #e2c784; stroke-width: 8; opacity: .48; filter: blur(3px); }
-.letter-trace-stem { stroke: #63764b; stroke-width: 2.4; filter: drop-shadow(0 0 3px #d5b66d88); }
-.letter-trace-branch { stroke: #697b50; stroke-width: 1.7; }
+.letter-trace-stem { stroke: url(#letter-stem-light); stroke-width: 3; filter: drop-shadow(1px 2px 1px #2c3d2c99); }
+.letter-trace-stem-highlight { stroke: #d5c28a; stroke-width: .7; opacity: .72; }
+.letter-trace-branch { stroke: url(#letter-stem-light); stroke-width: 1.9; filter: drop-shadow(1px 1px 1px #2c3d2c88); }
 .letter-trace-florals { opacity: 0; }
 .letter-trace-sprig { opacity: 0; transform-box: fill-box; transform-origin: 0 0; }
-.letter-trace-leaf { fill: #718657; stroke: #e2c79b; stroke-width: .85; }
+.letter-trace-leaf { fill: url(#letter-leaf-light); stroke: #e2c79b; stroke-width: .85; filter: drop-shadow(1px 2px 1px #2b3a2b88); }
+.letter-trace-leaf-vein { fill: none; stroke: #dcca92; stroke-width: .7; stroke-linecap: round; opacity: .76; }
 .letter-trace-flower { opacity: 0; filter: drop-shadow(0 2px 3px #4e172e99); }
 .letter-flower-open { transform-box: fill-box; transform-origin: center; }
-.rose-petal { fill: #a82c43; stroke: #6d1d34; stroke-width: .8; }
-.rose-petal.petal-back { fill: #741b35; }
-.rose-center { fill: #e7bc73; stroke: #f7e0a8; stroke-width: .8; }
+.rose-petal { fill: url(#letter-rose-petal); stroke: #6d1d34; stroke-width: .8; filter: drop-shadow(0 1px 1px #3e142a99); }
+.rose-petal.petal-back { fill: url(#letter-rose-shadow); }
+.rose-calyx { fill: url(#letter-leaf-light); stroke: #394d38; stroke-width: .8; filter: drop-shadow(1px 2px 1px #2b3a2b88); }
+.rose-center { fill: url(#letter-rose-heart); stroke: #f7e0a8; stroke-width: .8; }
+.rose-layer { transform-box: fill-box; transform-origin: center; }
+.rose-core-petal { fill: url(#letter-rose-shadow); stroke: #e8ae74; stroke-width: .55; }
+.rose-core-glint { fill: none; stroke: #ffd79b; stroke-width: .75; stroke-linecap: round; opacity: .9; }
 .letter-trace-tendril { stroke: #a34f59; stroke-width: 1.35; opacity: .92; }
 .letter-reveal-light { position: absolute; z-index: 4; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; }
 .letter-reveal-light i { position: absolute; left: 50%; top: 50%; width: 11px; height: 21px; border-radius: 90% 10% 80% 20%; background: linear-gradient(145deg, #fff5d9, #d28b79); box-shadow: 0 0 18px #fff0c9; opacity: 0; }
@@ -604,7 +610,7 @@ button { color: inherit; }
 .letter-envelope-opening .letter-wax-seal { animation: letter-seal-release .55s cubic-bezier(.2,.8,.2,1) 3.55s both; transition: none; }
 .letter-cover-started .letter-cover-florals { animation: letter-garden-echo 5.2s cubic-bezier(.2,.7,.2,1) both; }
 .letter-cover-started .letter-envelope-trace { opacity: 1; animation: letter-trace-fade .45s ease 4.65s both; }
-.letter-cover-started .letter-trace-halo, .letter-cover-started .letter-trace-stem { animation: letter-seal-rays-draw 3.8s cubic-bezier(.42,0,.2,1) both; }
+.letter-cover-started .letter-trace-halo, .letter-cover-started .letter-trace-stem, .letter-cover-started .letter-trace-stem-highlight { animation: letter-seal-rays-draw 3.8s cubic-bezier(.42,0,.2,1) both; }
 .letter-cover-started .branch-one { animation: letter-seal-rays-draw .95s ease-out .55s both; }
 .letter-cover-started .branch-two { animation: letter-seal-rays-draw .95s ease-out 1.05s both; }
 .letter-cover-started .branch-three { animation: letter-seal-rays-draw .9s ease-out 1.55s both; }
@@ -614,8 +620,12 @@ button { color: inherit; }
 .letter-cover-started .sprig-three, .letter-cover-started .sprig-six { animation: letter-bloom-in .55s cubic-bezier(.2,.8,.2,1) 1.45s both; }
 .letter-cover-started .flower-one, .letter-cover-started .flower-two { animation: letter-bloom-in .75s cubic-bezier(.2,.8,.2,1) 1.2s both; }
 .letter-cover-started .flower-one .letter-flower-open, .letter-cover-started .flower-two .letter-flower-open { animation: letter-rose-open .75s cubic-bezier(.2,.8,.2,1) 1.2s both; }
+.letter-cover-started .flower-one .rose-middle, .letter-cover-started .flower-two .rose-middle { animation: letter-rose-layer-open .62s cubic-bezier(.2,.8,.2,1) 1.38s both; }
+.letter-cover-started .flower-one .rose-core, .letter-cover-started .flower-two .rose-core { animation: letter-rose-layer-open .55s cubic-bezier(.2,.8,.2,1) 1.55s both; }
 .letter-cover-started .flower-three, .letter-cover-started .flower-four { animation: letter-bloom-in .75s cubic-bezier(.2,.8,.2,1) 2.05s both; }
 .letter-cover-started .flower-three .letter-flower-open, .letter-cover-started .flower-four .letter-flower-open { animation: letter-rose-open .75s cubic-bezier(.2,.8,.2,1) 2.05s both; }
+.letter-cover-started .flower-three .rose-middle, .letter-cover-started .flower-four .rose-middle { animation: letter-rose-layer-open .62s cubic-bezier(.2,.8,.2,1) 2.2s both; }
+.letter-cover-started .flower-three .rose-core, .letter-cover-started .flower-four .rose-core { animation: letter-rose-layer-open .55s cubic-bezier(.2,.8,.2,1) 2.35s both; }
 .letter-cover-started .tendril-one { animation: letter-seal-rays-draw 1.1s ease-out 1.05s both; }
 .letter-cover-started .tendril-two { animation: letter-seal-rays-draw 1s ease-out 1.75s both; }
 .letter-cover-started .letter-reveal-light { animation: letter-light-bloom 1.5s ease-out 3.55s both; }
@@ -636,6 +646,7 @@ button { color: inherit; }
 @keyframes letter-botanical-appear { to { opacity: 1; } }
 @keyframes letter-bloom-in { to { opacity: 1; } }
 @keyframes letter-rose-open { 0% { opacity: 0; transform: scale(.35); } 70% { opacity: 1; transform: scale(1.16); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes letter-rose-layer-open { 0% { opacity: .35; transform: scale(.3) rotate(-28deg); } 70% { opacity: 1; transform: scale(1.12) rotate(6deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
 @keyframes letter-garden-echo { 0% { opacity: .68; transform: scale(1); } 58% { opacity: .95; transform: scale(1.045); } 100% { opacity: .8; transform: scale(1.015); } }
 @keyframes letter-light-bloom { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes letter-petal-burst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.35) rotate(0); } 16% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--drift)), calc(-50% + var(--rise))) scale(.45) rotate(var(--turn)); } }
