@@ -270,7 +270,6 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
       scene?.style.setProperty("--story-shift", "0px");
       scene?.style.setProperty("--arch-left", "0px");
       scene?.style.setProperty("--arch-right", "0px");
-      vows?.style.setProperty("--vow-progress", "1");
       vows?.style.setProperty("--vow-reveal", "1");
       journey?.style.setProperty("--journey-progress", "1");
       venue?.style.setProperty("--venue-progress", "1");
@@ -292,7 +291,6 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
       if (vows) {
         const bounds = vows.getBoundingClientRect();
         const progress = Math.min(1, Math.max(0, -bounds.top / Math.max(bounds.height - window.innerHeight, 1)));
-        vows.style.setProperty("--vow-progress", progress.toFixed(3));
         vows.style.setProperty("--vow-reveal", Math.min(1, Math.max(0, (progress - 0.22) / 0.43)).toFixed(3));
       }
       if (journey) {
@@ -470,6 +468,9 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
 
         <section className="vow-interlude" aria-label={locale === "SI" ? "ඇදහිල්ලෙන් එක්ව" : "A lifetime together"}>
           <div className="vow-stage">
+            <Image className="vow-rose-arch" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 700px) 112vw, 1100px" alt="" />
+            <span className="vow-halo vow-halo-one" aria-hidden="true" />
+            <span className="vow-halo vow-halo-two" aria-hidden="true" />
             <div className="vow-light" aria-hidden="true" />
             <div className="vow-content">
               <FiHeart className="vow-emblem" aria-hidden />
@@ -477,8 +478,6 @@ export function WeddingInvitation({ wedding, guest, inviteToken }: Props) {
               <h2>{copy.brideName} <span>&</span> {copy.groomName}</h2>
               <p className="vow-date">{dateLabel}</p>
             </div>
-            <div className="vow-curtain vow-curtain-left" aria-hidden="true"><span className="vow-curtain-rose" /><span className="vow-door-handle" /></div>
-            <div className="vow-curtain vow-curtain-right" aria-hidden="true"><span className="vow-curtain-rose" /><span className="vow-door-handle" /></div>
           </div>
         </section>
 
