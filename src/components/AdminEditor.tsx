@@ -543,15 +543,17 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
               </div>
 
               <div className="admin-panel admin-panel-media" id="gallery-editor">
-                <div className="admin-panel-heading"><span>03</span><div><h3>Photos & music</h3><p>Uploads stay in your private bucket and guests load them through this invitation.</p></div></div>
+                <div className="admin-panel-heading"><span>03</span><div><h3>Films, photos & music</h3><p>Uploads stay in your private bucket and guests load them through this invitation.</p></div></div>
                 <div className="admin-field-grid"><label className="admin-field admin-field-wide admin-checkbox-field"><span><input type="checkbox" checked={form.showFaithNote} onChange={(event) => setForm((current) => ({ ...current, showFaithNote: event.target.checked }))} /> Show scripture with ceremony details</span></label>
-                  {(["opening", "hero"] as const).flatMap((scene) => (["Portrait", "Landscape"] as const).map((orientation) => {
+                  {(["opening", "couple"] as const).flatMap((scene) => (["Portrait", "Landscape"] as const).map((orientation) => {
                     const videoKey = `${scene}${orientation}VideoKey` as const;
                     const posterKey = `${scene}${orientation}PosterKey` as const;
+                    const defaultVideo = scene === "couple" ? `/api/films/new-couple-${orientation === "Portrait" ? "mobile" : "desktop"}` : `/api/films/opening-${orientation === "Portrait" ? "portrait-mobile" : "landscape"}`;
+                    const defaultPoster = scene === "couple" ? "/art/films/new-couple-first.webp" : `/art/films/opening-${orientation.toLowerCase()}.webp`;
                     return <div className="admin-field admin-field-wide" key={videoKey}>
-                      <strong>{scene === "opening" ? "Opening film" : "Hero film"} — {orientation === "Portrait" ? "Mobile (9:16)" : "Desktop (16:9)"}</strong>
-                      <small>Silent H.264 MP4, up to 15 MB. Upload a matching poster for slow connections and reduced motion.</small>
-                      <video style={{ width: "100%", maxHeight: 240 }} controls preload="none" src={mediaPath(form[videoKey]) || `/art/films/${scene}-${orientation.toLowerCase()}.mp4`} poster={mediaPath(form[posterKey]) || `/art/films/${scene}-${orientation.toLowerCase()}.webp`} />
+                      <strong>{scene === "opening" ? "Opening film" : "Couple scroll film"} — {orientation === "Portrait" ? "Mobile portrait" : "Desktop portrait scene"}</strong>
+                      <small>{scene === "couple" ? "This film follows the envelope and moves with scrolling. Desktop keeps portrait video centered with a soft backdrop." : "This film plays when the envelope opens."} Silent H.264 MP4, up to 15 MB.</small>
+                      <video style={{ width: "100%", maxHeight: 240 }} controls preload="none" src={mediaPath(form[videoKey]) || defaultVideo} poster={mediaPath(form[posterKey]) || defaultPoster} />
                       <div className="upload-row"><MediaUpload type="video" onUploaded={(key) => setForm((current) => ({ ...current, [videoKey]: key }))} />
                       {form[videoKey] && <button type="button" onClick={() => setForm((current) => ({ ...current, [videoKey]: "" }))}>Use default film</button>}</div>
                       {form[posterKey] && <Image src={mediaPath(form[posterKey])} width={180} height={120} alt="Film poster" sizes="180px" quality={92} style={{ objectFit: "contain" }} />}

@@ -17,6 +17,8 @@ const filmNames = new Set([
   "hero-landscape-pingpong",
   "hero-portrait-mobile-pingpong",
   "hero-portrait-mobile-lite-pingpong",
+  "new-couple-desktop",
+  "new-couple-mobile",
 ]);
 
 async function getFilm(context: RouteContext) {
@@ -62,7 +64,7 @@ export async function GET(request: Request, context: RouteContext) {
 
   if (!range) {
     responseHeaders.set("content-length", String(size));
-    const stream = createReadStream(film.filePath);
+    const stream = createReadStream(/* turbopackIgnore: true */ film.filePath);
     return new Response(Readable.toWeb(stream) as ReadableStream<Uint8Array>, { headers: responseHeaders });
   }
 
@@ -84,6 +86,6 @@ export async function GET(request: Request, context: RouteContext) {
 
   responseHeaders.set("content-length", String(end - start + 1));
   responseHeaders.set("content-range", `bytes ${start}-${end}/${size}`);
-  const stream = createReadStream(film.filePath, { start, end });
+  const stream = createReadStream(/* turbopackIgnore: true */ film.filePath, { start, end });
   return new Response(Readable.toWeb(stream) as ReadableStream<Uint8Array>, { status: 206, headers: responseHeaders });
 }

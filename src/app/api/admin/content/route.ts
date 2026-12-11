@@ -57,6 +57,10 @@ const contentSchema = z.object({
   heroPortraitPosterKey: z.string().max(200).optional(),
   heroLandscapeVideoKey: z.string().max(200).optional(),
   heroLandscapePosterKey: z.string().max(200).optional(),
+  couplePortraitVideoKey: z.string().max(200).optional(),
+  couplePortraitPosterKey: z.string().max(200).optional(),
+  coupleLandscapeVideoKey: z.string().max(200).optional(),
+  coupleLandscapePosterKey: z.string().max(200).optional(),
   showFaithNote: z.boolean().optional(),
   heroImageKey: z.string().max(200),
   musicKey: z.string().max(200),
@@ -84,6 +88,10 @@ export async function PUT(request: Request) {
     (data.heroPortraitPosterKey && !isMediaObjectKey(data.heroPortraitPosterKey, "image")) ||
     (data.heroLandscapeVideoKey && !isMediaObjectKey(data.heroLandscapeVideoKey, "video")) ||
     (data.heroLandscapePosterKey && !isMediaObjectKey(data.heroLandscapePosterKey, "image")) ||
+    (data.couplePortraitVideoKey && !isMediaObjectKey(data.couplePortraitVideoKey, "video")) ||
+    (data.couplePortraitPosterKey && !isMediaObjectKey(data.couplePortraitPosterKey, "image")) ||
+    (data.coupleLandscapeVideoKey && !isMediaObjectKey(data.coupleLandscapeVideoKey, "video")) ||
+    (data.coupleLandscapePosterKey && !isMediaObjectKey(data.coupleLandscapePosterKey, "image")) ||
     (data.heroImageKey && !isMediaObjectKey(data.heroImageKey, "image")) ||
     (data.musicKey && !isMediaObjectKey(data.musicKey, "audio")) ||
     data.gallery.some((item) => !isMediaObjectKey(item.objectKey, "image")) ||
@@ -118,6 +126,10 @@ export async function PUT(request: Request) {
           heroPortraitPosterKey: data.heroPortraitPosterKey === undefined ? undefined : data.heroPortraitPosterKey || null,
           heroLandscapeVideoKey: data.heroLandscapeVideoKey === undefined ? undefined : data.heroLandscapeVideoKey || null,
           heroLandscapePosterKey: data.heroLandscapePosterKey === undefined ? undefined : data.heroLandscapePosterKey || null,
+          couplePortraitVideoKey: data.couplePortraitVideoKey === undefined ? undefined : data.couplePortraitVideoKey || null,
+          couplePortraitPosterKey: data.couplePortraitPosterKey === undefined ? undefined : data.couplePortraitPosterKey || null,
+          coupleLandscapeVideoKey: data.coupleLandscapeVideoKey === undefined ? undefined : data.coupleLandscapeVideoKey || null,
+          coupleLandscapePosterKey: data.coupleLandscapePosterKey === undefined ? undefined : data.coupleLandscapePosterKey || null,
           showFaithNote: data.showFaithNote,
           heroImageKey: data.heroImageKey || null,
           musicKey: data.musicKey || null,
@@ -135,6 +147,10 @@ export async function PUT(request: Request) {
           heroPortraitPosterKey: data.heroPortraitPosterKey === undefined ? undefined : data.heroPortraitPosterKey || null,
           heroLandscapeVideoKey: data.heroLandscapeVideoKey === undefined ? undefined : data.heroLandscapeVideoKey || null,
           heroLandscapePosterKey: data.heroLandscapePosterKey === undefined ? undefined : data.heroLandscapePosterKey || null,
+          couplePortraitVideoKey: data.couplePortraitVideoKey === undefined ? undefined : data.couplePortraitVideoKey || null,
+          couplePortraitPosterKey: data.couplePortraitPosterKey === undefined ? undefined : data.couplePortraitPosterKey || null,
+          coupleLandscapeVideoKey: data.coupleLandscapeVideoKey === undefined ? undefined : data.coupleLandscapeVideoKey || null,
+          coupleLandscapePosterKey: data.coupleLandscapePosterKey === undefined ? undefined : data.coupleLandscapePosterKey || null,
           showFaithNote: data.showFaithNote,
           heroImageKey: data.heroImageKey || null,
           musicKey: data.musicKey || null,

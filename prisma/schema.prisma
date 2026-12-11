@@ -34,6 +34,10 @@ model Wedding {
   heroPortraitPosterKey String?
   heroLandscapeVideoKey String?
   heroLandscapePosterKey String?
+  couplePortraitVideoKey String?
+  couplePortraitPosterKey String?
+  coupleLandscapeVideoKey String?
+  coupleLandscapePosterKey String?
   showFaithNote Boolean @default(true)
   rsvpDeadline  DateTime?
   createdAt     DateTime               @default(now())

@@ -59,6 +59,10 @@ export type WeddingPageData = {
   heroPortraitPosterKey: string;
   heroLandscapeVideoKey: string;
   heroLandscapePosterKey: string;
+  couplePortraitVideoKey: string;
+  couplePortraitPosterKey: string;
+  coupleLandscapeVideoKey: string;
+  coupleLandscapePosterKey: string;
   showFaithNote: boolean;
   heroImageKey: string;
   heroImageNeedsUpload: boolean;

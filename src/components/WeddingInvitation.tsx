@@ -7,6 +7,7 @@ import { formatDate, formatTime } from "@/lib/time";
 import { mediaPath } from "@/lib/media";
 import { FiArrowUp, FiCamera, FiMusic, FiPause, FiMapPin } from "react-icons/fi";
 import { InvitationFilm } from "./InvitationFilm";
+import { CoupleScrollScene } from "./CoupleScrollScene";
 import { GuestPhotoShare } from "./GuestPhotoShare";
 import { PetalWeather } from "./PetalWeather";
 import { RSVPForm } from "./GuestRSVP";
@@ -277,8 +278,28 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
 
   return (
     <main className="wedding-site" style={{ "--rose": wedding.accentColor, "--wedding-accent": wedding.accentColor } as React.CSSProperties}>
-      {!opened && <InvitationFilm locale={locale} wedding={wedding} opening onPrepare={prepareInvitation} onReveal={revealInvitation} onComplete={openInvitation} label={labels.open} />}
+      {!opened && <InvitationFilm locale={locale} wedding={wedding} onPrepare={prepareInvitation} onReveal={revealInvitation} onComplete={openInvitation} label={labels.open} />}
       {(prepared || opened || revealing) && <div className={opened || revealing ? "invitation-content invitation-content-open" : "invitation-content"} aria-hidden={!opened} inert={!opened}>
+        <CoupleScrollScene wedding={wedding} active={opened || revealing}>
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="eyebrow-dot" />{labels.together}</p>
+            {guest && <p className="personal-greeting">{locale === "SI" ? "ආදරණීය" : "Dear"} {guest.guestName}</p>}
+            <h1><span className="hero-name hero-name-first">{copy.groomName}</span><span className="name-ampersand">&</span><span className="hero-name hero-name-last">{copy.brideName}</span></h1>
+            <p className="hero-family">{copy.familyLine}</p>
+            <p className="hero-invitation">{copy.invitationLine}</p>
+            <div className="hero-date">
+              <span className="date-line" />
+              <span>{dateLabel}</span>
+              <span className="date-line" />
+            </div>
+            <a href="#details" className="hero-scroll">
+              <span className="scroll-dot" aria-hidden="true" />
+              {locale === "SI" ? "පහළට යන්න" : "Scroll to discover"}
+            </a>
+            <a href="#gallery" className="hero-gallery-link"><FiCamera aria-hidden />{labels.gallery}</a>
+          </div>
+        </CoupleScrollScene>
+
         <header className="site-header">
           <a href="#home" className="brand-lockup" aria-label="Back to the invitation cover">
             <WeddingHeart className="brand-mark" sizes="(max-width: 700px) 22px, 32px" />
@@ -303,27 +324,6 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
             </button>
           </div>
         </header>
-
-        <section className="hero-section" id="home">
-          <InvitationFilm locale={locale} wedding={wedding} active={opened || revealing} />
-          <div className="hero-copy" data-reveal>
-            <p className="eyebrow"><span className="eyebrow-dot" />{labels.together}</p>
-            {guest && <p className="personal-greeting">{locale === "SI" ? "ආදරණීය" : "Dear"} {guest.guestName}</p>}
-            <h1><span className="hero-name hero-name-first">{copy.groomName}</span><span className="name-ampersand">&</span><span className="hero-name hero-name-last">{copy.brideName}</span></h1>
-            <p className="hero-family">{copy.familyLine}</p>
-            <p className="hero-invitation">{copy.invitationLine}</p>
-            <div className="hero-date">
-              <span className="date-line" />
-              <span>{dateLabel}</span>
-              <span className="date-line" />
-            </div>
-            <a href="#details" className="hero-scroll">
-              <span className="scroll-dot" aria-hidden="true" />
-              {locale === "SI" ? "පහළට යන්න" : "Scroll to discover"}
-            </a>
-            <a href="#gallery" className="hero-gallery-link"><FiCamera aria-hidden />{labels.gallery}</a>
-          </div>
-        </section>
 
         <section className="countdown-section reveal-section" data-reveal>
           <div className="countdown-inner">
