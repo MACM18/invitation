@@ -24,7 +24,7 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
   const [useBundled, setUseBundled] = useState(false);
   const prefix = opening ? "opening" : "hero";
   const orientation = portrait ? "Portrait" : "Landscape";
-  const bundledVideo = `/art/films/new/${prefix}-${orientation.toLowerCase()}.mp4`;
+  const bundledVideo = `/api/films/${prefix}-${orientation.toLowerCase()}`;
   const customVideo = mediaPath(wedding[`${prefix}${orientation}VideoKey`]);
   const src = (!useBundled && customVideo) || bundledVideo;
   const poster = mediaPath(wedding[`${prefix}${orientation}PosterKey`]) || `/art/films/${prefix}-${orientation.toLowerCase()}.webp`;
