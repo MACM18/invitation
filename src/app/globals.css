@@ -533,11 +533,6 @@ button { color: inherit; }
 .letter-cover { isolation: isolate; overflow: hidden; padding: 24px; background: radial-gradient(ellipse at 50% 45%, #fffdf8 0%, #f8ece3 50%, #ead5cd 100%); color: #4a1d2a; }
 .letter-cover-florals { position: absolute; z-index: 0; inset: 4% 0 0; background: url('/art/rose-story-arch.webp') center / min(1080px, 105vw) auto no-repeat; opacity: .68; filter: drop-shadow(0 18px 26px #601b2b12); pointer-events: none; }
 .letter-window-video { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; clip-path: ellipse(0% 0% at 50% 44%); pointer-events: none; }
-.letter-shutters { position: absolute; z-index: 2; inset: 0; overflow: hidden; visibility: hidden; perspective: 1400px; pointer-events: none; }
-.letter-shutters span { position: absolute; inset: 0 auto 0 0; width: 50.2%; transform-origin: 0 50%; background: linear-gradient(105deg, #69283b 0%, #a75059 23%, #d39678 47%, #803044 72%, #572034 100%); box-shadow: inset -18px 0 30px #42192666, inset 0 0 0 1px #f1d4ad99; }
-.letter-shutters span + span { inset: 0 0 0 auto; transform-origin: 100% 50%; background: linear-gradient(255deg, #69283b 0%, #a75059 23%, #d39678 47%, #803044 72%, #572034 100%); box-shadow: inset 18px 0 30px #42192666, inset 0 0 0 1px #f1d4ad99; }
-.letter-shutters span::before { position: absolute; content: ""; inset: 5% 8% 7%; border: 1px solid #e7c39499; border-radius: 48% 48% 4px 4px; box-shadow: inset 0 0 0 8px #f3d5ad12, 0 0 0 1px #4b1b2c33; }
-.letter-shutters span::after { position: absolute; content: ""; left: 50%; top: 50%; width: min(34vw, 350px); aspect-ratio: 1; border: 1px solid #e4bf8d55; border-radius: 50%; background: radial-gradient(ellipse at center, #f4d9b314 0 10%, transparent 10.5% 24%, #f4d9b314 24.5% 25%, transparent 25.5% 45%, #f4d9b314 45.5% 46%, transparent 46.5%); transform: translate(-50%, -50%) rotate(45deg); }
 .letter-window-frame { position: absolute; z-index: 3; top: 44%; left: 50%; width: min(230px, 56vw); height: clamp(190px, 32vh, 285px); border: 2px solid #ebc69b; border-radius: 50% 50% 0 0; background: linear-gradient(90deg, transparent calc(50% - 1px), #e8c59a99 50%, transparent calc(50% + 1px)), linear-gradient(0deg, transparent calc(50% - 1px), #e8c59a99 50%, transparent calc(50% + 1px)); box-shadow: 0 0 0 8px #fff3df44, inset 0 0 0 7px #fff5e344; opacity: 0; transform: translate(-50%, -50%) scale(.18); pointer-events: none; }
 .letter-window-frame::before { position: absolute; inset: 9px; border: 1px solid #fae5c588; border-radius: inherit; content: ""; }
 .letter-threadwork { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; pointer-events: none; }
@@ -574,9 +569,6 @@ button { color: inherit; }
 .letter-cover-started .letter-thread-main path { animation: letter-thread-draw 1.7s cubic-bezier(.2,.72,.2,1) .32s both; }
 .letter-cover-started .letter-thread-main path:nth-child(n + 3) { animation-delay: .55s; }
 .letter-cover-started .letter-thread-leaves path { animation: letter-thread-draw .9s ease-out .9s both; }
-.letter-cover-started .letter-shutters { visibility: visible; }
-.letter-cover-started .letter-shutters span { animation: letter-shutter-left 1.35s cubic-bezier(.65,.02,.2,1) .16s both; }
-.letter-cover-started .letter-shutters span + span { animation-name: letter-shutter-right; }
 .letter-cover-started .letter-reveal-light { animation: letter-light-bloom 1.6s ease-out .62s both; }
 .letter-cover-started .letter-reveal-light i { animation: letter-petal-burst 1.25s cubic-bezier(.16,.68,.35,1) .78s both; }
 .letter-cover-started .letter-cover-glow { opacity: 0; transition: opacity .45s ease; }
@@ -586,8 +578,6 @@ button { color: inherit; }
 @keyframes letter-glow-breathe { to { opacity: .66; transform: scale(1.035); } }
 @keyframes letter-envelope-open { 42% { transform: translateY(-8px) scale(1.035); } 100% { transform: translateY(-8px) scale(1.035); } }
 @keyframes letter-envelope-disappear { to { opacity: 0; transform: translateY(-12px) scale(.94); } }
-@keyframes letter-shutter-left { to { transform: translateX(-104%) rotateY(-68deg); opacity: .25; } }
-@keyframes letter-shutter-right { to { transform: translateX(104%) rotateY(68deg); opacity: .25; } }
 @keyframes letter-light-bloom { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes letter-petal-burst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.35) rotate(0); } 16% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--drift)), calc(-50% + var(--rise))) scale(.45) rotate(var(--turn)); } }
 @keyframes letter-threadwork-fade { 0% { opacity: 0; } 15%, 66% { opacity: .9; } 100% { opacity: 0; } }
@@ -985,7 +975,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 }
 @media (prefers-reduced-motion: reduce) {
   .invitation-content, .letter-envelope *, .letter-window-video, .letter-window-frame { transition: none; animation: none !important; }
-  .letter-shutters, .letter-reveal-light, .letter-threadwork { visibility: hidden; animation: none !important; }
+  .letter-reveal-light, .letter-threadwork { visibility: hidden; animation: none !important; }
 }
 
 /* Admin dashboard readability */

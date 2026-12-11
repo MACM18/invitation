@@ -102,7 +102,6 @@ export function InvitationFilm({ wedding, locale = "EN", opening = false, active
         onEnded={done}
         onError={() => setFailed(true)}
       />}
-      <div className="letter-shutters" aria-hidden="true"><span /><span /></div>
       <div className="letter-window-frame" aria-hidden="true" />
       <svg className="letter-threadwork" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g className="letter-thread-main">
