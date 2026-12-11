@@ -50,7 +50,10 @@ export function GuestPhotoShare({ token, guestName, locale }: { token: string; g
         if (uploaderName.trim()) form.set("uploaderName", uploaderName.trim());
         const response = await fetch("/api/guest-photos", { method: "POST", body: form });
         const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || "Upload failed.");
+        if (!response.ok) {
+          const reference = typeof result.referenceId === "string" ? ` (reference ${result.referenceId})` : "";
+          throw new Error(`${result.error || "Upload failed."}${reference}`);
+        }
         uploaded += 1;
         setStatus(si ? `ඡායාරූප ${uploaded}ක් බෙදා ගත්තා.` : `${uploaded} ${uploaded === 1 ? "photo" : "photos"} shared.`);
       } catch (reason) {
