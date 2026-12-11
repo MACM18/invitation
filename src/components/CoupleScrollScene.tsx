@@ -12,9 +12,11 @@ const FILM_DURATION = 7.04;
 export function CoupleScrollScene({ wedding, children, active }: { wedding: WeddingPageData; children: ReactNode; active: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const backdropVideoRef = useRef<HTMLVideoElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const targetTime = useRef(0);
   const [portrait, setPortrait] = useState(false);
+  const [desktop, setDesktop] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [failedSource, setFailedSource] = useState("");
   const [useBundled, setUseBundled] = useState(false);
@@ -22,7 +24,11 @@ export function CoupleScrollScene({ wedding, children, active }: { wedding: Wedd
   useEffect(() => {
     const narrow = matchMedia("(max-width: 700px)");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => { setPortrait(narrow.matches); setReducedMotion(motion.matches); };
+    const update = () => {
+      setPortrait(narrow.matches);
+      setDesktop(!narrow.matches);
+      setReducedMotion(motion.matches);
+    };
     update();
     narrow.addEventListener("change", update);
     motion.addEventListener("change", update);
@@ -40,13 +46,18 @@ export function CoupleScrollScene({ wedding, children, active }: { wedding: Wedd
     const section = sectionRef.current;
     if (!section) return;
     const video = videoRef.current;
+    const backdropVideo = backdropVideoRef.current;
+    const videos = [video, backdropVideo].filter((item): item is HTMLVideoElement => Boolean(item));
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     const seek = () => {
-      if (!video || video.readyState < 1 || video.seeking || document.hidden) return;
-      const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : FILM_DURATION;
-      const next = Math.min(targetTime.current, Math.max(0, duration - 0.04));
-      if (Math.abs(video.currentTime - next) > 0.035) video.currentTime = next;
+      if (document.hidden) return;
+      for (const currentVideo of videos) {
+        if (currentVideo.readyState < 1 || currentVideo.seeking) continue;
+        const duration = Number.isFinite(currentVideo.duration) && currentVideo.duration > 0 ? currentVideo.duration : FILM_DURATION;
+        const next = Math.min(targetTime.current, Math.max(0, duration - 0.04));
+        if (Math.abs(currentVideo.currentTime - next) > 0.035) currentVideo.currentTime = next;
+      }
     };
     const update = () => {
       frame = 0;
@@ -63,15 +74,18 @@ export function CoupleScrollScene({ wedding, children, active }: { wedding: Wedd
       section.style.setProperty("--film-progress", filmProgress.toFixed(3));
       section.style.setProperty("--hero-reveal", (motion.matches ? 1 : reveal).toFixed(3));
       section.style.setProperty("--film-blur", `${Math.round((motion.matches ? 1 : reveal) * 10)}px`);
-      const duration = video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration : FILM_DURATION;
+      const knownDuration = videos.find((currentVideo) => Number.isFinite(currentVideo.duration) && currentVideo.duration > 0)?.duration;
+      const duration = knownDuration || FILM_DURATION;
       targetTime.current = (motion.matches ? 1 : filmProgress) * duration;
       seek();
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const onVisibility = () => { if (!document.hidden) schedule(); };
-    video?.pause();
-    video?.addEventListener("loadedmetadata", schedule);
-    video?.addEventListener("seeked", seek);
+    for (const currentVideo of videos) {
+      currentVideo.pause();
+      currentVideo.addEventListener("loadedmetadata", schedule);
+      currentVideo.addEventListener("seeked", seek);
+    }
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     document.addEventListener("visibilitychange", onVisibility);
@@ -79,22 +93,28 @@ export function CoupleScrollScene({ wedding, children, active }: { wedding: Wedd
     update();
     return () => {
       if (frame) cancelAnimationFrame(frame);
-      video?.removeEventListener("loadedmetadata", schedule);
-      video?.removeEventListener("seeked", seek);
+      for (const currentVideo of videos) {
+        currentVideo.removeEventListener("loadedmetadata", schedule);
+        currentVideo.removeEventListener("seeked", seek);
+      }
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       document.removeEventListener("visibilitychange", onVisibility);
       motion.removeEventListener("change", schedule);
     };
-  }, [active, videoSrc]);
+  }, [active, desktop, videoSrc]);
 
   return <section className={`hero-section couple-scroll-scene${reducedMotion ? " couple-scroll-reduced" : ""}`} id="home" ref={sectionRef}>
     <div className="couple-scroll-stage">
       <div className="couple-film-frame">
-        <Image className="couple-film-first" src={poster} alt="" fill unoptimized sizes="100vw" aria-hidden="true" />
-        <Image className="couple-reduced-poster" src={customPoster || LAST_POSTER} alt="" fill unoptimized sizes="100vw" aria-hidden="true" />
-        {!failed && <video key={videoSrc} ref={videoRef} src={videoSrc} poster={poster} muted playsInline preload="auto" aria-hidden="true" onError={() => { if (customVideo && !useBundled) setUseBundled(true); else setFailedSource(videoSrc); }} />}
-        {failed && <Image className="couple-film-last" src={LAST_POSTER} alt="" fill unoptimized sizes="100vw" aria-hidden="true" />}
+        <Image className="couple-film-backdrop-poster" src={poster} alt="" fill unoptimized sizes="100vw" aria-hidden="true" />
+        {desktop && !failed && <video key={`backdrop-${videoSrc}`} className="couple-film-backdrop-video" ref={backdropVideoRef} src={videoSrc} poster={poster} muted playsInline preload="metadata" aria-hidden="true" onError={() => { if (customVideo && !useBundled) setUseBundled(true); else setFailedSource(videoSrc); }} />}
+        <div className="couple-film-portrait-frame">
+          <Image className="couple-film-first" src={poster} alt="" fill unoptimized sizes="(max-width: 700px) 100vw, 56.25svh" aria-hidden="true" />
+          <Image className="couple-reduced-poster" src={customPoster || LAST_POSTER} alt="" fill unoptimized sizes="(max-width: 700px) 100vw, 56.25svh" aria-hidden="true" />
+          {!failed && <video key={videoSrc} className="couple-film-center-video" ref={videoRef} src={videoSrc} poster={poster} muted playsInline preload="auto" aria-hidden="true" onError={() => { if (customVideo && !useBundled) setUseBundled(true); else setFailedSource(videoSrc); }} />}
+          {failed && <Image className="couple-film-last" src={LAST_POSTER} alt="" fill unoptimized sizes="(max-width: 700px) 100vw, 56.25svh" aria-hidden="true" />}
+        </div>
       </div>
       <div className="couple-film-wash" aria-hidden="true" />
       <div className="couple-film-copy" ref={copyRef} inert aria-hidden="true">{children}</div>

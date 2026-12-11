@@ -1846,19 +1846,45 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 .couple-film-frame {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  z-index: 0;
   overflow: hidden;
   background: #e8f2f6;
 }
-.couple-film-frame video,
-.couple-film-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; filter: blur(var(--film-blur, 0px)); transform: scale(1.04); }
-.couple-film-frame video { z-index: 1; }
-.couple-film-last { z-index: 1; }
-.couple-reduced-poster { z-index: 2; display: none; }
-.couple-film-wash {
+.couple-film-backdrop-poster,
+.couple-film-backdrop-video {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(34px) brightness(.7) saturate(1.08);
+  transform: scale(1.08);
+}
+.couple-film-backdrop-poster { z-index: 0; }
+.couple-film-backdrop-video { z-index: 1; }
+.couple-film-portrait-frame {
   position: absolute;
   z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(100vw, 56.25svh);
+  height: 100%;
+  overflow: hidden;
+  transform: translateX(-50%);
+  background: #1d2020;
+  box-shadow: 0 0 64px #1c242c70;
+}
+.couple-film-portrait-frame video,
+.couple-film-portrait-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; filter: blur(var(--film-blur, 0px)); transform: scale(1.04); }
+.couple-film-first { z-index: 0; }
+.couple-film-center-video { z-index: 1; }
+.couple-film-last { z-index: 2; }
+.couple-reduced-poster { z-index: 3; display: none; }
+.couple-film-wash {
+  position: absolute;
+  z-index: 3;
   inset: 0;
   background: linear-gradient(125deg, #f3f9fbdc, #ffffffeb 49%, #fff5f6de);
   opacity: var(--hero-reveal);
@@ -1866,7 +1892,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 }
 .couple-film-copy {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   width: min(900px, 94vw);
   max-height: 100svh;
   overflow: auto;
@@ -1887,7 +1913,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 .wedding-site .couple-film-copy .name-ampersand { color: var(--rose); }
 .couple-film-cue {
   position: absolute;
-  z-index: 3;
+  z-index: 4;
   bottom: max(22px, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
@@ -1904,11 +1930,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 .couple-film-cue span::after { display: block; width: 3px; height: 6px; margin: 5px auto; border-radius: 3px; background: currentColor; content: ""; animation: scroll-down 1.5s ease-in-out infinite; }
 .wedding-site .site-header { position: sticky; top: 0; z-index: 12; max-width: none; }
 @media (min-width: 701px) {
-  .couple-film-frame video,
-  .couple-film-frame img { object-position: center center; }
+  .couple-film-backdrop-poster,
+  .couple-film-backdrop-video { object-position: center 42%; }
 }
 @media (max-width: 700px) {
   .wedding-site .couple-scroll-scene { height: 265svh; }
+  .couple-film-backdrop-poster,
+  .couple-film-backdrop-video { display: none; }
+  .couple-film-portrait-frame { inset: 0; left: 0; width: 100%; height: 100%; transform: none; box-shadow: none; }
   .wedding-site .couple-film-copy .hero-copy { padding: 20px 22px; }
   .wedding-site .couple-film-copy .hero-copy h1 { font-size: clamp(50px, 15vw, 76px); }
   .wedding-site .couple-film-copy .hero-family,
@@ -1921,7 +1950,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
   .couple-film-cue { display: none; }
   .couple-film-copy { opacity: 1; transform: none; pointer-events: auto; }
   .couple-film-wash { opacity: 1; }
-  .couple-film-frame video { display: none; }
+  .couple-film-center-video,
+  .couple-film-backdrop-video { display: none; }
   .couple-reduced-poster { display: block; }
 }
 .wedding-site .vow-curtain-right { background: linear-gradient(245deg, #a36378, #c98d9e 47%, #97566e); }
