@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { FiHeart, FiDownload, FiPlus, FiTrash2, FiCopy } from "react-icons/fi";
+import { FiHeart, FiDownload, FiPlus, FiTrash2, FiCopy, FiEdit3, FiUsers, FiImage, FiSearch } from "react-icons/fi";
 import Link from "next/link";
 import type { GuestView, LocaleKey, WeddingCopy, WeddingPageData, WeddingSchedule } from "@/lib/types";
 import { dateTimeInput } from "@/lib/time";
@@ -16,6 +16,8 @@ type AdminGuest = GuestView & {
   active: boolean;
   rsvpUpdatedAt: string | null;
 };
+
+type GuestFilter = "all" | "pending" | "accepted" | "declined" | "disabled" | "rsvp-disabled";
 
 type Props = {
   wedding: WeddingPageData;
@@ -227,8 +229,9 @@ function GuestRow({ guest, onChanged }: { guest: AdminGuest; onChanged: () => vo
           <h3>{guest.guestName}</h3>
           <span className={"rsvp-status status-" + guest.status.toLowerCase()}>{guest.status === "PENDING" ? "Awaiting reply" : guest.status === "ACCEPTED" ? "Accepted" : "Declined"}</span>
           {!guest.active && <span className="disabled-label">Link disabled</span>}
+          {guest.active && !guest.rsvpEnabled && <span className="disabled-label">RSVP off</span>}
         </div>
-        <span className="guest-heads">{guest.attendingCount ?? "—"} / {guest.maxGuests}</span>
+        <span className="guest-heads">{guest.status === "ACCEPTED" ? (guest.attendingCount === null ? "RSVP received" : `${guest.attendingCount} attending`) : `Up to ${guest.maxGuests} guests`}</span>
       </div>
       <div className="guest-edit-grid">
         <label className="admin-field">
@@ -275,6 +278,8 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [guests, setGuests] = useState(initialGuests);
+  const [guestFilter, setGuestFilter] = useState<GuestFilter>("all");
+  const [guestSearch, setGuestSearch] = useState("");
   const [createGuest, setCreateGuest] = useState({ guestName: "", phone: "", maxGuests: 1 });
   const [createdLink, setCreatedLink] = useState("");
   const [createdWhatsapp, setCreatedWhatsapp] = useState("");
@@ -288,8 +293,35 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
   }));
 
   const accepted = guests.filter((guest) => guest.status === "ACCEPTED").length;
-  const pending = guests.filter((guest) => guest.status === "PENDING").length;
+  const declined = guests.filter((guest) => guest.status === "DECLINED").length;
+  const activeInvitations = guests.filter((guest) => guest.active).length;
+  const rsvpEnabledInvitations = guests.filter((guest) => guest.active && guest.rsvpEnabled).length;
+  const rsvpDisabled = guests.filter((guest) => guest.active && !guest.rsvpEnabled).length;
+  const pending = guests.filter((guest) => guest.active && guest.rsvpEnabled && guest.status === "PENDING").length;
+  const answeredActive = guests.filter((guest) => guest.active && guest.rsvpEnabled && guest.status !== "PENDING").length;
+  const responseRate = rsvpEnabledInvitations ? Math.round(answeredActive / rsvpEnabledInvitations * 100) : 0;
   const attending = guests.reduce((total, guest) => total + (guest.status === "ACCEPTED" ? guest.attendingCount ?? 0 : 0), 0);
+  const guestFilterOptions: { key: GuestFilter; label: string; count: number }[] = [
+    { key: "all", label: "All invitations", count: guests.length },
+    { key: "pending", label: "Awaiting reply", count: pending },
+    { key: "accepted", label: "Attending", count: accepted },
+    { key: "declined", label: "Declined", count: declined },
+    { key: "disabled", label: "Paused", count: guests.length - activeInvitations },
+    { key: "rsvp-disabled", label: "RSVP off", count: rsvpDisabled },
+  ];
+  const normalizedGuestSearch = guestSearch.trim().toLocaleLowerCase();
+  const visibleGuests = guests.filter((guest) => {
+    const matchesFilter = guestFilter === "all"
+      || (guestFilter === "pending" && guest.active && guest.rsvpEnabled && guest.status === "PENDING")
+      || (guestFilter === "accepted" && guest.status === "ACCEPTED")
+      || (guestFilter === "declined" && guest.status === "DECLINED")
+      || (guestFilter === "disabled" && !guest.active)
+      || (guestFilter === "rsvp-disabled" && guest.active && !guest.rsvpEnabled);
+    const matchesSearch = !normalizedGuestSearch
+      || guest.guestName.toLocaleLowerCase().includes(normalizedGuestSearch)
+      || (guest.phone ?? "").includes(normalizedGuestSearch);
+    return matchesFilter && matchesSearch;
+  });
   const legacyMediaNeedsUpload = form.heroImageNeedsUpload || form.musicNeedsUpload || form.gallery.some((image) => image.needsUpload);
   const galleryMediaMissing = form.gallery.some((image) => !isMediaObjectKey(image.objectKey, "image"));
   const mediaNeedsAttention = legacyMediaNeedsUpload || galleryMediaMissing;
@@ -440,9 +472,9 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
         )}
 
         <div className="admin-tabs" role="tablist" aria-label="Admin sections">
-          <button role="tab" aria-selected={section === "content"} className={section === "content" ? "active" : ""} onClick={() => setSection("content")}>Invitation editor</button>
-          <button role="tab" aria-selected={section === "guests"} className={section === "guests" ? "active" : ""} onClick={() => setSection("guests")}>Guests & RSVP <span>{guests.length}</span></button>
-          <button role="tab" aria-selected={section === "photos"} className={section === "photos" ? "active" : ""} onClick={() => setSection("photos")}>Guest photos <span>{photoCount}</span></button>
+          <button role="tab" aria-selected={section === "content"} className={`admin-tab admin-tab-content${section === "content" ? " active" : ""}`} onClick={() => setSection("content")}><FiEdit3 aria-hidden />Invitation editor</button>
+          <button role="tab" aria-selected={section === "guests"} className={`admin-tab admin-tab-guests${section === "guests" ? " active" : ""}`} onClick={() => setSection("guests")}><FiUsers aria-hidden />Guests & RSVP <span>{guests.length}</span></button>
+          <button role="tab" aria-selected={section === "photos"} className={`admin-tab admin-tab-photos${section === "photos" ? " active" : ""}`} onClick={() => setSection("photos")}><FiImage aria-hidden />Guest photos <span>{photoCount}</span></button>
         </div>
 
         {section === "content" ? (
@@ -467,7 +499,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                 </div>
               </div>
 
-              <div className="admin-panel" id="invitation-editor">
+              <div className="admin-panel admin-panel-copy" id="invitation-editor">
                 <div className="admin-panel-heading"><span>01</span><div><h3>Words for your day</h3><p>These details appear on the public invitation.</p></div></div>
                 <div className="admin-field-grid">
                   {copyFields.map(({ key, label, multiline }) => (
@@ -483,7 +515,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                 </div>
               </div>
 
-              <div className="admin-panel" id="schedule-editor">
+              <div className="admin-panel admin-panel-schedule" id="schedule-editor">
                 <div className="admin-panel-heading"><span>02</span><div><h3>Wedding schedule</h3><p>Add the Nuptial Mass, reception and any other moments guests need to know.</p></div></div>
                 <label className="admin-field admin-timezone-field">
                   <span>Wedding timezone</span>
@@ -507,7 +539,7 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                 <button className="admin-add-button" type="button" onClick={addEvent}><FiPlus aria-hidden /> Add a schedule item</button>
               </div>
 
-              <div className="admin-panel" id="gallery-editor">
+              <div className="admin-panel admin-panel-media" id="gallery-editor">
                 <div className="admin-panel-heading"><span>03</span><div><h3>Photos & music</h3><p>Uploads stay in your private bucket and guests load them through this invitation.</p></div></div>
                 <div className="admin-field-grid"><label className="admin-field admin-field-wide admin-checkbox-field"><span><input type="checkbox" checked={form.showFaithNote} onChange={(event) => setForm((current) => ({ ...current, showFaithNote: event.target.checked }))} /> Show scripture with ceremony details</span></label>
                   {(["opening", "hero"] as const).flatMap((scene) => (["Portrait", "Landscape"] as const).map((orientation) => {
@@ -592,13 +624,18 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
         ) : section === "guests" ? (
           <section className="guest-management">
             <div className="guest-overview">
-              <article><span>Invitations</span><strong>{guests.length}</strong><small>guest or family links</small></article>
-              <article><span>Accepted</span><strong>{accepted}</strong><small>{attending} attending guests</small></article>
-              <article><span>Awaiting reply</span><strong>{pending}</strong><small>personal replies pending</small></article>
-              <a className="guest-export" href="/api/admin/export"><FiDownload aria-hidden /><strong>Download RSVPs</strong><small>CSV spreadsheet</small></a>
+              <article className="metric-invitations"><span>Invitations sent</span><strong>{activeInvitations}</strong><small>{guests.length - activeInvitations} paused · {guests.length} total</small></article>
+              <article className="metric-attending"><span>Guests attending</span><strong>{attending}</strong><small>{accepted} {accepted === 1 ? "invitation accepted" : "invitations accepted"}</small></article>
+              <article className="metric-pending"><span>Awaiting reply</span><strong>{pending}</strong><small>active invitations still open</small></article>
+              <article className="metric-declined"><span>Unable to attend</span><strong>{declined}</strong><small>{declined === 1 ? "invitation declined" : "invitations declined"}</small></article>
+              <a className="guest-export" href="/api/admin/export"><FiDownload aria-hidden /><strong>Download RSVPs</strong><small>Full guest response list</small></a>
+            </div>
+            <div className="rsvp-response-summary">
+              <div><strong>{responseRate}%</strong><span>of RSVP-enabled invitations have replied</span><small>{rsvpEnabledInvitations ? `${answeredActive} of ${rsvpEnabledInvitations} answered` : "No active RSVP links yet"}</small></div>
+              <div className="rsvp-response-track" role="progressbar" aria-label="RSVP response rate" aria-valuemin={0} aria-valuemax={100} aria-valuenow={responseRate}><span style={{ width: `${responseRate}%` }} /></div>
             </div>
             <div className="guest-management-heading">
-              <div><h2>Your guest list</h2><p>Each guest or family receives their own private RSVP link.</p></div>
+              <div><h2>Guest reservations</h2><p>Find each guest or family, review their reply, and manage their private RSVP link.</p></div>
             </div>
             <form className="add-guest-form" onSubmit={addGuest}>
               <div className="admin-panel-heading"><FiPlus aria-hidden /><div><h3>Add an invitation</h3><p>A new link is created once; copy it or share through WhatsApp.</p></div></div>
@@ -611,11 +648,19 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
               {guestError && <p className="admin-error" role="alert">{guestError}</p>}
               {createdLink && <div className="issued-link-panel new-guest-link"><label className="admin-field"><span>Private RSVP invitation link</span><input readOnly value={createdLink} onFocus={(event) => event.currentTarget.select()} /></label><button className="admin-primary-button compact-button" type="button" onClick={() => void copyCreatedLink()}><FiCopy aria-hidden />Copy link</button><a className="admin-primary-button compact-button" href={createdWhatsapp} target="_blank" rel="noreferrer">Open WhatsApp</a>{createdLinkNotice && <span className="admin-status-message" role="status">{createdLinkNotice}</span>}</div>}
             </form>
-            <div className="guest-list-heading"><h3>Guest responses <span>{guests.length}</span></h3><p>Reply counts update when a guest submits their RSVP.</p></div>
+            <div className="guest-list-toolbar">
+              <div className="guest-list-heading"><h3>Reservations <span>{visibleGuests.length}</span></h3><p>Showing {visibleGuests.length} of {guests.length} invitations</p></div>
+              <label className="guest-search"><FiSearch aria-hidden /><input aria-label="Search guests by name or phone" value={guestSearch} onChange={(event) => setGuestSearch(event.target.value)} placeholder="Search name or phone" /></label>
+            </div>
+            <div className="guest-filter-list" role="group" aria-label="Filter guest reservations">
+              {guestFilterOptions.map((filter) => <button key={filter.key} type="button" className={`guest-filter filter-${filter.key}${guestFilter === filter.key ? " selected" : ""}`} aria-pressed={guestFilter === filter.key} onClick={() => setGuestFilter(filter.key)}>{filter.label}<span>{filter.count}</span></button>)}
+            </div>
             <div className="guest-list">
               {guests.length === 0 ? (
                 <div className="guest-empty"><FiHeart aria-hidden /><h3>Your guest list begins here</h3><p>Add a name above to create the first private invitation link.</p></div>
-              ) : guests.map((guest) => <GuestRow key={guest.id} guest={guest} onChanged={reloadGuests} />)}
+              ) : visibleGuests.length ? visibleGuests.map((guest) => <GuestRow key={guest.id} guest={guest} onChanged={reloadGuests} />) : (
+                <div className="guest-empty guest-empty-filter"><FiSearch aria-hidden /><h3>No matching invitations</h3><p>Try another search or select a different RSVP status.</p></div>
+              )}
             </div>
           </section>
         ) : (

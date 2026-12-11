@@ -1253,3 +1253,109 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 
 .letter-playback-status { position: absolute; z-index: 7; right: 24px; bottom: max(36px, env(safe-area-inset-bottom)); left: 24px; text-align: center; color: #5d2636; font-size: 15px; }
 .letter-playback-status .button { cursor: pointer; }
+
+/* Admin dashboard: distinct section colors and at-a-glance RSVP management. */
+.admin-app .admin-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 28px; border: 0; }
+.admin-app .admin-tabs button.admin-tab { --tab-color: #85384b; display: flex; min-height: 62px; align-items: center; gap: 11px; padding: 13px 17px; border: 1px solid #e9e1df; border-radius: 8px; background: #fff; color: #62595a; font-size: 14px; font-weight: 500; text-align: left; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+.admin-app .admin-tabs button.admin-tab::after { display: none; }
+.admin-app .admin-tabs button.admin-tab svg { flex: 0 0 auto; color: var(--tab-color); font-size: 18px; }
+.admin-app .admin-tabs button.admin-tab.active { border-color: color-mix(in srgb, var(--tab-color) 42%, white); background: color-mix(in srgb, var(--tab-color) 8%, white); color: var(--tab-color); box-shadow: inset 0 3px 0 var(--tab-color); }
+.admin-app .admin-tabs .admin-tab-guests { --tab-color: #52735e; }
+.admin-app .admin-tabs .admin-tab-photos { --tab-color: #9a6936; }
+.admin-app .admin-tabs button.admin-tab > span { min-width: 26px; height: 26px; margin-left: auto; border: 1px solid #e7e1df; background: #f8f5f3; color: #605656; font-size: 12px; font-weight: 600; }
+.admin-app .admin-tabs .admin-tab-guests > span { border-color: #dce9dd; background: #edf5ed; color: #42604a; }
+.admin-app .admin-tabs .admin-tab-photos > span { border-color: #efe3d3; background: #fbf3e8; color: #805529; }
+.admin-app .admin-panel.admin-panel-copy { border-top: 3px solid #a64d5c; }
+.admin-app .admin-panel.admin-panel-schedule { border-top: 3px solid #66806a; }
+.admin-app .admin-panel.admin-panel-media { border-top: 3px solid #b07e48; }
+.admin-app .admin-panel-schedule .admin-panel-heading > span { border-color: #d9e4d9; background: #f1f6f0; color: #52735e; }
+.admin-app .admin-panel-media .admin-panel-heading > span { border-color: #eddfcb; background: #fbf4e9; color: #946737; }
+.admin-app .guest-management { --rsvp-green: #52735e; --rsvp-amber: #9b7434; --rsvp-red: #a24b56; }
+.admin-app .guest-overview { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(170px, 1.08fr); gap: 12px; }
+.admin-app .guest-overview article { position: relative; overflow: hidden; border-color: #e7e3e0; border-radius: 7px; background: #fff; }
+.admin-app .guest-overview article::before { position: absolute; top: 0; right: 0; left: 0; height: 3px; background: #8a4557; content: ""; }
+.admin-app .guest-overview .metric-invitations::before { background: #8a4557; }
+.admin-app .guest-overview .metric-attending::before { background: var(--rsvp-green); }
+.admin-app .guest-overview .metric-pending::before { background: var(--rsvp-amber); }
+.admin-app .guest-overview .metric-declined::before { background: var(--rsvp-red); }
+.admin-app .guest-overview .metric-invitations strong { color: #803b4c; }
+.admin-app .guest-overview .metric-attending strong { color: #42634b; }
+.admin-app .guest-overview .metric-pending strong { color: #866222; }
+.admin-app .guest-overview .metric-declined strong { color: #98454f; }
+.admin-app .guest-overview article small { line-height: 1.45; }
+.admin-app .guest-overview .guest-export { min-height: 138px; justify-content: center; border: 1px solid #e5e3dc; border-radius: 7px; background: #f8f8f3; color: #49483f; }
+.admin-app .guest-overview .guest-export > span { color: #75815b; }
+.admin-app .rsvp-response-summary { display: grid; grid-template-columns: minmax(210px, .72fr) minmax(0, 1.8fr); align-items: center; gap: 24px; margin: -12px 0 30px; padding: 17px 20px; border: 1px solid #dfe8df; border-radius: 7px; background: #f5f9f4; }
+.admin-app .rsvp-response-summary > div:first-child { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; }
+.admin-app .rsvp-response-summary strong { grid-row: span 2; color: #3e6249; font-family: var(--serif); font-size: 30px; font-weight: 400; }
+.admin-app .rsvp-response-summary span { color: #3f5143; font-size: 14px; font-weight: 600; }
+.admin-app .rsvp-response-summary small { grid-column: 2; color: #5b6b5e; font-size: 12px; }
+.admin-app .rsvp-response-track { height: 12px; overflow: hidden; border-radius: 999px; background: #dce8dc; }
+.admin-app .rsvp-response-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #709375, #3e6849); transition: width .35s ease; }
+.admin-app .guest-management-heading { margin-bottom: 18px; }
+.admin-app .guest-list-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 0 0 12px; }
+.admin-app .guest-list-toolbar .guest-list-heading { display: block; margin: 0; }
+.admin-app .guest-list-toolbar .guest-list-heading h3 { font-size: 24px; }
+.admin-app .guest-list-toolbar .guest-list-heading p { margin-top: 5px; }
+.admin-app .guest-search { display: flex; width: min(100%, 330px); min-height: 46px; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid #dedbd6; border-radius: 6px; background: #fff; color: #657067; }
+.admin-app .guest-search input { width: 100%; min-width: 0; height: 42px; border: 0; outline: 0; background: transparent; color: #342e30; font-size: 14px; }
+.admin-app .guest-search input::placeholder { color: #7d7672; }
+.admin-app .guest-search:focus-within { border-color: #68846b; box-shadow: 0 0 0 3px #68846b22; }
+.admin-app .guest-filter-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.admin-app .guest-filter { --filter-color: #7b4350; display: inline-flex; min-height: 40px; align-items: center; gap: 9px; padding: 6px 12px; border: 1px solid #e6e0de; border-radius: 999px; background: #fff; color: #554e4d; cursor: pointer; font-size: 13px; }
+.admin-app .guest-filter > span { display: grid; min-width: 22px; height: 22px; place-items: center; border-radius: 50%; background: #f4efed; color: #554e4d; font-size: 12px; font-weight: 600; }
+.admin-app .guest-filter.filter-pending { --filter-color: #8a6828; }
+.admin-app .guest-filter.filter-accepted { --filter-color: #456b4e; }
+.admin-app .guest-filter.filter-declined,
+.admin-app .guest-filter.filter-disabled { --filter-color: #785b5d; }
+.admin-app .guest-filter.selected { border-color: color-mix(in srgb, var(--filter-color) 48%, white); background: color-mix(in srgb, var(--filter-color) 9%, white); color: var(--filter-color); font-weight: 600; }
+.admin-app .guest-filter.selected > span { background: color-mix(in srgb, var(--filter-color) 16%, white); color: var(--filter-color); }
+.admin-app .guest-admin-card { border-left: 4px solid #b6a6a0; border-radius: 6px; }
+.admin-app .guest-admin-card:has(.status-accepted) { border-left-color: #5e8064; }
+.admin-app .guest-admin-card:has(.status-pending) { border-left-color: #b68c42; }
+.admin-app .guest-admin-card:has(.status-declined) { border-left-color: #aa5c63; }
+.admin-app .guest-admin-disabled { background: #f5f4f2; }
+.admin-app .rsvp-status { border-radius: 999px; background: #f7f1e4; color: #76591f; }
+.admin-app .rsvp-status.status-accepted { border-color: #d4e5d5; background: #edf6ed; color: #3e6245; }
+.admin-app .rsvp-status.status-declined { border-color: #ecd4d4; background: #fbefef; color: #8c3e48; }
+.admin-app .disabled-label { border-color: #e2dcda; border-radius: 999px; background: #efedeb; color: #665e5c; }
+.admin-app .guest-heads { padding: 7px 10px; border-radius: 5px; background: #f4f6f1; color: #3d5f45; font-weight: 600; }
+.admin-app .guest-empty-filter { min-height: 145px; }
+.admin-app .guest-photo-admin { --photo-accent: #9a6936; padding: 22px; border: 1px solid #eee4d5; border-top: 3px solid #b07e48; border-radius: 7px; background: #fffdf9; }
+.admin-app .guest-photo-admin-summary { border-color: #eadfcf; border-radius: 6px; background: #fbf5eb; color: #66563f; }
+.admin-app .guest-photo-admin-summary strong { color: #8d6031; }
+.admin-app .guest-photo-admin-card { border-color: #e8ddce; border-radius: 6px; }
+
+@media (max-width: 1100px) {
+  .admin-app .guest-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-app .guest-overview .guest-export { grid-column: span 3; min-height: 88px; }
+}
+
+@media (max-width: 850px) {
+  .admin-app .guest-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-app .guest-overview .guest-export { grid-column: span 2; }
+  .admin-app .rsvp-response-summary { grid-template-columns: 1fr; gap: 12px; }
+}
+
+@media (max-width: 600px) {
+  .admin-app .admin-tabs { grid-template-columns: repeat(3, minmax(152px, 1fr)); gap: 8px; overflow-x: auto; padding: 2px 2px 6px; }
+  .admin-app .admin-tabs button.admin-tab { min-height: 58px; gap: 8px; padding: 9px 10px; font-size: 12px; }
+  .admin-app .admin-tabs button.admin-tab svg { font-size: 16px; }
+  .admin-app .admin-tabs button.admin-tab > span { min-width: 22px; height: 22px; font-size: 11px; }
+  .admin-app .guest-overview { gap: 8px; }
+  .admin-app .guest-overview article,
+  .admin-app .guest-overview .guest-export { min-height: 105px; padding: 13px 11px; }
+  .admin-app .guest-overview .guest-export { min-height: 78px; }
+  .admin-app .guest-overview article > span { font-size: 11px; }
+  .admin-app .guest-overview article strong { font-size: 30px; }
+  .admin-app .guest-overview article small { font-size: 10px; }
+  .admin-app .rsvp-response-summary { margin: -10px 0 25px; padding: 14px; }
+  .admin-app .rsvp-response-summary strong { font-size: 27px; }
+  .admin-app .rsvp-response-summary span { font-size: 12px; }
+  .admin-app .rsvp-response-summary small { font-size: 11px; }
+  .admin-app .guest-list-toolbar { align-items: stretch; flex-direction: column; }
+  .admin-app .guest-search { width: 100%; }
+  .admin-app .guest-filter-list { flex-wrap: nowrap; overflow-x: auto; padding: 2px 2px 7px; }
+  .admin-app .guest-filter { min-height: 38px; flex: 0 0 auto; font-size: 12px; }
+  .admin-app .guest-photo-admin { padding: 15px; }
+}
