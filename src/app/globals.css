@@ -158,15 +158,11 @@ button { color: inherit; }
   letter-spacing: -.055em;
   line-height: 1.14;
 }
-.story-scene { --scene-progress: 0; --story-shift: 32px; --arch-left: -42px; --arch-right: 42px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); align-items: center; gap: clamp(20px, 5vw, 76px); }
+.story-scene { --scene-progress: 0; --story-shift: 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); align-items: center; gap: clamp(20px, 5vw, 76px); }
 .story-canvas { position: relative; display: grid; min-height: 470px; place-items: center; overflow: hidden; border: 1px solid #e6cccc; background: radial-gradient(circle at 50% 39%, #fffdfb, #fff7f5 68%, #f7e8e5); perspective: 900px; }
 .story-canvas::before, .story-canvas::after { position: absolute; inset: 13px; border: 1px solid rgba(165, 68, 76, .2); content: ""; pointer-events: none; }
 .story-canvas::after { inset: 24px; border-color: rgba(165, 68, 76, .1); }
 .story-canvas-glow { position: absolute; width: 75%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(245, 213, 157, .38), transparent 70%); opacity: var(--scene-progress); }
-.story-arch-stage { position: relative; z-index: 1; width: min(112%, 560px); aspect-ratio: 1448 / 1086; opacity: var(--scene-progress); transform: translateY(var(--story-shift)); filter: drop-shadow(0 14px 16px rgba(102, 24, 35, .08)); }
-.story-rose-wing { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
-.story-rose-wing-left { clip-path: inset(0 50% 0 0); transform: translateX(var(--arch-left)); }
-.story-rose-wing-right { clip-path: inset(0 0 0 50%); transform: translateX(var(--arch-right)); }
 .story-body { position: relative; display: grid; grid-template-columns: 42px 1fr; align-items: start; gap: 16px; padding: 28px 0 48px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .story-number { color: var(--rose); font-family: var(--serif); font-size: 19px; font-style: italic; }
 .story-body p { max-width: 680px; margin: 0; color: #6e6868; font-family: var(--serif); font-size: 20px; line-height: 1.75; }
@@ -447,7 +443,6 @@ button { color: inherit; }
   .section-heading { margin-bottom: 32px; }
   .story-scene { grid-template-columns: 1fr; gap: 29px; }
   .story-canvas { min-height: 350px; }
-  .story-arch-stage { width: min(112%, 455px); }
   .story-body { grid-template-columns: 37px 1fr; gap: 12px; }
   .story-body p { font-size: 17px; }
   .story-flower { right: 0; bottom: 8px; width: 67px; }
@@ -504,7 +499,7 @@ button { color: inherit; }
   }
   [data-reveal] { opacity: 1; transform: none; }
   .schedule-card, .gallery-image { opacity: 1; transform: none; clip-path: none; }
-  .story-scene { --scene-progress: 1 !important; --story-shift: 0px !important; --arch-left: 0px !important; --arch-right: 0px !important; }
+  .story-scene { --scene-progress: 1 !important; --story-shift: 0px !important; }
   .vow-interlude { --vow-reveal: 1 !important; height: min(75svh, 620px); }
   .vow-stage { position: relative; height: 100%; }
   .schedule-section { --journey-progress: 1 !important; }
@@ -747,7 +742,6 @@ button { color: inherit; }
 .section-heading h2, .venue-copy h2 { font-size: clamp(40px, 5vw, 72px); }
 .story-body p, .venue-copy > p { font-size: 20px; line-height: 1.85; }
 .story-canvas { min-height: 480px; background: radial-gradient(ellipse, #f3d6c2, transparent 70%); }
-.story-rose-wing { filter: drop-shadow(0 20px 20px #6b21351a); }
 .story-body { transform: translateY(var(--story-shift)); }
 .story-flower { width: 30px; height: 30px; color: #9e314a; }
 .vow-interlude { height: 160vh; }
@@ -817,7 +811,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
  .story-body { transform: none; }
 }
 
-.story-couple-photo { position: absolute; width: 48%; height: 70%; object-fit: cover; border-radius: 48% 48% 4px 4px; }
 .hero-film::after { pointer-events: none; }
 .film-cover { animation: film-cover-arrive .5s ease both; }
 @keyframes film-cover-arrive { from { opacity: 0; } to { opacity: 1; } }
@@ -832,7 +825,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 .venue-pin-icon { width: 24px; height: 24px; color: var(--rose); }
 .gallery-image figcaption { font-size: 14px; }
 @media(prefers-reduced-motion: reduce) { .film-cover.film-leaving { animation: none; } }
-.story-arch-stage { opacity: 1; transform: none; }
 /* Admin workspace */
 .admin-app { min-height: 100vh; background: #fcfbfb; }
 .admin-header {
@@ -1978,4 +1970,60 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 @media (max-width: 700px) {
   .wedding-site .countdown-section .countdown-unit { min-width: 0; flex: 1; padding: 11px 4px; }
   .wedding-site .countdown { max-width: 480px; gap: 7px; }
+}
+
+/* Our story: the couple climb opposite stage stairs as the section scrolls. */
+.wedding-site .story-canvas {
+  min-height: 480px;
+  background: linear-gradient(155deg, #f7fbfd, #e9f4f8 58%, #fdf6f6);
+  perspective: none;
+}
+.wedding-site .story-canvas .story-canvas-glow { z-index: 0; width: 95%; background: radial-gradient(ellipse, #ffffff 0 32%, #dcebf170 60%, transparent 75%); }
+.story-stage-world { position: absolute; z-index: 1; inset: 0; overflow: hidden; isolation: isolate; }
+.story-stage-art {
+  position: absolute;
+  z-index: 0;
+  bottom: -9%;
+  left: 50%;
+  width: 112%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: translate(-50%, var(--story-shift, 0px));
+  filter: drop-shadow(0 15px 14px #516e7b24);
+}
+.story-climber {
+  position: absolute;
+  z-index: 2;
+  bottom: 2%;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  opacity: var(--climber-opacity, 0);
+  will-change: transform, opacity;
+}
+.story-climber-bride {
+  left: 2%;
+  width: 38%;
+  height: 50%;
+  transform: translate3d(var(--climber-travel, 0px), var(--climber-rise, 80px), 0);
+}
+.story-climber-groom {
+  right: 2%;
+  width: 29%;
+  height: 56%;
+  transform: translate3d(var(--climber-travel-reverse, 0px), var(--climber-rise, 80px), 0);
+}
+.story-climber-art { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 5px 4px #31404b30); animation: story-climb-bob 1s ease-in-out infinite alternate; }
+@keyframes story-climb-bob { from { translate: 0 1px; rotate: -1deg; } to { translate: 0 -5px; rotate: 1deg; } }
+@media (max-width: 700px) {
+  .wedding-site .story-canvas { min-height: 365px; }
+  .story-stage-art { width: 122%; bottom: -9%; }
+  .story-climber { bottom: 0%; }
+  .story-climber-bride { left: 1%; width: 38%; height: 47%; }
+  .story-climber-groom { right: 1%; width: 30%; height: 54%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-climber-art { animation: none; }
+  .story-climber { will-change: auto; }
 }
