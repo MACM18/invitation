@@ -174,7 +174,8 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
     const showStaticScenes = () => {
       scene?.style.setProperty("--scene-progress", "1");
       const stageWidth = scene?.querySelector<HTMLElement>(".story-canvas")?.clientWidth ?? 540;
-      const travel = Math.min(stageWidth < 700 ? 10 : 16, Math.round(stageWidth * 0.04));
+      const mobile = window.innerWidth < 700;
+      const travel = Math.min(mobile ? 24 : 44, Math.round(stageWidth * (mobile ? 0.07 : 0.09)));
       scene?.style.setProperty("--character-travel-bride", `${travel}px`);
       scene?.style.setProperty("--character-travel-groom", `${-travel}px`);
       scene?.style.setProperty("--character-opacity", "1");
@@ -195,7 +196,8 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
         const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.82 - bounds.top) / distance));
         scene.style.setProperty("--scene-progress", progress.toFixed(3));
         const stageWidth = scene.querySelector<HTMLElement>(".story-canvas")?.clientWidth ?? 540;
-        const travel = Math.round(progress * Math.min(stageWidth < 700 ? 10 : 16, stageWidth * 0.04));
+        const mobile = window.innerWidth < 700;
+        const travel = Math.round(progress * Math.min(mobile ? 24 : 44, stageWidth * (mobile ? 0.07 : 0.09)));
         scene.style.setProperty("--character-travel-bride", `${travel}px`);
         scene.style.setProperty("--character-travel-groom", `${-travel}px`);
         scene.style.setProperty("--character-opacity", Math.min(1, Math.max(0, (progress - 0.04) / 0.32)).toFixed(3));

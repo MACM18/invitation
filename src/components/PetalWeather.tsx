@@ -54,7 +54,9 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
     let settled: SettledPetal[] = [];
     let sprites: Sprite[] = [];
     let targets: Target[] = [];
+    let nameGuide: HTMLCanvasElement | null = null;
     let activeNameKey = "";
+    let nextTargetIndex = 0;
     let frame = 0;
     let lastTime = 0;
     let elapsed = 0;
@@ -71,15 +73,8 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
       return `${names.locale}\u0000${names.groomName}\u0000${names.brideName}`;
     }
 
-    function shuffle<T>(items: T[]) {
-      for (let i = items.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [items[i], items[j]] = [items[j], items[i]];
-      }
-      return items;
-    }
-
     function buildNameTargets() {
+      nameGuide = null;
       const mask = document.createElement("canvas");
       mask.width = width;
       mask.height = height;
@@ -92,20 +87,33 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
       const family = style?.fontFamily || 'Georgia, "Times New Roman", serif';
       const weight = style?.fontWeight || "500";
       const minSize = width < 700 ? 13 : 16;
-      let fontSize = width < 700 ? 25 : 37;
+      let fontSize = width < 700 ? 34 : 50;
       const maxTextWidth = width - (width < 700 ? 26 : 48);
       ctx.textAlign = "center";
       ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = "#fff";
       ctx.font = `${weight} ${fontSize}px ${family}`;
       while (ctx.measureText(label).width > maxTextWidth && fontSize > minSize) {
         fontSize -= 1;
         ctx.font = `${weight} ${fontSize}px ${family}`;
       }
       const baseline = height - Math.max(width < 700 ? 21 : 29, fontSize * .84);
+      ctx.fillStyle = "#fff";
       ctx.fillText(label, width / 2, baseline, maxTextWidth);
 
-      const step = width < 700 ? 9 : 12;
+      const guide = document.createElement("canvas");
+      guide.width = width;
+      guide.height = height;
+      const guideCtx = guide.getContext("2d");
+      if (guideCtx) {
+        guideCtx.textAlign = "center";
+        guideCtx.textBaseline = "alphabetic";
+        guideCtx.font = `${weight} ${fontSize}px ${family}`;
+        guideCtx.fillStyle = "rgba(157, 35, 56, .16)";
+        guideCtx.fillText(label, width / 2, baseline, maxTextWidth);
+        nameGuide = guide;
+      }
+
+      const step = width < 700 ? 10 : 12;
       const firstY = Math.max(0, Math.floor(baseline - fontSize * 1.25));
       const lastY = Math.min(height, Math.ceil(baseline + fontSize * .22));
       const pixels = ctx.getImageData(0, firstY, width, lastY - firstY).data;
@@ -119,24 +127,23 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
           }
         }
       }
-      return shuffle(points);
+      return points.sort((a, b) => a.x - b.x || a.y - b.y);
     }
 
     function pointFor(index: number, sprite: Sprite): Target | null {
       if (!targets.length) return null;
       const point = targets[index % targets.length];
-      const layerIndex = Math.floor(index / targets.length);
-      const spread = layerIndex ? ((layerIndex % 3) - 1) * 2 : 0;
       return {
-        x: Math.max(0, Math.min(width - sprite.width, point.x - sprite.width / 2 + spread)),
-        y: Math.max(0, Math.min(height - sprite.height, point.y - sprite.height / 2 + spread)),
+        x: Math.max(0, Math.min(width - sprite.width, point.x - sprite.width / 2)),
+        y: Math.max(0, Math.min(height - sprite.height, point.y - sprite.height / 2)),
       };
     }
 
     function redrawSettled() {
       pileCtx!.clearRect(0, 0, width, height);
-      settled.forEach((petal, index) => {
-        const point = pointFor(index, petal.sprite);
+      if (nameGuide) pileCtx!.drawImage(nameGuide, 0, 0, width, height);
+      settled.forEach((petal) => {
+        const point = pointFor(petal.targetIndex, petal.sprite);
         if (point) pileCtx!.drawImage(petal.sprite.image, point.x, point.y);
       });
     }
@@ -145,7 +152,15 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
       targets = buildNameTargets();
       activeNameKey = currentNameKey();
       settled = settled.map((petal, index) => ({ ...petal, targetIndex: index }));
-      petals = petals.map((petal, index) => ({ ...petal, targetIndex: settled.length + index }));
+      if (targets.length) {
+        settled = settled.slice(0, targets.length);
+        petals = petals.map((petal, index) => ({ ...petal, targetIndex: (settled.length + index) % targets.length }));
+        nextTargetIndex = (settled.length + petals.length) % targets.length;
+      } else {
+        settled = [];
+        petals = [];
+        nextTargetIndex = 0;
+      }
       redrawSettled();
     }
 
@@ -156,15 +171,24 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
     }
 
     function availableTarget() {
-      if (settled.length + petals.length >= targets.length) return -1;
-      const used = new Set([...settled, ...petals].map((petal) => petal.targetIndex));
-      return targets.findIndex((_, index) => !used.has(index));
+      if (!targets.length) return -1;
+      const inFlight = new Set(petals.map((petal) => petal.targetIndex));
+      for (let offset = 0; offset < targets.length; offset++) {
+        const index = (nextTargetIndex + offset) % targets.length;
+        if (!inFlight.has(index)) {
+          nextTargetIndex = (index + 1) % targets.length;
+          return index;
+        }
+      }
+      return -1;
     }
 
     function settle(petal: Petal) {
-      settled.push({ sprite: petal.sprite, targetIndex: petal.targetIndex });
-      const point = pointFor(petal.targetIndex, petal.sprite);
-      if (point) pileCtx!.drawImage(petal.sprite.image, point.x, point.y);
+      const replacement = { sprite: petal.sprite, targetIndex: petal.targetIndex };
+      const existingIndex = settled.findIndex((item) => item.targetIndex === petal.targetIndex);
+      if (existingIndex >= 0) settled[existingIndex] = replacement;
+      else settled.push(replacement);
+      redrawSettled();
     }
 
     function spawn() {
@@ -176,7 +200,7 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
         sprite,
         x,
         y: -sprite.height,
-        speed: height / (13 + Math.random() * 7),
+        speed: height / (8 + Math.random() * 4),
         phase: Math.random() * Math.PI * 2,
         sway: 3 + Math.random() * 5,
         targetIndex,
@@ -205,7 +229,7 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
         y: petal.y * height / oldHeight,
         speed: petal.speed * height / oldHeight,
       }));
-      sprites = Array.from({ length: 24 }, () => makeSprite((width < 700 ? 11 : 14) + Math.random() * 7));
+      sprites = Array.from({ length: 24 }, () => makeSprite((width < 700 ? 7 : 8) + Math.random() * 4));
       rebuildNameShape();
     }
 
@@ -224,7 +248,7 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
 
       if (elapsed >= nextPetal && petals.length < 20) {
         spawn();
-        nextPetal = elapsed + (width < 700 ? .8 : .62) + Math.random() * .45;
+        nextPetal = elapsed + (width < 700 ? .58 : .48) + Math.random() * .28;
       }
 
       fallCtx!.clearRect(0, 0, width, height);
