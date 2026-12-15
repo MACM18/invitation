@@ -81,7 +81,9 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
       const ctx = mask.getContext("2d");
       if (!ctx || width < 80 || height < 80) return [];
 
-      const label = `${namesRef.current.groomName}  ♥  ${namesRef.current.brideName}`.trim();
+      const groom = namesRef.current.groomName.trim();
+      const bride = namesRef.current.brideName.trim();
+      const label = `${groom}  ♥  ${bride}`.trim();
       const reference = document.querySelector<HTMLElement>(".footer-names");
       const style = reference ? getComputedStyle(reference) : null;
       const family = style?.fontFamily || 'Georgia, "Times New Roman", serif';
@@ -96,9 +98,22 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
         fontSize -= 1;
         ctx.font = `${weight} ${fontSize}px ${family}`;
       }
+      const lines = ctx.measureText(label).width > maxTextWidth
+        ? [groom, `♥  ${bride}`]
+        : [label];
+      if (lines.length > 1) {
+        fontSize = width < 700 ? 29 : 42;
+        ctx.font = `${weight} ${fontSize}px ${family}`;
+        while (Math.max(...lines.map((line) => ctx.measureText(line).width)) > maxTextWidth && fontSize > minSize) {
+          fontSize -= 1;
+          ctx.font = `${weight} ${fontSize}px ${family}`;
+        }
+      }
+      const lineHeight = fontSize * 1.08;
       const baseline = height - Math.max(width < 700 ? 21 : 29, fontSize * .84);
+      const lineBaselines = lines.map((_, index) => baseline - (lines.length - index - 1) * lineHeight);
       ctx.fillStyle = "#fff";
-      ctx.fillText(label, width / 2, baseline, maxTextWidth);
+      lines.forEach((line, index) => ctx.fillText(line, width / 2, lineBaselines[index], maxTextWidth));
 
       const guide = document.createElement("canvas");
       guide.width = width;
@@ -109,25 +124,47 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
         guideCtx.textBaseline = "alphabetic";
         guideCtx.font = `${weight} ${fontSize}px ${family}`;
         guideCtx.fillStyle = "rgba(157, 35, 56, .16)";
-        guideCtx.fillText(label, width / 2, baseline, maxTextWidth);
+        lines.forEach((line, index) => guideCtx.fillText(line, width / 2, lineBaselines[index], maxTextWidth));
         nameGuide = guide;
       }
 
-      const step = width < 700 ? 10 : 12;
-      const firstY = Math.max(0, Math.floor(baseline - fontSize * 1.25));
-      const lastY = Math.min(height, Math.ceil(baseline + fontSize * .22));
+      const step = width < 700 ? 8 : 9;
+      const firstY = Math.max(0, Math.floor(lineBaselines[0] - fontSize * 1.25));
+      const lastY = Math.min(height, Math.ceil(lineBaselines[lineBaselines.length - 1] + fontSize * .22));
       const pixels = ctx.getImageData(0, firstY, width, lastY - firstY).data;
       const points: Target[] = [];
       for (let y = firstY; y < lastY; y += step) {
         for (let x = 0; x < width; x += step) {
-          const sampleX = Math.min(width - 1, x + Math.floor(step / 2));
-          const sampleY = Math.min(lastY - firstY - 1, y - firstY + Math.floor(step / 2));
-          if (pixels[(sampleY * width + sampleX) * 4 + 3] > 48) {
-            points.push({ x: sampleX, y: sampleY + firstY });
+          let totalAlpha = 0;
+          let weightedX = 0;
+          let weightedY = 0;
+          for (let cellY = y; cellY < Math.min(y + step, lastY); cellY++) {
+            for (let cellX = x; cellX < Math.min(x + step, width); cellX++) {
+              const alpha = pixels[((cellY - firstY) * width + cellX) * 4 + 3];
+              if (alpha > 32) {
+                totalAlpha += alpha;
+                weightedX += cellX * alpha;
+                weightedY += cellY * alpha;
+              }
+            }
+          }
+          if (totalAlpha) {
+            points.push({ x: weightedX / totalAlpha, y: weightedY / totalAlpha });
           }
         }
       }
-      return points.sort((a, b) => a.x - b.x || a.y - b.y);
+      const ordered = points.sort((a, b) => a.x - b.x || a.y - b.y);
+      const laneCount = Math.min(10, Math.max(1, Math.ceil(ordered.length / 8)));
+      const laneSize = Math.ceil(ordered.length / laneCount);
+      const lanes = Array.from({ length: laneCount }, (_, lane) => ordered.slice(lane * laneSize, (lane + 1) * laneSize));
+      const wholeNameOrder: Target[] = [];
+      for (let row = 0; row < laneSize; row++) {
+        for (let lane = 0; lane < laneCount; lane++) {
+          const point = lanes[lane][row];
+          if (point) wholeNameOrder.push(point);
+        }
+      }
+      return wholeNameOrder;
     }
 
     function pointFor(index: number, sprite: Sprite): Target | null {
@@ -200,7 +237,7 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
         sprite,
         x,
         y: -sprite.height,
-        speed: height / (8 + Math.random() * 4),
+        speed: height / (3.8 + Math.random() * 1.5),
         phase: Math.random() * Math.PI * 2,
         sway: 3 + Math.random() * 5,
         targetIndex,
@@ -229,7 +266,7 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
         y: petal.y * height / oldHeight,
         speed: petal.speed * height / oldHeight,
       }));
-      sprites = Array.from({ length: 24 }, () => makeSprite((width < 700 ? 7 : 8) + Math.random() * 4));
+      sprites = Array.from({ length: 24 }, () => makeSprite((width < 700 ? 6 : 7) + Math.random() * 2));
       rebuildNameShape();
     }
 
@@ -246,9 +283,9 @@ export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps
       wind += (targetWind + pointerWind + scrollWind - wind) * Math.min(1, dt * .7);
       scrollWind *= Math.exp(-dt * 3);
 
-      if (elapsed >= nextPetal && petals.length < 20) {
+      if (elapsed >= nextPetal && petals.length < 36) {
         spawn();
-        nextPetal = elapsed + (width < 700 ? .58 : .48) + Math.random() * .28;
+        nextPetal = elapsed + (width < 700 ? .2 : .16) + Math.random() * .08;
       }
 
       fallCtx!.clearRect(0, 0, width, height);
