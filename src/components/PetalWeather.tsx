@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { LocaleKey } from "@/lib/types";
 
-type Sprite = { image: HTMLCanvasElement; top: number[]; bottom: number[]; width: number; height: number };
-type Petal = { sprite: Sprite; x: number; y: number; speed: number; phase: number; sway: number };
+type Sprite = { image: HTMLCanvasElement; width: number; height: number };
+type Target = { x: number; y: number };
+type Petal = { sprite: Sprite; x: number; y: number; speed: number; phase: number; sway: number; targetIndex: number };
+type SettledPetal = { sprite: Sprite; targetIndex: number };
+type PetalWeatherProps = { groomName: string; brideName: string; locale: LocaleKey };
+
 const colors = [["#d75764", "#9d2338"], ["#e9858a", "#bd3d50"], ["#f4c5b9", "#dc8588"], ["#b73549", "#771b32"]];
+const nameShapeEvent = "wedding-petal-name-shape-change";
 
-// Cache the same rotated silhouette for both flight and landing. Its opaque
-// pixels also define contact with the floor, rather than its rectangular box.
+// Cache the same rotated silhouette for both flight and landing.
 function makeSprite(size: number): Sprite {
   const image = document.createElement("canvas");
   image.width = image.height = Math.ceil(size * 2);
@@ -24,24 +29,15 @@ function makeSprite(size: number): Sprite {
   ctx.bezierCurveTo(size * .5, -size * .43, size * .5, size * .1, size * .12, size * .43);
   ctx.bezierCurveTo(-size * .35, size * .5, -size * .5, -size * .33, 0, -size / 2);
   ctx.fill();
-  const { data } = ctx.getImageData(0, 0, image.width, image.height);
-  const top = Array<number>(image.width).fill(image.height);
-  const bottom = Array<number>(image.width).fill(-1);
-  for (let x = 0; x < image.width; x++) {
-    for (let y = 0; y < image.height; y++) {
-      if (data[(y * image.width + x) * 4 + 3] > 16) {
-        top[x] = Math.min(top[x], y);
-        bottom[x] = y;
-      }
-    }
-  }
-  return { image, top, bottom, width: image.width, height: image.height };
+  return { image, width: image.width, height: image.height };
 }
 
-export function PetalWeather() {
+export function PetalWeather({ groomName, brideName, locale }: PetalWeatherProps) {
   const layerRef = useRef<HTMLDivElement>(null);
   const pileRef = useRef<HTMLCanvasElement>(null);
   const fallRef = useRef<HTMLCanvasElement>(null);
+  const namesRef = useRef({ groomName, brideName, locale });
+  namesRef.current = { groomName, brideName, locale };
 
   useEffect(() => {
     const layer = layerRef.current;
@@ -54,9 +50,11 @@ export function PetalWeather() {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let width = 1;
     let height = 1;
-    let floor: number[] = [];
     let petals: Petal[] = [];
+    let settled: SettledPetal[] = [];
     let sprites: Sprite[] = [];
+    let targets: Target[] = [];
+    let activeNameKey = "";
     let frame = 0;
     let lastTime = 0;
     let elapsed = 0;
@@ -68,34 +66,122 @@ export function PetalWeather() {
     let scrollWind = 0;
     let previousScroll = window.scrollY;
 
-    function landingY(sprite: Sprite, x: number) {
-      let contact = height;
-      for (let i = 0; i < sprite.width; i++) {
-        const column = Math.round(x) + i;
-        if (sprite.bottom[i] < 0 || column < 0 || column >= width) continue;
-        contact = Math.min(contact, floor[column] - sprite.bottom[i] - 1);
-      }
-      return contact;
+    function currentNameKey() {
+      const names = namesRef.current;
+      return `${names.locale}\u0000${names.groomName}\u0000${names.brideName}`;
     }
 
-    function settle(petal: Petal, x: number, y: number) {
-      const { sprite } = petal;
-      pileCtx!.drawImage(sprite.image, x, y);
-      // Old petals stay painted. Once the shallow bed is full, new arrivals
-      // overlap it instead of growing a wall over the invitation controls.
-      const maxDepth = Math.min(72, height * .1);
-      for (let i = 0; i < sprite.width; i++) {
-        const column = x + i;
-        if (sprite.bottom[i] < 0 || column < 0 || column >= width) continue;
-        floor[column] = Math.max(height - maxDepth, Math.min(floor[column], y + sprite.top[i]));
+    function shuffle<T>(items: T[]) {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
       }
+      return items;
+    }
+
+    function buildNameTargets() {
+      const mask = document.createElement("canvas");
+      mask.width = width;
+      mask.height = height;
+      const ctx = mask.getContext("2d");
+      if (!ctx || width < 80 || height < 80) return [];
+
+      const label = `${namesRef.current.groomName}  ♥  ${namesRef.current.brideName}`.trim();
+      const reference = document.querySelector<HTMLElement>(".footer-names");
+      const style = reference ? getComputedStyle(reference) : null;
+      const family = style?.fontFamily || 'Georgia, "Times New Roman", serif';
+      const weight = style?.fontWeight || "500";
+      const minSize = width < 700 ? 13 : 16;
+      let fontSize = width < 700 ? 25 : 37;
+      const maxTextWidth = width - (width < 700 ? 26 : 48);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#fff";
+      ctx.font = `${weight} ${fontSize}px ${family}`;
+      while (ctx.measureText(label).width > maxTextWidth && fontSize > minSize) {
+        fontSize -= 1;
+        ctx.font = `${weight} ${fontSize}px ${family}`;
+      }
+      const baseline = height - Math.max(width < 700 ? 21 : 29, fontSize * .84);
+      ctx.fillText(label, width / 2, baseline, maxTextWidth);
+
+      const step = width < 700 ? 9 : 12;
+      const firstY = Math.max(0, Math.floor(baseline - fontSize * 1.25));
+      const lastY = Math.min(height, Math.ceil(baseline + fontSize * .22));
+      const pixels = ctx.getImageData(0, firstY, width, lastY - firstY).data;
+      const points: Target[] = [];
+      for (let y = firstY; y < lastY; y += step) {
+        for (let x = 0; x < width; x += step) {
+          const sampleX = Math.min(width - 1, x + Math.floor(step / 2));
+          const sampleY = Math.min(lastY - firstY - 1, y - firstY + Math.floor(step / 2));
+          if (pixels[(sampleY * width + sampleX) * 4 + 3] > 48) {
+            points.push({ x: sampleX, y: sampleY + firstY });
+          }
+        }
+      }
+      return shuffle(points);
+    }
+
+    function pointFor(index: number, sprite: Sprite): Target | null {
+      if (!targets.length) return null;
+      const point = targets[index % targets.length];
+      const layerIndex = Math.floor(index / targets.length);
+      const spread = layerIndex ? ((layerIndex % 3) - 1) * 2 : 0;
+      return {
+        x: Math.max(0, Math.min(width - sprite.width, point.x - sprite.width / 2 + spread)),
+        y: Math.max(0, Math.min(height - sprite.height, point.y - sprite.height / 2 + spread)),
+      };
+    }
+
+    function redrawSettled() {
+      pileCtx!.clearRect(0, 0, width, height);
+      settled.forEach((petal, index) => {
+        const point = pointFor(index, petal.sprite);
+        if (point) pileCtx!.drawImage(petal.sprite.image, point.x, point.y);
+      });
+    }
+
+    function rebuildNameShape() {
+      targets = buildNameTargets();
+      activeNameKey = currentNameKey();
+      settled = settled.map((petal, index) => ({ ...petal, targetIndex: index }));
+      petals = petals.map((petal, index) => ({ ...petal, targetIndex: settled.length + index }));
+      redrawSettled();
+    }
+
+    function fillStaticNameShape() {
+      if (!targets.length || !sprites.length) return;
+      settled = targets.map((_, index) => ({ sprite: sprites[index % sprites.length], targetIndex: index }));
+      redrawSettled();
+    }
+
+    function availableTarget() {
+      if (settled.length + petals.length >= targets.length) return -1;
+      const used = new Set([...settled, ...petals].map((petal) => petal.targetIndex));
+      return targets.findIndex((_, index) => !used.has(index));
+    }
+
+    function settle(petal: Petal) {
+      settled.push({ sprite: petal.sprite, targetIndex: petal.targetIndex });
+      const point = pointFor(petal.targetIndex, petal.sprite);
+      if (point) pileCtx!.drawImage(petal.sprite.image, point.x, point.y);
     }
 
     function spawn() {
+      const targetIndex = availableTarget();
+      if (targetIndex < 0 || !sprites.length) return false;
       const sprite = sprites[Math.floor(Math.random() * sprites.length)];
       const x = Math.random() * Math.max(1, width - sprite.width);
-      const petal = { sprite, x, y: -sprite.height, speed: height / (13 + Math.random() * 7), phase: Math.random() * Math.PI * 2, sway: 3 + Math.random() * 5 };
-      petals.push(petal);
+      petals.push({
+        sprite,
+        x,
+        y: -sprite.height,
+        speed: height / (13 + Math.random() * 7),
+        phase: Math.random() * Math.PI * 2,
+        sway: 3 + Math.random() * 5,
+        targetIndex,
+      });
+      return true;
     }
 
     function resize() {
@@ -105,52 +191,60 @@ export function PetalWeather() {
       if (newWidth === width && newHeight === height) return;
       const oldWidth = width;
       const oldHeight = height;
-      const previous = document.createElement("canvas");
-      previous.width = pile!.width;
-      previous.height = pile!.height;
-      previous.getContext("2d")?.drawImage(pile!, 0, 0);
       width = newWidth;
       height = newHeight;
-      floor = Array.from({ length: width }, (_, i) => height - (oldHeight - (floor[Math.min(oldWidth - 1, Math.floor(i * oldWidth / width))] ?? oldHeight)));
       const ratio = Math.min(devicePixelRatio || 1, 2);
       for (const canvas of [pile!, fall!]) {
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
         canvas.getContext("2d")!.setTransform(ratio, 0, 0, ratio, 0, 0);
       }
-      pileCtx!.drawImage(previous, 0, 0, previous.width, previous.height, 0, height - oldHeight, width, oldHeight);
-      petals = petals.map(petal => ({ ...petal, x: petal.x * width / oldWidth, y: petal.y * height / oldHeight, speed: petal.speed * height / oldHeight }));
-      sprites = Array.from({ length: 24 }, () => makeSprite((width < 700 ? 12 : 16) + Math.random() * 8));
+      petals = petals.map((petal) => ({
+        ...petal,
+        x: petal.x * width / oldWidth,
+        y: petal.y * height / oldHeight,
+        speed: petal.speed * height / oldHeight,
+      }));
+      sprites = Array.from({ length: 24 }, () => makeSprite((width < 700 ? 11 : 14) + Math.random() * 7));
+      rebuildNameShape();
     }
 
     function tick(time: number) {
       const dt = lastTime ? Math.min((time - lastTime) / 1000, .05) : 0;
       lastTime = time;
       elapsed += dt;
+
+      if (currentNameKey() !== activeNameKey) rebuildNameShape();
       if (elapsed >= nextGust) {
         targetWind = Math.random() < .3 ? 0 : (Math.random() - .5) * 26;
         nextGust = elapsed + 3 + Math.random() * 5;
       }
       wind += (targetWind + pointerWind + scrollWind - wind) * Math.min(1, dt * .7);
       scrollWind *= Math.exp(-dt * 3);
+
       if (elapsed >= nextPetal && petals.length < 20) {
         spawn();
-        nextPetal = elapsed + (width < 700 ? 2.3 : 1.6) + Math.random() * 1.5;
+        nextPetal = elapsed + (width < 700 ? .8 : .62) + Math.random() * .45;
       }
+
       fallCtx!.clearRect(0, 0, width, height);
-      petals = petals.filter(petal => {
-        const distanceToFloor = Math.max(0, landingY(petal.sprite, petal.x) - petal.y);
-        // Wind tapers out near contact so a petal cannot slide off the pile.
-        const windWeight = Math.min(1, distanceToFloor / 100);
-        petal.x = Math.max(0, Math.min(width - petal.sprite.width, petal.x + (wind + Math.sin(elapsed * 1.3 + petal.phase) * petal.sway) * windWeight * dt));
-        const x = Math.round(petal.x);
-        const contact = landingY(petal.sprite, x);
-        // Another petal can raise the bed during this frame. Preserve the
-        // visible position in that case rather than snapping this petal upward.
-        petal.y = Math.max(petal.y, Math.min(contact, petal.y + petal.speed * dt));
-        const y = Math.round(petal.y);
-        if (petal.y >= contact) { settle(petal, x, y); return false; }
-        fallCtx!.drawImage(petal.sprite.image, x, y);
+      petals = petals.filter((petal) => {
+        const target = pointFor(petal.targetIndex, petal.sprite);
+        if (!target) return false;
+        const distanceToTarget = Math.max(0, target.y - petal.y);
+        const windWeight = Math.min(1, distanceToTarget / 110);
+        const progress = Math.min(1, Math.max(0, 1 - distanceToTarget / height));
+        const alignment = Math.min(1, Math.max(0, (progress - .38) / .62));
+        petal.x += (wind + Math.sin(elapsed * 1.3 + petal.phase) * petal.sway) * windWeight * dt;
+        petal.x += (target.x - petal.x) * alignment * Math.min(1, dt * 1.25);
+        petal.x = Math.max(0, Math.min(width - petal.sprite.width, petal.x));
+        petal.y = Math.min(target.y, petal.y + petal.speed * dt);
+
+        if (petal.y >= target.y - .25) {
+          settle(petal);
+          return false;
+        }
+        fallCtx!.drawImage(petal.sprite.image, Math.round(petal.x), Math.round(petal.y));
         return true;
       });
       frame = requestAnimationFrame(tick);
@@ -162,19 +256,26 @@ export function PetalWeather() {
       if (motion.matches) {
         petals = [];
         fallCtx!.clearRect(0, 0, width, height);
+        fillStaticNameShape();
       } else if (!document.hidden) frame = requestAnimationFrame(tick);
     }
+    const onNameShapeChange = () => {
+      if (currentNameKey() !== activeNameKey) rebuildNameShape();
+      if (motion.matches) fillStaticNameShape();
+    };
     const onPointer = (event: PointerEvent) => { pointerWind = (event.clientX / width - .5) * 8; };
     const onScroll = () => {
       scrollWind = Math.max(-12, Math.min(12, (window.scrollY - previousScroll) * .2));
       previousScroll = window.scrollY;
     };
+
     resize();
     syncMotion();
     const observer = new ResizeObserver(resize);
     observer.observe(layer);
     motion.addEventListener("change", syncMotion);
     document.addEventListener("visibilitychange", syncMotion);
+    window.addEventListener(nameShapeEvent, onNameShapeChange);
     window.addEventListener("pointermove", onPointer, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
@@ -182,10 +283,15 @@ export function PetalWeather() {
       observer.disconnect();
       motion.removeEventListener("change", syncMotion);
       document.removeEventListener("visibilitychange", syncMotion);
+      window.removeEventListener(nameShapeEvent, onNameShapeChange);
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
+
+  useEffect(() => {
+    window.dispatchEvent(new Event(nameShapeEvent));
+  }, [groomName, brideName, locale]);
 
   return <div className="petal-weather" ref={layerRef} aria-hidden="true">
     <canvas className="petal-pile-canvas" ref={pileRef} />

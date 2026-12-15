@@ -174,7 +174,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
     const showStaticScenes = () => {
       scene?.style.setProperty("--scene-progress", "1");
       const stageWidth = scene?.querySelector<HTMLElement>(".story-canvas")?.clientWidth ?? 540;
-      const travel = Math.min(stageWidth < 520 ? 20 : 34, Math.round(stageWidth * (stageWidth < 520 ? 0.06 : 0.075)));
+      const travel = Math.min(stageWidth < 700 ? 10 : 16, Math.round(stageWidth * 0.04));
       scene?.style.setProperty("--character-travel-bride", `${travel}px`);
       scene?.style.setProperty("--character-travel-groom", `${-travel}px`);
       scene?.style.setProperty("--character-opacity", "1");
@@ -195,7 +195,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
         const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.82 - bounds.top) / distance));
         scene.style.setProperty("--scene-progress", progress.toFixed(3));
         const stageWidth = scene.querySelector<HTMLElement>(".story-canvas")?.clientWidth ?? 540;
-        const travel = Math.round(progress * Math.min(stageWidth < 520 ? 20 : 34, stageWidth * (stageWidth < 520 ? 0.06 : 0.075)));
+        const travel = Math.round(progress * Math.min(stageWidth < 700 ? 10 : 16, stageWidth * 0.04));
         scene.style.setProperty("--character-travel-bride", `${travel}px`);
         scene.style.setProperty("--character-travel-groom", `${-travel}px`);
         scene.style.setProperty("--character-opacity", Math.min(1, Math.max(0, (progress - 0.04) / 0.32)).toFixed(3));
@@ -355,10 +355,10 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
                 <div className="story-stage-world">
                   <Image className="story-stage-art" src="/art/story/wedding-stage.webp" alt="" width={1200} height={800} sizes="(max-width: 700px) 92vw, 520px" />
                   <div className="story-character story-character-bride">
-                    <Image className="story-character-art story-bride-art" src="/art/story/bride-standing.webp" alt="" width={744} height={1258} sizes="(max-width: 700px) 54vw, 220px" />
+                    <Image className="story-character-art story-bride-art" src="/art/story/bride-standing.webp" alt="" width={965} height={1629} sizes="(max-width: 700px) 46vw, 220px" />
                   </div>
                   <div className="story-character story-character-groom">
-                    <Image className="story-character-art story-groom-art" src="/art/story/groom-standing.webp" alt="" width={500} height={1553} sizes="(max-width: 700px) 38vw, 160px" />
+                    <Image className="story-character-art story-groom-art" src="/art/story/groom-standing.webp" alt="" width={965} height={1630} sizes="(max-width: 700px) 46vw, 220px" />
                   </div>
                 </div>
               </div>
@@ -474,7 +474,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
           <a className="footer-back" href="#home" aria-label="Back to top"><FiArrowUp /></a>
         </footer>
       </div>}
-      {opened && <PetalWeather />}
+      {opened && <PetalWeather groomName={copy.groomName} brideName={copy.brideName} locale={locale} />}
     </main>
   );
 }
