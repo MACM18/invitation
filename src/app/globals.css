@@ -2227,3 +2227,20 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 .guest-rsvp-page .button { border-color: #8c6729; background: #8c6729; color: #fff; }
 .guest-rsvp-page .button:hover { border-color: #73531f; background: #73531f; }
 .guest-rsvp-page .reply-closed { color: #73551f; }
+
+/* Keep the countdown and location details in the gold palette as well. */
+.wedding-site .countdown-section .countdown-heading h2 { color: #332f27; }
+.wedding-site .countdown-section .countdown-heading .eyebrow { color: #8c6729; }
+.wedding-site .countdown-section .countdown-value { color: #8c6729; }
+.wedding-site .countdown-section .countdown-calendar { border-color: #b69a61; color: #765925; }
+.wedding-site .countdown-section .countdown-calendar:hover { border-color: #8c6729; background: #8c6729; color: #fff; }
+.wedding-site .venue-section .venue-pin-icon { color: #8c6729; }
+.wedding-site .venue-section .venue-row:hover .venue-pin-icon { color: #73531f; }
+.wedding-site .venue-section .venue-cross { filter: drop-shadow(0 7px 9px #78683b22); }
+.wedding-site .schedule-map-action { border-color: #c7b488; color: #665330; }
+.wedding-site .schedule-map-action:hover { background: #fbf8f0; }
+.wedding-site .schedule-map-action-primary { border-color: #8c6729; background: #8c6729; color: #fff; }
+.wedding-site .schedule-map-action-primary:hover { border-color: #73531f; background: #73531f; color: #fff; }
+.wedding-site .schedule-card-celebration .schedule-map-action { border-color: #c7b488; color: #665330; }
+.wedding-site .schedule-card-celebration .schedule-map-action-primary { border-color: #8c6729; background: #8c6729; color: #fff; }
+.wedding-site .schedule-card-celebration .schedule-map-action-primary:hover { border-color: #73531f; background: #73531f; color: #fff; }
