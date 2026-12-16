@@ -185,7 +185,7 @@ export function GuestRSVPPage({ wedding, guest, token, deadline, isOpen, onSubmi
       <div className="guest-rsvp-card">
         <div className="guest-rsvp-ornament" aria-hidden="true">
           <span />
-          <Image src="/art/rose-heart.webp" width={1312} height={1199} quality={92} sizes="48px" alt="" />
+          <Image src="/art/rose-heart-gold.webp" width={512} height={468} sizes="48px" alt="" />
           <span />
         </div>
         <p className="eyebrow">{copy.familyLine}</p>

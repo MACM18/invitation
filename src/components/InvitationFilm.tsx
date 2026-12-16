@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import openingRoses from "../../public/art/opening-roses.webp";
+import openingRoses from "../../public/art/opening-roses-gold.webp";
 import { useEntrancePlayback } from "./useEntrancePlayback";
 import { FiHeart } from "react-icons/fi";
 import { mediaPath } from "@/lib/media";
@@ -194,7 +194,7 @@ export function InvitationFilm({ wedding, locale = "EN", onComplete, onReveal, o
           </svg>
           <span className="letter-loading-halo letter-loading-halo-one" />
           <span className="letter-loading-halo letter-loading-halo-two" />
-          <Image className="letter-loading-heart" src="/art/rose-heart.webp" width={1312} height={1199} sizes="(max-width: 500px) 118px, 150px" loading="lazy" alt="" />
+          <Image className="letter-loading-heart" src="/art/rose-heart-gold.webp" width={512} height={468} sizes="(max-width: 500px) 118px, 150px" loading="lazy" alt="" />
           <i className="letter-loading-petal petal-one" />
           <i className="letter-loading-petal petal-two" />
           <i className="letter-loading-petal petal-three" />
@@ -224,9 +224,9 @@ export function InvitationFilm({ wedding, locale = "EN", onComplete, onReveal, o
             <defs>
               <linearGradient id="letter-stem-light" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#394d38" /><stop offset=".42" stopColor="#718451" /><stop offset=".72" stopColor="#4c6544" /><stop offset="1" stopColor="#8b8758" /></linearGradient>
               <linearGradient id="letter-leaf-light" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#a8ad72" /><stop offset=".34" stopColor="#6f8753" /><stop offset=".72" stopColor="#496344" /><stop offset="1" stopColor="#a28f5b" /></linearGradient>
-              <linearGradient id="letter-rose-petal" x1=".15" y1="0" x2=".85" y2="1"><stop stopColor="#e87978" /><stop offset=".32" stopColor="#bd3c52" /><stop offset=".7" stopColor="#851f3b" /><stop offset="1" stopColor="#51172d" /></linearGradient>
-              <linearGradient id="letter-rose-shadow" x1="0" y1="0" x2=".8" y2="1"><stop stopColor="#b84255" /><stop offset=".45" stopColor="#7f1b36" /><stop offset="1" stopColor="#42142a" /></linearGradient>
-              <radialGradient id="letter-rose-heart" cx="35%" cy="28%"><stop stopColor="#f4d28a" /><stop offset=".45" stopColor="#d29b55" /><stop offset="1" stopColor="#80412f" /></radialGradient>
+              <linearGradient id="letter-rose-petal" x1=".15" y1="0" x2=".85" y2="1"><stop stopColor="#fffdf5" /><stop offset=".32" stopColor="#f1e3c3" /><stop offset=".7" stopColor="#c9a45d" /><stop offset="1" stopColor="#8c6729" /></linearGradient>
+              <linearGradient id="letter-rose-shadow" x1="0" y1="0" x2=".8" y2="1"><stop stopColor="#d6c08e" /><stop offset=".45" stopColor="#9c7c41" /><stop offset="1" stopColor="#6b5227" /></linearGradient>
+              <radialGradient id="letter-rose-heart" cx="35%" cy="28%"><stop stopColor="#fff1c4" /><stop offset=".45" stopColor="#d2ad68" /><stop offset="1" stopColor="#8c6729" /></radialGradient>
             </defs>
             <path className="letter-trace-halo" pathLength="1" d="M235 158C211 143 200 132 187 122C170 109 148 116 140 99C132 82 150 74 140 61C130 48 108 48 99 33C89 17 70 16 57 21C39 27 24 18 7 6" />
             <path className="letter-trace-halo" pathLength="1" d="M235 158C259 143 270 132 283 122C300 109 322 116 330 99C338 82 320 74 330 61C340 48 362 48 371 33C381 17 400 16 413 21C431 27 446 18 463 6" />

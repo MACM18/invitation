@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isAdminAuthenticated, isSameOrigin } from "@/lib/session";
 import { inputToUtc } from "@/lib/time";
 import { isMediaObjectKey } from "@/lib/media";
+import { GOLD_ACCENT_VALUES } from "@/lib/wedding-theme";
 
 const copySchema = z.object({
   brideName: z.string().min(1).max(100),
@@ -48,7 +49,7 @@ const gallerySchema = z.object({
 
 const contentSchema = z.object({
   timezone: z.string().min(1).max(80),
-  accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  accentColor: z.enum(GOLD_ACCENT_VALUES),
   openingPortraitVideoKey: z.string().max(200).optional(),
   openingPortraitPosterKey: z.string().max(200).optional(),
   openingLandscapeVideoKey: z.string().max(200).optional(),

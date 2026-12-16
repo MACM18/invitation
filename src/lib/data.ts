@@ -9,6 +9,7 @@ import type {
 } from "@/lib/types";
 import { hashInvitationToken } from "@/lib/tokens";
 import { normalizeStoredMediaKey } from "@/lib/media";
+import { normalizeWeddingAccent } from "@/lib/wedding-theme";
 
 export async function getWeddingData(): Promise<WeddingPageData> {
   if (!process.env.DATABASE_URL) return defaultWedding;
@@ -86,7 +87,7 @@ export async function getWeddingData(): Promise<WeddingPageData> {
     return {
       id: wedding.id,
       timezone: wedding.timezone,
-      accentColor: wedding.accentColor,
+      accentColor: normalizeWeddingAccent(wedding.accentColor),
       isDemo: wedding.isDemo,
       openingPortraitVideoKey: normalizeStoredMediaKey(wedding.openingPortraitVideoKey, "video").key,
       openingPortraitPosterKey: normalizeStoredMediaKey(wedding.openingPortraitPosterKey, "image").key,

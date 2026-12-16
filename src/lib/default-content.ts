@@ -1,9 +1,10 @@
 import type { WeddingPageData } from "@/lib/types";
+import { DEFAULT_GOLD_ACCENT } from "@/lib/wedding-theme";
 
 export const defaultWedding: WeddingPageData = {
   id: "main",
   timezone: "Asia/Colombo",
-  accentColor: "#bd5c65",
+  accentColor: DEFAULT_GOLD_ACCENT,
   isDemo: true,
   openingPortraitVideoKey: "",
   openingPortraitPosterKey: "",

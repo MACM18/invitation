@@ -188,7 +188,7 @@ button { color: inherit; }
 .vow-curtain-left::before, .vow-curtain-left::after { right: 9%; }
 .vow-curtain-right { right: 0; border-left-color: #ddb790; transform: rotateY(calc(var(--vow-progress) * -86deg)); transform-origin: right center; }
 .vow-curtain-right::before, .vow-curtain-right::after { left: 9%; }
-.vow-curtain-rose { position: absolute; z-index: 1; bottom: -8%; display: block; width: min(55vw, 610px); height: 53%; background: url('/art/rose-garland.webp') center / contain no-repeat; opacity: .85; filter: drop-shadow(0 10px 18px #35132066); }
+.vow-curtain-rose { position: absolute; z-index: 1; bottom: -8%; display: block; width: min(55vw, 610px); height: 53%; background: url('/art/rose-garland-gold.webp') center / contain no-repeat; opacity: .85; filter: drop-shadow(0 10px 18px #6e592e24); }
 .vow-curtain-left .vow-curtain-rose { right: -18%; transform: rotate(-32deg); }
 .vow-curtain-right .vow-curtain-rose { left: -18%; transform: scaleX(-1) rotate(-32deg); }
 .vow-door-handle { position: absolute; z-index: 2; top: 51%; width: 18px; height: 36px; border: 1px solid #f7dda7; border-radius: 50%; background: radial-gradient(ellipse at 34% 28%, #fff0ca, #c18a4d 68%, #6a2b3b); box-shadow: 0 0 0 4px #51203377, 0 0 22px #f6d99688, inset 0 0 0 2px #fff0c455; transform: translateY(-50%); }
@@ -308,7 +308,7 @@ button { color: inherit; }
 .venue-curtain { display: none; }
 
 .rsvp-section { position: relative; display: grid; grid-template-columns: 1fr .85fr; align-items: center; gap: 9%; max-width: 1080px; margin: 0 auto; padding: 92px 8vw 110px; border-top: 1px solid #f2eeee; }
-.rsvp-section::before { position: absolute; right: -40px; bottom: -34px; width: 260px; height: 155px; background: url('/art/rose-garland.webp') center / contain no-repeat; content: ""; opacity: .56; pointer-events: none; }
+.rsvp-section::before { position: absolute; right: -40px; bottom: -34px; width: 260px; height: 155px; background: url('/art/rose-garland-gold.webp') center / contain no-repeat; content: ""; opacity: .56; pointer-events: none; }
 .rsvp-heading { text-align: center; }
 .rsvp-flower { display: block; width: 82px; height: 82px; margin: 0 auto 10px; color: var(--rose); opacity: .75; }
 .rsvp-section.is-visible .rsvp-flower { animation: emblem-bloom 1.2s ease-out both; }
@@ -529,7 +529,7 @@ button { color: inherit; }
 .hero-film, .hero-film .film-scenery, .hero-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero-film { z-index: 0; background: #4d1728; }
 .hero-film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #30131bbd, #30131b55 60%, #30131b99); }
-.film-scenery { background: url('/art/rose-story-arch.webp') center / cover no-repeat, radial-gradient(ellipse at top, #92725b, #351922); }
+.film-scenery { background: url('/art/rose-story-arch-gold.webp') center / cover no-repeat, radial-gradient(ellipse at top, #92725b, #351922); }
 .film-cover { position: fixed; inset: 0; z-index: 50; background: #351922; display: grid; place-items: center; color: #fff8ed; }
 .film-cover .film-scenery, .film-cover video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .film-cover .film-scenery { background-size: min(1100px, 140vw) auto; }
@@ -923,6 +923,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 .admin-field > small { color: #a29b9a; font-size: 8px; }
 .accent-picker-wrap { display: flex !important; align-items: center; gap: 9px !important; }
 .accent-picker-wrap input[type="color"] { width: 38px; min-height: 30px; height: 30px; padding: 2px; cursor: pointer; }
+.accent-picker-wrap select { width: 145px; min-height: 30px; padding: 5px 7px; border: 1px solid #ece7e6; background: #fff; color: var(--ink); font-size: 9px; }
 .accent-picker-wrap small { color: #a29b9a; font-size: 8px; }
 .admin-gallery-list { display: grid; gap: 13px; margin-top: 20px; }
 .admin-gallery-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: start; gap: 13px; padding: 13px; border: 1px solid #f0eaea; }
@@ -1103,7 +1104,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 .guest-photo-name input { min-height: 48px; font-size: 16px; }
 .guest-photo-button { font-size: 16px; }
 .guest-photo-copy > small { font-size: 13px; color: #66545a; }
-.guest-photo-art { border-radius: 48% 48% 6px 6px; background: linear-gradient(#fff4ea99, #fff4eacc), url('/art/rose-story-arch.webp') center / cover; }
+.guest-photo-art { border-radius: 48% 48% 6px 6px; background: linear-gradient(#fff4ea99, #fff4eacc), url('/art/rose-story-arch-gold.webp') center / cover; }
 .reply-rsvp-panel { width: min(100%, 680px); margin: 32px auto 0; padding: clamp(20px, 4vw, 38px); border: 1px solid #e9d1d1; background: #fffdfb; box-shadow: 0 18px 50px #70253b12; text-align: left; }
 .reply-rsvp-panel .guest-name { text-align: center; font: italic 24px/1.4 var(--serif); color: #70253b; }
 .reply-private-note { margin: 32px auto 0 !important; color: #765d60 !important; font-size: 15px !important; }
@@ -1974,7 +1975,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 .wedding-site .album-book { border-color: #d5aeb9; background: linear-gradient(135deg, #d9aebb, #f5dfe4 50%, #ba8497); box-shadow: 0 24px 56px #526d7e21, inset 0 0 0 4px #ffffff70; }
 .wedding-site .album-page, .wedding-site .album-leaf-turn { background: #fff; }
 .wedding-site .album-empty-state { border-color: #dae8ed; background: radial-gradient(ellipse at center, #fff, #f1f8fb); }
-.wedding-site .guest-photo-art { border-color: #dce8ee; background: linear-gradient(#f1f8fbd9, #fff7f8d9), url('/art/rose-story-arch.webp') center / cover; }
+.wedding-site .guest-photo-art { border-color: #dce8ee; background: linear-gradient(#f1f8fbd9, #fff7f8d9), url('/art/rose-story-arch-gold.webp') center / cover; }
 .wedding-site .venue-art { border-color: #dce9ee; background: radial-gradient(circle, #fff 0 31%, #eff7fb 75%, #e4f0f6); }
 .wedding-site .venue-circle { border-color: #cbdfe7; }
 .wedding-site .venue-door { border-color: #bd91a0; background: linear-gradient(115deg, #a7687d, #c995a4 47%, #965c70); box-shadow: inset 0 0 0 11px #fff7f4, inset 0 0 0 12px #e4c2c7, inset 0 0 0 24px #a56d80, inset 0 0 0 25px #fff0ebaa, 0 12px 28px #6f485755; }
@@ -2055,3 +2056,174 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b98247; outline-offs
 @media (prefers-reduced-motion: reduce) {
   .story-character { will-change: auto; }
 }
+
+/* Guest invitation palette: clean white paper, champagne gold, and ivory. */
+:root {
+  --paper: #fff;
+  --ink: #332f27;
+  --muted: #756f63;
+  --soft: #fbf8f0;
+  --line: #e9e1d2;
+  --rose: #8c6729;
+  --rose-light: #f8f4e9;
+}
+.admin-app { --ink: #252223; --muted: #777071; --line: #eee9e8; --rose: #bd5c65; --rose-light: #f8eeee; }
+.admin-app ::selection { background: #f2dfe0; color: var(--ink); }
+::selection { background: #eee2c8; color: #332f27; }
+.wedding-site {
+  --ink: #332f27;
+  --muted: #756f63;
+  --line: #e9e1d2;
+  background: #fff;
+  color: var(--ink);
+}
+.wedding-site .invitation-content { --rose: var(--wedding-accent, #8c6729); background: #fff; }
+.wedding-site .site-header { border-color: #e9e1d2; background: #fff; box-shadow: 0 7px 26px #7d672c0a; }
+.wedding-site .site-nav a,
+.wedding-site .music-toggle,
+.wedding-site .language-button { color: #716a5c; }
+.wedding-site .site-nav a:hover,
+.wedding-site .music-toggle:hover,
+.wedding-site .language-button:hover { color: var(--rose); }
+.wedding-site .couple-scroll-scene,
+.wedding-site .couple-scroll-stage,
+.couple-film-frame { background-color: #f8f5ee; }
+.couple-film-wash { background: linear-gradient(125deg, #fffdf8e8, #ffffffeb 49%, #f7f0dfde); }
+.wedding-site .couple-film-copy .hero-copy { color: #332f27; }
+.wedding-site .couple-film-copy .hero-family,
+.wedding-site .couple-film-copy .hero-invitation,
+.wedding-site .couple-film-copy .hero-date,
+.wedding-site .couple-film-copy .hero-scroll { color: #61594b; }
+.wedding-site .couple-film-copy .eyebrow,
+.wedding-site .couple-film-copy .personal-greeting { color: #7b6748; }
+.wedding-site .couple-film-copy .name-ampersand { color: var(--rose); }
+.wedding-site .story-section { border-color: #eee7da; background: linear-gradient(145deg, #fff 12%, #fbf8f0 74%, #fff); }
+.wedding-site .story-canvas { border-color: #e5dac1; background: radial-gradient(circle at 50% 42%, #fff 0 28%, #fbf8f0 66%, #f5efdf); }
+.wedding-site .story-canvas::before { border-color: #c7ad7552; }
+.wedding-site .story-canvas::after { border-color: #c7ad7533; }
+.wedding-site .story-body p,
+.wedding-site .welcome-line { color: #554d3f; }
+.wedding-site .story-body { border-color: #e9e1d2; }
+.wedding-site .story-stage-art { filter: drop-shadow(0 15px 14px #78683b24); }
+.wedding-site .vow-stage { background: radial-gradient(ellipse at 50% 42%, #fff 0 39%, #fbf8f0 72%, #f2ebda); }
+.wedding-site .vow-stage::before { border-color: #bda66c55; }
+.wedding-site .vow-content .eyebrow,
+.wedding-site .vow-date { color: #756347; }
+.wedding-site .vow-flourish { color: #a88a4f; }
+.wedding-site .vow-curtain { border-color: #8c6729; background: linear-gradient(115deg, #76551f, #b49350 47%, #806024); box-shadow: inset 0 0 0 14px #fffaf01e, inset 0 0 0 16px #f0ddb18c, inset 0 0 0 27px #74551f77, inset 0 0 0 28px #fff7e188, 0 24px 60px #5d482340; }
+.wedding-site .vow-curtain-right { background: linear-gradient(245deg, #76551f, #b49350 47%, #806024); }
+.wedding-site .vow-door-handle { border-color: #fff0c0; background: radial-gradient(ellipse at 34% 28%, #fff7db, #bd984d 68%, #70521c); box-shadow: 0 0 0 4px #6c511e77, 0 0 22px #f6d99688, inset 0 0 0 2px #fff8da77; }
+.wedding-site .countdown-section { border-block: 1px solid #ebe3d3; background: radial-gradient(ellipse at 50% 0, #fff 0 25%, #fbf8f0 80%, #f5efdf); color: #332f27; }
+.wedding-site .countdown-section .eyebrow,
+.wedding-site .countdown-section .countdown-label { color: #756f63; }
+.wedding-site .countdown-section .countdown-date { color: #554d3f; }
+.wedding-site .countdown-section .countdown-unit { border-color: #e9e1d2; background: #ffffffd9; box-shadow: 0 9px 26px #78683b0b; }
+.wedding-site .countdown-section .text-link { color: #745724; border-color: #d8c9a8; }
+.wedding-site .schedule-section { background: linear-gradient(180deg, #fff, #fbf8f0 50%, #fff); }
+.wedding-site .schedule-thread::before { background: linear-gradient(90deg, transparent, #c3a66b 18%, #8c6729 50%, #c3a66b 82%, transparent); }
+.wedding-site .schedule-thread span { border-color: #a98849; background: #fffdf8; }
+.wedding-site .schedule-path { background: #eadfc9; }
+.wedding-site .schedule-path-ink { background: linear-gradient(#8c6729, #c3a66b); }
+.wedding-site .schedule-card { border-color: #e9e1d2; background: #fff; box-shadow: 0 20px 54px #78683b12; }
+.wedding-site .schedule-card-celebration { border-color: #dfd0ad; background: linear-gradient(150deg, #fff 5%, #fbf7eb 100%); color: #3d382e; }
+.wedding-site .schedule-card-celebration :is(.schedule-index, .schedule-date, .schedule-time, .schedule-venue, .schedule-address, .schedule-description, .text-link) { color: #554d3f; }
+.wedding-site .schedule-card-celebration .schedule-card-top,
+.wedding-site .schedule-card-celebration .schedule-map { border-color: #e4dac4; }
+.wedding-site .schedule-card-celebration .schedule-map-action { border-color: #c7b488; color: #665330; }
+.wedding-site .schedule-card-celebration .schedule-map-action-primary { border-color: #8c6729; background: #8c6729; color: #fff; }
+.wedding-site .schedule-card-celebration .schedule-map-action-primary:hover { background: #73531f; color: #fff; }
+.wedding-site .gallery-section,
+.wedding-site .venue-section,
+.wedding-site .guest-photo-section { border-color: #eee7da; background: #fff; }
+.wedding-site .album-book { border-color: #b69a61; background: linear-gradient(135deg, #967744, #d9c99f 50%, #8d703e); box-shadow: 0 24px 56px #78683b21, inset 0 0 0 4px #ffffff70; }
+.wedding-site .album-page,
+.wedding-site .album-leaf-turn { background: #fff; }
+.wedding-site .album-empty-state { border-color: #e9e1d2; background: radial-gradient(ellipse at center, #fff, #fbf8f0); }
+.wedding-site .guest-photo-art { border-color: #e5dac1; background: linear-gradient(#fbf8f0d9, #fffdf7d9), url('/art/rose-story-arch-gold.webp') center / cover; }
+.wedding-site .guest-photo-art > span { border-color: #c6aa6d; color: #8c6729; box-shadow: 0 12px 40px #78683b1b; }
+.wedding-site .guest-photo-art > i { border-color: #ddcfb2; }
+.wedding-site .venue-art { border-color: #e5dac1; background: radial-gradient(circle, #fff 0 31%, #fbf8f0 75%, #f2ebda); }
+.wedding-site .venue-art::before { background: radial-gradient(ellipse at 50% 48%, #fff0c4cc, #f7e6be4d 28%, transparent 68%); }
+.wedding-site .venue-art::after { background: linear-gradient(transparent, #d4b573 30%, #fff5da 50%, #c9a357 72%, transparent); filter: drop-shadow(0 0 12px #d6b66b); }
+.wedding-site .venue-circle { border-color: #d8c9a8; }
+.wedding-site .venue-door { border-color: #9c7a3c; background: linear-gradient(115deg, #80602b, #b59450 47%, #765821); box-shadow: inset 0 0 0 11px #fffaf0, inset 0 0 0 12px #d8c69b, inset 0 0 0 24px #87672e, inset 0 0 0 25px #fff6dfaa, 0 12px 28px #6f5a3555; }
+.wedding-site .venue-door::before { border-color: #fff0c099; }
+.wedding-site .venue-door::after { border-color: #fff0c066; box-shadow: inset 0 0 0 7px #fff0c00d; }
+.wedding-site .venue-door-handle { border-color: #f5e2aa; background: radial-gradient(circle at 35% 30%, #fff4ce, #bb944c 72%); color: #6b5229; box-shadow: 0 0 0 4px #5c472688, 0 0 18px #f6d99677; }
+.wedding-site .venue-reveal-name { background: #fffaf0e8; color: #705521; }
+.wedding-site .reply-section { border-color: #e9e1d2; background: radial-gradient(ellipse at 50% 0, #fff 0 24%, #fbf8f0 72%, #f5efdf); }
+.wedding-site .reply-section h2 { color: #332f27; }
+.wedding-site .reply-section > p:not(.eyebrow),
+.wedding-site .reply-private-note { color: #625a4d !important; }
+.wedding-site .reply-rsvp-panel { border-color: #e9e1d2; background: #fff; box-shadow: 0 18px 50px #78683b14; }
+.wedding-site .reply-section .button,
+.wedding-site .guest-photo-button,
+.wedding-site .rsvp-form .button-outline { border-color: #8c6729; background: #8c6729; color: #fff; }
+.wedding-site .reply-section .button:hover,
+.wedding-site .guest-photo-button:hover,
+.wedding-site .rsvp-form .button-outline:hover { border-color: #73531f; background: #73531f; color: #fff; }
+.wedding-site .site-footer { border-color: #e9e1d2; background: linear-gradient(160deg, #fff 0%, #fbf8f0 60%, #f5efdf 100%); color: #443d31; }
+.wedding-site .site-footer::after { background: radial-gradient(ellipse at 50% 110%, #f0e2c58c, #e8dfcc7a 50%, transparent 75%); }
+.wedding-site .site-footer .footer-closing,
+.wedding-site .site-footer .eyebrow { color: #756f63; }
+.wedding-site .site-footer .button { border-color: #aa8b50; background: #fff; color: #765925; }
+.wedding-site .site-footer .footer-back { border-color: #d8c9a8; color: #665330; }
+.letter-cover { --rose: var(--wedding-accent, #8c6729); background: radial-gradient(ellipse at 50% 45%, #fff 0 30%, #fbf8f0 70%, #f2ebda); color: #3a3429; }
+.letter-cover-florals { filter: drop-shadow(0 18px 26px #6e592e12); }
+.letter-loading-screen { color: #493c24; background: radial-gradient(ellipse at 50% 40%, #fff 0 25%, #fbf8f0 75%, #f2ebda); }
+.letter-loading-screen::before { border-color: #b99b623b; }
+.letter-loading-wash { background: radial-gradient(ellipse at 50% 40%, #fffdf7d9 0%, #fffdf799 34%, transparent 68%); }
+.letter-loading-stem { stroke: #977744; }
+.letter-loading-leaf { fill: #b7aa82; stroke: #99804e; }
+.letter-loading-vein { stroke: #c0a66c; }
+.letter-loading-halo { border-color: #c6a96366; }
+.letter-loading-halo-two { border-color: #b8944e55; }
+.letter-loading-heart { filter: drop-shadow(0 10px 13px #76603232); }
+.letter-loading-kicker { color: #80683e; }
+.letter-loading-title { color: #3a3429; }
+.letter-loading-track { background: #8c672926; }
+.letter-loading-track span { background: linear-gradient(90deg, #8c6729, #d3b879); box-shadow: 0 0 8px #bb9c5d77; }
+.letter-loading-caption { color: #726347; }
+.letter-trace-halo { stroke: #d4bd82; }
+.letter-trace-stem-highlight { stroke: #d8c795; }
+.letter-trace-leaf { stroke: #d7c596; }
+.letter-trace-leaf-vein { stroke: #dac994; }
+.letter-trace-flower { filter: drop-shadow(0 2px 3px #6e592e44); }
+.rose-petal { stroke: #84652f; filter: drop-shadow(0 1px 1px #6b542a55); }
+.rose-calyx { stroke: #536444; }
+.rose-center { stroke: #fff0c1; }
+.rose-core-petal { stroke: #e1c988; }
+.rose-core-glint { stroke: #fff2ca; }
+.letter-trace-tendril { stroke: #a68a50; }
+.letter-envelope:focus-visible { outline-color: #8c6729; }
+.letter-envelope-back { border-color: #b79a63; background: linear-gradient(145deg, #f3ead5, #dec997 65%, #c7a961); box-shadow: 0 28px 70px #5a48222e; }
+.letter-envelope-pocket { background: linear-gradient(135deg, #fffaf0, #e8d9b2 62%, #cdb578); filter: drop-shadow(0 -2px 1px #fffdf6); }
+.letter-envelope-flap { border-color: #bd9e5c; background: linear-gradient(150deg, #f7eed8, #d2b371 78%); }
+.letter-wax-seal { border-color: #f4dfac; background: radial-gradient(circle at 35% 28%, #d7bb76, #9a742c 74%); color: #fff9e7; box-shadow: 0 4px 15px #5a482255, inset 0 0 0 3px #ffffff30; }
+.letter-envelope:hover:not(:disabled) .letter-wax-seal { box-shadow: 0 0 0 7px #b6954a22, 0 4px 18px #5a482255, inset 0 0 0 3px #ffffff30; }
+.letter-opening-prompt { color: #80683e; }
+.guest-rsvp-page { --rose: var(--wedding-accent, #8c6729); background: radial-gradient(ellipse at 50% 0, #fbf8f0 0%, #fff 43%, #f8f4e9 100%); color: #332f27; }
+.guest-rsvp-page::before,
+.guest-rsvp-page::after { border-color: #b69a61; }
+.guest-rsvp-card { border-color: #d7c59d; background: linear-gradient(145deg, #fffdf7, #fff 57%, #fbf8f0); box-shadow: 0 26px 80px #78683b1a, inset 0 0 0 8px #fffdf7, inset 0 0 0 9px #e9e1d2; }
+.guest-rsvp-card::before { border-color: #e9e1d2; }
+.guest-rsvp-card .eyebrow,
+.guest-rsvp-card h1 span { color: #8c6729; }
+.guest-rsvp-greeting { color: #756347; }
+.guest-rsvp-intro,
+.guest-rsvp-event { color: #5e574b; }
+.guest-rsvp-event strong { color: #73551f; }
+.guest-rsvp-event small,
+.guest-rsvp-deadline { color: #776b55; }
+.guest-rsvp-form-panel,
+.guest-rsvp-closed { border-color: #e9e1d2; background: #fff; box-shadow: 0 14px 42px #78683b12; color: #554d3f; }
+.guest-rsvp-form-panel .guest-name { color: #73551f; }
+.guest-rsvp-page :is(input, textarea, select) { border-color: #e3dac8; }
+.guest-rsvp-page :is(input, textarea, select):focus { border-color: #a98745; }
+.guest-rsvp-page .choice-check { border-color: #d8ccb4; }
+.guest-rsvp-page .choice.selected .choice-check { border-color: var(--rose); }
+.guest-rsvp-page .choice.selected .choice-check::after { background: var(--rose); }
+.guest-rsvp-page .choice:focus-within .choice-check { outline-color: #d5c59e; }
+.guest-rsvp-page .button { border-color: #8c6729; background: #8c6729; color: #fff; }
+.guest-rsvp-page .button:hover { border-color: #73531f; background: #73531f; }
+.guest-rsvp-page .reply-closed { color: #73551f; }

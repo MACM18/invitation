@@ -10,6 +10,7 @@ import { dateTimeInput } from "@/lib/time";
 import { isMediaObjectKey, mediaPath } from "@/lib/media";
 import { MediaUpload } from "@/components/MediaUpload";
 import { GuestPhotoAdmin } from "@/components/GuestPhotoAdmin";
+import { GOLD_ACCENTS } from "@/lib/wedding-theme";
 
 type AdminGuest = GuestView & {
   phone: string | null;
@@ -565,8 +566,10 @@ export function AdminEditor({ wedding, guests: initialGuests, email, databaseRea
                   <label className="admin-field accent-picker-field">
                     <span>Small accent detail</span>
                     <span className="accent-picker-wrap">
-                      <input type="color" value={form.accentColor} onChange={(event) => setForm((current) => ({ ...current, accentColor: event.target.value }))} />
-                      <small>{form.accentColor} · kept to fine details</small>
+                      <select value={form.accentColor} onChange={(event) => setForm((current) => ({ ...current, accentColor: event.target.value }))}>
+                        {GOLD_ACCENTS.map((accent) => <option key={accent.value} value={accent.value}>{accent.label}</option>)}
+                      </select>
+                      <small>{form.accentColor} · gold accents</small>
                     </span>
                   </label>
                   <div className="admin-field admin-field-wide">

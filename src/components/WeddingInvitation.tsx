@@ -24,7 +24,7 @@ type Props = {
 };
 
 function WeddingHeart({ className, sizes }: { className: string; sizes: string }) {
-  return <Image src="/art/rose-heart.webp" className={className} width={1312} height={1199} sizes={sizes} alt="" aria-hidden="true" />;
+  return <Image src="/art/rose-heart-gold.webp" className={className} width={512} height={468} sizes={sizes} alt="" aria-hidden="true" />;
 }
 
 function venueMapLinks(venueName: string, address: string, mapsUrl: string) {
@@ -355,7 +355,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
               <div className="story-canvas" aria-hidden="true">
                 <span className="story-canvas-glow" />
                 <div className="story-stage-world">
-                  <Image className="story-stage-art" src="/art/story/wedding-stage.webp" alt="" width={1200} height={800} sizes="(max-width: 700px) 92vw, 520px" />
+                  <Image className="story-stage-art" src="/art/story/wedding-stage-gold.webp" alt="" width={1200} height={800} sizes="(max-width: 700px) 92vw, 520px" />
                   <div className="story-character story-character-bride">
                     <Image className="story-character-art story-bride-art" src="/art/story/bride-standing.webp" alt="" width={965} height={1629} sizes="(max-width: 700px) 46vw, 220px" />
                   </div>
@@ -394,7 +394,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
             <p className="eyebrow"><span className="eyebrow-dot" />{labels.details}</p>
             <h2>{copy.scheduleTitle}</h2>
           </div>
-          <Image className="journey-rose-garland" src="/art/rose-garland.webp" width={2172} height={724} sizes="(max-width: 650px) 90vw, 760px" alt="" />
+          <Image className="journey-rose-garland" src="/art/rose-garland-gold.webp" width={1600} height={533} sizes="(max-width: 650px) 90vw, 760px" alt="" />
           <div className="schedule-thread" aria-hidden="true"><span /></div>
           <div className="schedule-list">
             <div className="schedule-path" aria-hidden="true"><span className="schedule-path-ink" /><span className="schedule-path-emblem"><WeddingHeart className="schedule-path-heart" sizes="21px" /></span></div>
@@ -446,7 +446,7 @@ export function WeddingInvitation({ wedding, guest, inviteToken, effectiveRsvpDe
           <div className="venue-art" aria-hidden="true">
             <div className="venue-circle venue-circle-one" />
             <div className="venue-circle venue-circle-two" />
-            <Image className="venue-rose-arch" src="/art/rose-story-arch.webp" width={1448} height={1086} sizes="(max-width: 650px) 85vw, 420px" alt="" />
+            <Image className="venue-rose-arch" src="/art/rose-story-arch-gold.webp" width={900} height={675} sizes="(max-width: 650px) 85vw, 420px" alt="" />
             <WeddingHeart className="venue-cross" sizes="(max-width: 700px) 36px, 48px" />
             {firstEvent && <span className="venue-reveal-name">{firstEvent.venueName}</span>}
             <span className="venue-curtain venue-curtain-left" />
