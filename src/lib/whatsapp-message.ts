@@ -12,16 +12,19 @@ export function buildInvitationWhatsAppMessage({
   const coupleNames = [groomName.trim(), brideName.trim()].filter(Boolean).join(" & ") || "the couple";
 
   return [
-    `*A wedding invitation from ${coupleNames}*`,
+    "💌 *A wedding invitation*",
     "",
     `Dear ${guestName.trim()},`,
     "",
-    "With joyful hearts, we invite you to celebrate our wedding with us.",
+    "With joyful hearts, we invite you to share in the celebration of our wedding.",
     "",
-    "*Open your personal invitation and RSVP:*",
+    `🤍 *${coupleNames}* 🤍`,
+    "",
+    "✨ Your personal invitation has the celebration details and RSVP.",
+    "🔗 *Open your invitation:*",
     link,
     "",
-    "We would be honoured by your presence.",
+    "We would be honoured to celebrate this beautiful day with you.",
     "",
     "With love,",
     `*${coupleNames}*`,
